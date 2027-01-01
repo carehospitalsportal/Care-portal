@@ -5,6 +5,7 @@
    - Smart Place Suggestions (Photon + Nominatim, location-biased)
    - Apple iOS 12-Blade Activity Spinner + Inline Error/Retry UI
    - 6-Language UI (EN / TE / HI / KN / TA / ML) + Brand Lockup
+   - Desktop + Mobile My ID Sync (#mySafeId & #mobileSafeId)
    - Live Network Speed Monitor (compact on mobile, ms on desktop)
    - PWA Auto-Updater (skips reload during active call/recording)
    - Emergency Medical Card (ICE) attached to SOS GPS Alerts
@@ -235,7 +236,7 @@ function formatDistance(km) {
 }
 
 /* =========================================================
-   SAFE ROUTE ID & RECENT CONTACTS
+   SAFE ROUTE ID & RECENT CONTACTS (DESKTOP + MOBILE SYNC)
 ========================================================= */
 
 function generateSafeId() {
@@ -247,12 +248,17 @@ function generateSafeId() {
   return result;
 }
 
+function syncSafeIdUI(id) {
+  if ($("mySafeId")) $("mySafeId").textContent = id;
+  if ($("mobileSafeId")) $("mobileSafeId").textContent = id;
+}
+
 let mySafeId = localStorage.getItem("safe_route_id");
 if (!mySafeId) {
   mySafeId = generateSafeId();
   localStorage.setItem("safe_route_id", mySafeId);
 }
-if ($("mySafeId")) $("mySafeId").textContent = mySafeId;
+syncSafeIdUI(mySafeId);
 
 function getRecentFriends() {
   try {
@@ -656,7 +662,7 @@ if ($("regenIdBtn")) {
     const newId = generateSafeId();
     mySafeId = newId;
     localStorage.setItem("safe_route_id", newId);
-    if ($("mySafeId")) $("mySafeId").textContent = newId;
+    syncSafeIdUI(newId);
 
     if (supabaseClient && myUserId) {
       await supabaseClient
@@ -754,33 +760,34 @@ if ($("locateBtn")) {
 }
 
 /* =========================================================
-   COPY ID & INVITE LINK
+   COPY ID & INVITE LINK (DESKTOP + MOBILE)
 ========================================================= */
 
-if ($("copyId")) {
-  $("copyId").onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(mySafeId);
-      $("copyId").textContent = "✓ Copied";
-      setTimeout(() => ($("copyId").textContent = "📋 Copy"), 1500);
-    } catch {
-      alert("Your Safe Route ID: " + mySafeId);
-    }
-  };
+async function copySafeIdAction(btn, defaultLabel) {
+  try {
+    await navigator.clipboard.writeText(mySafeId);
+    btn.textContent = "✓ Copied";
+    setTimeout(() => (btn.textContent = defaultLabel), 1500);
+  } catch {
+    alert("Your Safe Route ID: " + mySafeId);
+  }
 }
 
-if ($("copyInvite")) {
-  $("copyInvite").onclick = async () => {
-    const url = `${location.origin}${location.pathname}?connect=${encodeURIComponent(mySafeId)}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      $("copyInvite").textContent = "✓ Link Copied";
-      setTimeout(() => ($("copyInvite").textContent = "🔗 Invite"), 1500);
-    } catch {
-      alert("Share this link:\n" + url);
-    }
-  };
+async function copyInviteAction(btn, defaultLabel) {
+  const url = `${location.origin}${location.pathname}?connect=${encodeURIComponent(mySafeId)}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    btn.textContent = "✓ Link Copied";
+    setTimeout(() => (btn.textContent = defaultLabel), 1500);
+  } catch {
+    alert("Share this link:\n" + url);
+  }
 }
+
+if ($("copyId")) $("copyId").onclick = () => copySafeIdAction($("copyId"), "📋 Copy");
+if ($("mobileCopyId")) $("mobileCopyId").onclick = () => copySafeIdAction($("mobileCopyId"), "📋 Copy");
+if ($("copyInvite")) $("copyInvite").onclick = () => copyInviteAction($("copyInvite"), "🔗 Invite");
+if ($("mobileCopyInvite")) $("mobileCopyInvite").onclick = () => copyInviteAction($("mobileCopyInvite"), "🔗 Invite");
 
 /* =========================================================
    SUPABASE SESSION & REGISTRATION
@@ -839,7 +846,7 @@ async function registerSafeId() {
   if (existingUser) {
     mySafeId = existingUser.safe_id;
     localStorage.setItem("safe_route_id", mySafeId);
-    if ($("mySafeId")) $("mySafeId").textContent = mySafeId;
+    syncSafeIdUI(mySafeId);
   } else {
     const { error: insertError } = await supabaseClient
       .from("safe_users")
@@ -848,7 +855,7 @@ async function registerSafeId() {
     if (insertError?.code === "23505") {
       mySafeId = generateSafeId();
       localStorage.setItem("safe_route_id", mySafeId);
-      if ($("mySafeId")) $("mySafeId").textContent = mySafeId;
+      syncSafeIdUI(mySafeId);
       await supabaseClient
         .from("safe_users")
         .insert({ id: myUserId, safe_id: mySafeId, last_seen: new Date().toISOString() });
