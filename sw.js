@@ -1,13 +1,13 @@
-const CACHE_NAME = "tc-lifeline-shell-v7";
+const CACHE_NAME = "tc-lifeline-shell-v8";
 const TILE_CACHE = "tc-lifeline-tiles-v1";
 const MAX_TILES = 150;
 
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./css/style.css?v=7",
-  "./js/config.js?v=7",
-  "./js/app.js?v=7",
+  "./css/style.css?v=8",
+  "./js/config.js?v=8",
+  "./js/app.js?v=8",
   "./manifest.json"
 ];
 
@@ -40,11 +40,14 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Do not intercept Supabase API / Realtime / Storage requests
-  if (url.hostname.includes("supabase.co")) return;
+  // Never intercept Supabase or ping/version-check HEAD requests
+  if (url.hostname.includes("supabase.co") || req.cache === "no-store") return;
 
-  // Cache OpenStreetMap tiles with bounded LRU-style limit
-  if (url.hostname.endsWith("tile.openstreetmap.org")) {
+  // Cache OpenStreetMap / CARTO map tiles with bounded limit
+  if (
+    url.hostname.endsWith("tile.openstreetmap.org") ||
+    url.hostname.includes("basemaps.cartocdn.com")
+  ) {
     event.respondWith(
       caches.open(TILE_CACHE).then(async (cache) => {
         const cached = await cache.match(req);
@@ -54,9 +57,7 @@ self.addEventListener("fetch", (event) => {
           if (netRes.ok) {
             cache.put(req, netRes.clone());
             const keys = await cache.keys();
-            if (keys.length > MAX_TILES) {
-              cache.delete(keys[0]);
-            }
+            if (keys.length > MAX_TILES) cache.delete(keys[0]);
           }
           return netRes;
         } catch {
@@ -67,7 +68,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first with cache fallback for app shell & external CDN scripts
+  // Network-first with cache fallback for app shell & Leaflet
   event.respondWith(
     fetch(req)
       .then((res) => {
