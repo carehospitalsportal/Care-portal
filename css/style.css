@@ -1479,3 +1479,41 @@ body.light-mode .about-links a {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* =========================================================
+   MOBILE MY ID BAR (INSIDE COMMS TAB)
+========================================================= */
+
+.mobile-id-bar {
+  display: none;
+}
+
+@media (max-width: 950px) {
+  .mobile-id-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .mobile-id-bar strong {
+    color: var(--blue-glow);
+    letter-spacing: 0.04em;
+    font-size: 13px;
+  }
+
+  body.light-mode .mobile-id-bar strong {
+    color: var(--blue);
+  }
+
+  .mobile-id-actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+}
