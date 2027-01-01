@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="T&C Life Line">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="./css/style.css?v=12">
+  <link rel="stylesheet" href="./css/style.css?v=13">
 </head>
 <body data-mobile-tab="map">
 
@@ -49,8 +49,10 @@
 
       <div class="id-pill-row">
         <span class="id-pill" title="Your Safe Route ID">
+          <span id="myDisplayNameBadge" class="name-tag hidden"></span>
           ID: <strong id="mySafeId">Creating...</strong>
         </span>
+        <button id="editMyNameBtn" class="chip-btn" type="button" title="Set or edit your name">✏️ Name</button>
         <button id="copyId" class="chip-btn" type="button" title="Copy Safe Route ID">📋 Copy</button>
         <button id="copyInvite" class="chip-btn" type="button" title="Copy direct connect link">🔗 Invite</button>
       </div>
@@ -160,12 +162,22 @@
       ========================================= -->
       <section id="mode-comms" class="mode-pane active">
 
+        <!-- PUSH NOTIFICATION PROMPT BAR -->
+        <div id="pushEnableBar" class="push-bar hidden">
+          <span>🔔 Get message &amp; missed call alerts even when closed</span>
+          <button id="enablePushBtn" class="primary compact-btn" type="button">Enable</button>
+        </div>
+
         <!-- COLLAPSIBLE PAIRING BAR -->
         <div class="connect-strip">
-          <!-- MOBILE MY ID BAR -->
+          <!-- MOBILE MY ID + NAME BAR -->
           <div class="mobile-id-bar">
-            <span>My ID: <strong id="mobileSafeId">Creating...</strong></span>
+            <div class="mobile-id-meta">
+              <div>My ID: <strong id="mobileSafeId">Creating...</strong></div>
+              <div id="mobileMyName" class="small">Tap ✏️ to set your name</div>
+            </div>
             <div class="mobile-id-actions">
+              <button id="mobileEditNameBtn" class="chip-btn" type="button" title="Set your name">✏️</button>
               <button id="mobileCopyId" class="chip-btn" type="button">📋 Copy</button>
               <button id="mobileCopyInvite" class="chip-btn" type="button">🔗 Invite</button>
             </div>
@@ -410,6 +422,28 @@
     </button>
   </nav>
 
+  <!-- NAME PROMPT MODAL (ASKED ONCE ON FIRST OPEN, EDITABLE ANYTIME) -->
+  <div id="namePromptModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+    <div class="modal-box name-modal-box">
+      <div class="modal-header">
+        <h2 id="nameModalTitle">👋 Enter Your Name</h2>
+        <button id="skipUserNameBtn" class="close-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="settings-body">
+        <p class="muted" style="margin-top: 0;">
+          Your name is saved along with your Safe Route ID so friends recognize your messages, voice notes, and calls.
+        </p>
+        <div class="setting-field">
+          <label for="promptUserName">Your Display Name</label>
+          <input id="promptUserName" type="text" maxlength="32" placeholder="e.g. Murali, Mom, Dr. Rao" autocomplete="name">
+        </div>
+        <div class="row" style="margin-top: 14px;">
+          <button id="saveUserNameBtn" class="primary full" type="button">Save Name</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- SETTINGS MODAL (T&C NEWS HUB STYLE — NO ALERTS TAB) -->
   <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-box settings-box">
@@ -494,14 +528,27 @@
           </div>
         </div>
 
-        <!-- TAB 3: MEDICAL ID & PRIVACY -->
+        <!-- TAB 3: MEDICAL ID, DISPLAY NAME & BACKGROUND PUSH -->
         <div id="stab-privacy" class="settings-pane hidden">
+          <div class="setting-field">
+            <label for="prefDisplayName">Your Display Name (Saved with Safe ID)</label>
+            <input id="prefDisplayName" type="text" maxlength="32" placeholder="e.g. Murali Manohar">
+          </div>
+
+          <div class="net-card" style="margin-bottom: 12px;">
+            <div>
+              <div class="small">BACKGROUND PUSH NOTIFICATIONS</div>
+              <div id="settingsPushStatus" class="net-readout" style="font-size: 13px;">Not enabled</div>
+            </div>
+            <button id="settingsPushBtn" class="primary compact-btn" type="button">🔔 Enable</button>
+          </div>
+
           <div class="muted" style="margin-bottom: 8px;">
-            Saved <strong>only on this device</strong>. Optionally attached when you send an SOS GPS alert.
+            Medical ID below is saved <strong>only on this device</strong> and attached when you send an SOS GPS alert.
           </div>
 
           <div class="setting-field">
-            <label for="medName">Your Full Name</label>
+            <label for="medName">Emergency Full Name</label>
             <input id="medName" type="text" placeholder="e.g. Murali Manohar">
           </div>
 
@@ -538,7 +585,7 @@
 
           <div class="privacy-actions">
             <button id="regenIdBtn" class="secondary compact-btn" type="button">🔑 New Safe ID</button>
-            <button id="clearRecentBtn" class="danger compact-btn" type="button">🗑️ Clear Recent IDs</button>
+            <button id="clearRecentBtn" class="danger compact-btn" type="button">🗑️ Clear Recent Contacts</button>
           </div>
         </div>
 
@@ -583,7 +630,7 @@
           <div class="net-card">
             <div>
               <div class="small">APP VERSION</div>
-              <div style="font-weight: 700; font-size: 13px;">v1.5 • Phase 1 PWA</div>
+              <div style="font-weight: 700; font-size: 13px;">v2.0 • Phase 1 Push PWA</div>
               <div id="swCacheStatus" class="small">Service Worker: Ready</div>
             </div>
             <button id="checkUpdateBtn" class="primary compact-btn" type="button">Check Updates</button>
@@ -610,8 +657,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="./js/config.js?v=12"></script>
-  <script src="./js/app.js?v=12"></script>
+  <script src="./js/config.js?v=13"></script>
+  <script src="./js/app.js?v=13"></script>
 
   <!-- Service Worker & PWA Install -->
   <script>
