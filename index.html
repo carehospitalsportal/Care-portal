@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="T&C Life Line">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="./css/style.css?v=9">
+  <link rel="stylesheet" href="./css/style.css?v=11">
 </head>
 <body data-mobile-tab="map">
 
@@ -77,18 +77,48 @@
     <section class="map-wrap" id="mapSection">
       <div id="map"></div>
 
-      <!-- FLOATING SEARCH + NEARBY CHIPS ON MAP -->
+      <!-- FLOATING SEARCH + SMART SUGGESTIONS + NEARBY CHIPS -->
       <div class="map-overlay-top">
-        <div class="map-search-bar">
-          <input
-            id="destination"
-            type="text"
-            placeholder="Search destination (e.g. Charminar, Care Hospital)..."
-            autocomplete="off"
-          >
-          <button id="route" class="primary compact-btn" type="button">
-            <span data-i18n="route_btn">Route</span>
-          </button>
+        <div class="map-search-wrap">
+          <div class="map-search-bar">
+            <input
+              id="destination"
+              type="text"
+              placeholder="Search places (e.g. Care Hospital, Charminar)..."
+              autocomplete="off"
+              aria-autocomplete="list"
+              aria-controls="searchSuggestions"
+            >
+
+            <!-- Apple iOS 12-Blade Activity Spinner -->
+            <span id="searchSpinner" class="ios-spinner hidden" aria-label="Loading">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <g fill="currentColor">
+                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(0 12 12)"/>
+                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(30 12 12)"/>
+                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(60 12 12)"/>
+                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(90 12 12)"/>
+                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(120 12 12)"/>
+                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(150 12 12)"/>
+                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(180 12 12)"/>
+                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(210 12 12)"/>
+                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(240 12 12)"/>
+                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(270 12 12)"/>
+                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(300 12 12)"/>
+                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(330 12 12)"/>
+                </g>
+              </svg>
+            </span>
+
+            <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" title="Clear search">✕</button>
+
+            <button id="route" class="primary compact-btn" type="button">
+              <span data-i18n="route_btn">Route</span>
+            </button>
+          </div>
+
+          <!-- Smart Place Suggestions Dropdown -->
+          <div id="searchSuggestions" class="search-suggestions hidden" role="listbox"></div>
         </div>
 
         <div class="nearby-chips" aria-label="Nearby emergency and travel services">
@@ -544,7 +574,7 @@
           <div class="net-card">
             <div>
               <div class="small">APP VERSION</div>
-              <div style="font-weight: 700; font-size: 13px;">v1.3 • Phase 1 PWA</div>
+              <div style="font-weight: 700; font-size: 13px;">v1.4 • Phase 1 PWA</div>
               <div id="swCacheStatus" class="small">Service Worker: Ready</div>
             </div>
             <button id="checkUpdateBtn" class="primary compact-btn" type="button">Check Updates</button>
@@ -571,8 +601,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="./js/config.js?v=9"></script>
-  <script src="./js/app.js?v=9"></script>
+  <script src="./js/config.js?v=11"></script>
+  <script src="./js/app.js?v=11"></script>
 
   <!-- Service Worker & PWA Install -->
   <script>
