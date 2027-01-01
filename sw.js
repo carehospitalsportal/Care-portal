@@ -1,13 +1,82 @@
-self.addEventListener('install', (event) => {
+const CACHE_NAME = "tc-lifeline-shell-v7";
+const TILE_CACHE = "tc-lifeline-tiles-v1";
+const MAX_TILES = 150;
+
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./css/style.css?v=7",
+  "./js/config.js?v=7",
+  "./js/app.js?v=7",
+  "./manifest.json"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .catch((err) => console.warn("Precache warning:", err))
+  );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(clients.claim());
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME && key !== TILE_CACHE)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  const url = new URL(req.url);
+
+  // Do not intercept Supabase API / Realtime / Storage requests
+  if (url.hostname.includes("supabase.co")) return;
+
+  // Cache OpenStreetMap tiles with bounded LRU-style limit
+  if (url.hostname.endsWith("tile.openstreetmap.org")) {
+    event.respondWith(
+      caches.open(TILE_CACHE).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        try {
+          const netRes = await fetch(req);
+          if (netRes.ok) {
+            cache.put(req, netRes.clone());
+            const keys = await cache.keys();
+            if (keys.length > MAX_TILES) {
+              cache.delete(keys[0]);
+            }
+          }
+          return netRes;
+        } catch {
+          return cached || Response.error();
+        }
+      })
+    );
+    return;
+  }
+
+  // Network-first with cache fallback for app shell & external CDN scripts
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(req)
+      .then((res) => {
+        if (res.ok && (url.origin === location.origin || url.hostname.includes("unpkg.com"))) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });
