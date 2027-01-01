@@ -1,4 +1,4 @@
-const CACHE_NAME = "tc-lifeline-shell-v11";
+const CACHE_NAME = "tc-lifeline-shell-v13";
 const TILE_CACHE = "tc-lifeline-tiles-v2";
 const MAX_TILES = 150;
 
@@ -6,10 +6,11 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./privacy.html",
-  "./css/style.css?v=11",
-  "./js/config.js?v=11",
-  "./js/app.js?v=11",
-  "./manifest.json"
+  "./css/style.css?v=13",
+  "./js/config.js?v=13",
+  "./js/app.js?v=13",
+  "./manifest.json",
+  "./android-chrome-192x192.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -34,6 +35,65 @@ self.addEventListener("activate", (event) => {
   );
   self.clients.claim();
 });
+
+/* =========================================================
+   WEB PUSH NOTIFICATIONS (WORKS EVEN WHEN APP IS CLOSED)
+========================================================= */
+
+self.addEventListener("push", (event) => {
+  let payload = {
+    title: "T&C Life Line",
+    body: "You have a new update.",
+    tag: "tc-lifeline-msg",
+    url: "./"
+  };
+
+  if (event.data) {
+    try {
+      payload = { ...payload, ...event.data.json() };
+    } catch {
+      payload.body = event.data.text() || payload.body;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: "./android-chrome-192x192.png",
+      badge: "./android-chrome-192x192.png",
+      tag: payload.tag || "tc-lifeline-msg",
+      renotify: true,
+      vibrate: [200, 100, 200],
+      data: { url: payload.url || "./" }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = new URL(event.notification.data?.url || "./", self.location.origin).href;
+
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.startsWith(self.location.origin) && "focus" in client) {
+          client.focus();
+          if (targetUrl.includes("?connect=") && "navigate" in client) {
+            return client.navigate(targetUrl);
+          }
+          return client;
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
+    })
+  );
+});
+
+/* =========================================================
+   FETCH HANDLER (OFFLINE SHELL + BOUNDED OSM TILES)
+========================================================= */
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
