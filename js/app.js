@@ -1,12 +1,12 @@
 /* =========================================================
    T&C LIFELINE (SAFE ROUTE - PHASE 1)
-   - Incremental Realtime chat (no full reload per message)
-   - Parallel + cached Signed URLs
-   - Fixed File picker + #sendFile workflow
-   - Live MM:SS voice recording timer (2 min cap)
-   - WebRTC Incoming Call prompt, Mute, Hangup sync, ICE queue
-   - Live GPS tracking via Supabase Realtime Broadcast
-   - Hospital/Pharmacy/Police Nearby + OSRM Alternatives
+   - Settings Modal (T&C News Hub style, NO Alerts tab)
+   - Light/Dark Theme + Street/Dark Map Tiles
+   - 6-Language UI (EN / TE / HI / KN / TA / ML)
+   - Live Network Speed Monitor (Speed / Normal / Slow / Offline)
+   - PWA Auto-Updater (skips reload during active call/recording)
+   - Emergency Medical Card (ICE) attached to SOS GPS Alerts
+   - Incremental Realtime Chat + WebRTC Call + Live Tracking
 ========================================================= */
 
 const CONFIG = window.SAFE_ROUTE_CONFIG || {};
@@ -40,6 +40,190 @@ function showMapToast(text, onClick) {
   toast.textContent = text;
   toast.classList.remove("hidden");
   toast.onclick = onClick || (() => toast.classList.add("hidden"));
+}
+
+/* =========================================================
+   PREFERENCES & MEDICAL ID STORAGE
+========================================================= */
+
+const PREF_KEY = "tc_lifeline_prefs_v1";
+const MED_KEY = "tc_lifeline_medical_v1";
+
+const DEFAULT_PREFS = {
+  theme: "dark",
+  lang: "en",
+  unit: "km",
+  mapStyle: "streets",
+  radius: 3000,
+  autoLocate: true,
+  includeMed: true,
+  autoUpdate: true
+};
+
+const DEFAULT_MEDICAL = {
+  name: "",
+  blood: "",
+  icePhone: "",
+  notes: ""
+};
+
+function loadPrefs() {
+  try {
+    return { ...DEFAULT_PREFS, ...(JSON.parse(localStorage.getItem(PREF_KEY) || "{}")) };
+  } catch {
+    return { ...DEFAULT_PREFS };
+  }
+}
+
+function loadMedical() {
+  try {
+    return { ...DEFAULT_MEDICAL, ...(JSON.parse(localStorage.getItem(MED_KEY) || "{}")) };
+  } catch {
+    return { ...DEFAULT_MEDICAL };
+  }
+}
+
+let prefs = loadPrefs();
+let medical = loadMedical();
+
+/* =========================================================
+   6-LANGUAGE TRANSLATION DICTIONARY (FROM T&C NEWS HUB)
+========================================================= */
+
+const I18N = {
+  en: {
+    locate: "Locate",
+    sos: "SOS",
+    route_btn: "Route",
+    hospital: "Hospital",
+    pharmacy: "Pharmacy",
+    police: "Police",
+    metro: "Metro",
+    bus: "Bus",
+    fuel: "Fuel",
+    atm: "ATM",
+    tab_map: "Map",
+    tab_comms: "Comms",
+    tab_route: "Route",
+    tab_sos: "SOS",
+    connect_btn: "Connect",
+    send_btn: "Send",
+    sos_alert_btn: "Send Emergency GPS Alert Now"
+  },
+  te: {
+    locate: "గుర్తించు",
+    sos: "అత్యవసర",
+    route_btn: "మార్గం",
+    hospital: "ఆసుపత్రి",
+    pharmacy: "మెడికల్",
+    police: "పోలీస్",
+    metro: "మెట్రో",
+    bus: "బస్సు",
+    fuel: "పెట్రోల్",
+    atm: "ఏటీఎం",
+    tab_map: "మ్యాప్",
+    tab_comms: "చాట్",
+    tab_route: "మార్గం",
+    tab_sos: "అత్యవసర",
+    connect_btn: "కనెక్ట్",
+    send_btn: "పంపు",
+    sos_alert_btn: "అత్యవసర GPS అలర్ట్ పంపు"
+  },
+  hi: {
+    locate: "लोकेशन",
+    sos: "आपातकाल",
+    route_btn: "रास्ता",
+    hospital: "अस्पताल",
+    pharmacy: "दवाखाना",
+    police: "पुलिस",
+    metro: "मेट्रो",
+    bus: "बस",
+    fuel: "ईंधन",
+    atm: "एटीएम",
+    tab_map: "मैप",
+    tab_comms: "चैट",
+    tab_route: "रास्ता",
+    tab_sos: "आपातकाल",
+    connect_btn: "जोड़ें",
+    send_btn: "भेजें",
+    sos_alert_btn: "आपातकालीन GPS अलर्ट भेजें"
+  },
+  kn: {
+    locate: "ಸ್ಥಳ",
+    sos: "ತುರ್ತು",
+    route_btn: "ಮಾರ್ಗ",
+    hospital: "ಆಸ್ಪತ್ರೆ",
+    pharmacy: "ಔಷಧಿ",
+    police: "ಪೊಲೀಸ್",
+    metro: "ಮೆಟ್ರೋ",
+    bus: "ಬಸ್",
+    fuel: "ಇಂಧನ",
+    atm: "ಎಟಿಎಂ",
+    tab_map: "ನಕ್ಷೆ",
+    tab_comms: "ಚಾಟ್",
+    tab_route: "ಮಾರ್ಗ",
+    tab_sos: "ತುರ್ತು",
+    connect_btn: "ಸಂಪರ್ಕಿಸಿ",
+    send_btn: "ಕಳುಹಿಸಿ",
+    sos_alert_btn: "ತುರ್ತು GPS ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಿ"
+  },
+  ta: {
+    locate: "இடம்",
+    sos: "அவசரம்",
+    route_btn: "பாதை",
+    hospital: "மருத்துவமனை",
+    pharmacy: "மருந்தகம்",
+    police: "காவல்",
+    metro: "மெட்ரோ",
+    bus: "பேருந்து",
+    fuel: "எரிபொருள்",
+    atm: "ஏடிஎம்",
+    tab_map: "வரைபடம்",
+    tab_comms: "உரையாடல்",
+    tab_route: "பாதை",
+    tab_sos: "அவசரம்",
+    connect_btn: "இணை",
+    send_btn: "அனுப்பு",
+    sos_alert_btn: "அவசர GPS எச்சரிக்கை அனுப்பு"
+  },
+  ml: {
+    locate: "ലൊക്കേഷൻ",
+    sos: "അടിയന്തരം",
+    route_btn: "വഴി",
+    hospital: "ആശുപത്രി",
+    pharmacy: "ഫാർമസി",
+    police: "പോലീസ്",
+    metro: "മെട്രോ",
+    bus: "ബസ്",
+    fuel: "ഇന്ധനം",
+    atm: "എടിഎം",
+    tab_map: "മാപ്പ്",
+    tab_comms: "ചാറ്റ്",
+    tab_route: "വഴി",
+    tab_sos: "അടിയന്തരം",
+    connect_btn: "ബന്ധിപ്പിക്കുക",
+    send_btn: "അയക്കുക",
+    sos_alert_btn: "അടിയന്തര GPS അലേർട്ട് അയക്കുക"
+  }
+};
+
+function applyLanguage(lang) {
+  const dict = I18N[lang] || I18N.en;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (dict[key]) el.textContent = dict[key];
+  });
+}
+
+function formatDistance(km) {
+  if (prefs.unit === "mi") {
+    const miles = km * 0.621371;
+    return miles < 0.2
+      ? `${Math.round(miles * 5280)} ft`
+      : `${miles.toFixed(1)} mi`;
+  }
+  return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
 }
 
 /* =========================================================
@@ -103,11 +287,7 @@ function renderRecentFriends() {
    NAVIGATION (DESKTOP MODES + MOBILE TABS)
 ========================================================= */
 
-let currentSideMode = "comms";
-
 function setSideMode(mode) {
-  currentSideMode = mode;
-
   document.querySelectorAll(".side-mode").forEach((b) => {
     b.classList.toggle("active", b.dataset.mode === mode);
   });
@@ -167,6 +347,7 @@ let friendMarker = null;
 let routeLayer = null;
 let altRouteLayer = null;
 let nearbyLayer = null;
+let baseTileLayer = null;
 
 let messageChannel = null;
 let callChannel = null;
@@ -202,27 +383,307 @@ function isChatNearBottom() {
 function scrollChatToBottom(smooth = false) {
   const box = $("messages");
   if (!box) return;
-  box.scrollTo({
-    top: box.scrollHeight,
-    behavior: smooth ? "smooth" : "auto"
-  });
+  box.scrollTo({ top: box.scrollHeight, behavior: smooth ? "smooth" : "auto" });
 }
 
 /* =========================================================
-   MAP
+   MAP & TILE STYLE SWITCHER
 ========================================================= */
 
 const map = L.map("map").setView([17.385, 78.4867], 12);
 
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 19,
-  attribution:
-    '&copy; OpenStreetMap contributors &middot; <a href="https://tastyandcomfort.github.io/T-C/" target="_blank" rel="noopener">T&amp;C</a>'
-}).addTo(map);
+function applyMapTiles(style) {
+  if (baseTileLayer) {
+    map.removeLayer(baseTileLayer);
+  }
+  if (style === "dark") {
+    baseTileLayer = L.tileLayer(
+      "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+      {
+        maxZoom: 19,
+        attribution:
+          '&copy; OpenStreetMap &copy; CARTO &middot; <a href="https://tastyandcomfort.github.io/T-C/" target="_blank" rel="noopener">T&amp;C</a>'
+      }
+    ).addTo(map);
+  } else {
+    baseTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution:
+        '&copy; OpenStreetMap contributors &middot; <a href="https://tastyandcomfort.github.io/T-C/" target="_blank" rel="noopener">T&amp;C</a>'
+    }).addTo(map);
+  }
+}
 
 nearbyLayer = L.layerGroup().addTo(map);
-
 window.addEventListener("resize", () => map.invalidateSize());
+
+/* =========================================================
+   THEME + APPLY ALL PREFERENCES
+========================================================= */
+
+function applyPreferences(nextPrefs) {
+  prefs = { ...DEFAULT_PREFS, ...nextPrefs };
+  localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+
+  const isLight = prefs.theme === "light";
+  document.body.classList.toggle("light-mode", isLight);
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute("content", isLight ? "#f1f5f9" : "#07111f");
+
+  applyMapTiles(prefs.mapStyle);
+  applyLanguage(prefs.lang);
+}
+
+/* =========================================================
+   LIVE NETWORK SPEED CHECKER (FROM T&C NEWS HUB)
+========================================================= */
+
+async function checkNetworkStatus() {
+  const badge = $("netBadge");
+  const readout = $("settingsNetReadout");
+
+  if (!navigator.onLine) {
+    if (badge) {
+      badge.textContent = "Offline";
+      badge.className = "badge net-badge net-off";
+    }
+    if (readout) readout.textContent = "🔴 Offline (No internet)";
+    return;
+  }
+
+  try {
+    const start = performance.now();
+    await fetch("./manifest.json?ping=" + Date.now(), {
+      method: "HEAD",
+      cache: "no-store"
+    });
+    const rtt = Math.round(performance.now() - start);
+
+    if (rtt > 900) {
+      if (badge) {
+        badge.textContent = `Slow (${rtt}ms)`;
+        badge.className = "badge net-badge net-slow";
+      }
+      if (readout) readout.textContent = `🟡 Slow (${rtt} ms) — use text/SMS`;
+    } else if (rtt > 350) {
+      if (badge) {
+        badge.textContent = `Normal (${rtt}ms)`;
+        badge.className = "badge net-badge net-normal";
+      }
+      if (readout) readout.textContent = `🔵 Normal (${rtt} ms)`;
+    } else {
+      if (badge) {
+        badge.textContent = `Speed (${rtt}ms)`;
+        badge.className = "badge net-badge net-speed";
+      }
+      if (readout) readout.textContent = `🟢 Fast (${rtt} ms)`;
+    }
+  } catch {
+    if (badge) {
+      badge.textContent = "Offline";
+      badge.className = "badge net-badge net-off";
+    }
+    if (readout) readout.textContent = "🔴 Network unreachable";
+  }
+}
+
+if ($("netBadge")) $("netBadge").onclick = checkNetworkStatus;
+if ($("testNetBtn")) $("testNetBtn").onclick = checkNetworkStatus;
+window.addEventListener("online", checkNetworkStatus);
+window.addEventListener("offline", checkNetworkStatus);
+
+/* =========================================================
+   PWA AUTO-UPDATE ENGINE (SAFE DURING CALLS/RECORDING)
+========================================================= */
+
+let lastKnownVersionToken = null;
+
+function isBusyInLiveSession() {
+  return (
+    Boolean(peer) ||
+    recorder?.state === "recording" ||
+    liveWatchId !== null
+  );
+}
+
+async function checkForAppUpdate(manual = false) {
+  if (!navigator.onLine) {
+    if (manual && $("swCacheStatus")) {
+      $("swCacheStatus").textContent = "Offline — cannot check updates right now.";
+    }
+    return;
+  }
+
+  try {
+    const res = await fetch("./index.html?vcheck=" + Date.now(), {
+      method: "HEAD",
+      cache: "no-store"
+    });
+    const token = res.headers.get("etag") || res.headers.get("last-modified");
+    if (!token) return;
+
+    if (!lastKnownVersionToken) {
+      lastKnownVersionToken = token;
+      if (manual && $("swCacheStatus")) {
+        $("swCacheStatus").textContent = "✓ You are on the latest version.";
+      }
+      return;
+    }
+
+    if (token !== lastKnownVersionToken) {
+      if (isBusyInLiveSession()) {
+        if ($("swCacheStatus")) {
+          $("swCacheStatus").textContent = "Update ready (will apply after call/recording).";
+        }
+        return;
+      }
+
+      if (manual || prefs.autoUpdate) {
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) await reg.update();
+        }
+        location.reload();
+      }
+    } else if (manual && $("swCacheStatus")) {
+      $("swCacheStatus").textContent = "✓ Already up to date.";
+    }
+  } catch (err) {
+    if (manual && $("swCacheStatus")) {
+      $("swCacheStatus").textContent = "Update check failed: " + err.message;
+    }
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && prefs.autoUpdate) {
+    checkForAppUpdate(false);
+    checkNetworkStatus();
+  }
+});
+
+/* =========================================================
+   SETTINGS MODAL CONTROLLER
+========================================================= */
+
+function populateSettingsUI() {
+  if ($("prefTheme")) $("prefTheme").value = prefs.theme;
+  if ($("prefLang")) $("prefLang").value = prefs.lang;
+  if ($("prefUnit")) $("prefUnit").value = prefs.unit;
+  if ($("prefMapStyle")) $("prefMapStyle").value = prefs.mapStyle;
+  if ($("prefRadius")) $("prefRadius").value = String(prefs.radius);
+  if ($("prefAutoLocate")) $("prefAutoLocate").checked = Boolean(prefs.autoLocate);
+  if ($("prefIncludeMed")) $("prefIncludeMed").checked = Boolean(prefs.includeMed);
+  if ($("prefAutoUpdate")) $("prefAutoUpdate").checked = Boolean(prefs.autoUpdate);
+
+  if ($("medName")) $("medName").value = medical.name;
+  if ($("medBlood")) $("medBlood").value = medical.blood;
+  if ($("medIcePhone")) $("medIcePhone").value = medical.icePhone;
+  if ($("medNotes")) $("medNotes").value = medical.notes;
+}
+
+function openSettingsModal() {
+  populateSettingsUI();
+  checkNetworkStatus();
+  if ($("settingsSaveStatus")) $("settingsSaveStatus").textContent = "";
+  $("settingsModal").classList.remove("hidden");
+}
+
+function closeSettingsModal() {
+  $("settingsModal").classList.add("hidden");
+}
+
+if ($("settingsBtn")) $("settingsBtn").onclick = openSettingsModal;
+if ($("closeSettingsBtn")) $("closeSettingsBtn").onclick = closeSettingsModal;
+
+if ($("settingsModal")) {
+  $("settingsModal").addEventListener("click", (e) => {
+    if (e.target === $("settingsModal")) closeSettingsModal();
+  });
+}
+
+document.querySelectorAll(".settings-tab").forEach((btn) => {
+  btn.onclick = () => {
+    const target = btn.dataset.settingsTab;
+    document.querySelectorAll(".settings-tab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.settingsTab === target);
+    });
+    document.querySelectorAll(".settings-pane").forEach((pane) => {
+      pane.classList.toggle("hidden", pane.id !== "stab-" + target);
+    });
+  };
+});
+
+if ($("savePrefsBtn")) {
+  $("savePrefsBtn").onclick = () => {
+    const updatedPrefs = {
+      theme: $("prefTheme").value,
+      lang: $("prefLang").value,
+      unit: $("prefUnit").value,
+      mapStyle: $("prefMapStyle").value,
+      radius: Number($("prefRadius").value) || 3000,
+      autoLocate: $("prefAutoLocate").checked,
+      includeMed: $("prefIncludeMed").checked,
+      autoUpdate: $("prefAutoUpdate").checked
+    };
+
+    medical = {
+      name: $("medName").value.trim(),
+      blood: $("medBlood").value,
+      icePhone: $("medIcePhone").value.trim(),
+      notes: $("medNotes").value.trim()
+    };
+    localStorage.setItem(MED_KEY, JSON.stringify(medical));
+
+    applyPreferences(updatedPrefs);
+    if ($("settingsSaveStatus")) $("settingsSaveStatus").textContent = "✓ Preferences saved";
+    setTimeout(closeSettingsModal, 450);
+  };
+}
+
+if ($("regenIdBtn")) {
+  $("regenIdBtn").onclick = async () => {
+    const newId = generateSafeId();
+    mySafeId = newId;
+    localStorage.setItem("safe_route_id", newId);
+    if ($("mySafeId")) $("mySafeId").textContent = newId;
+
+    if (supabaseClient && myUserId) {
+      await supabaseClient
+        .from("safe_users")
+        .update({ safe_id: newId, last_seen: new Date().toISOString() })
+        .eq("id", myUserId);
+    }
+    if ($("settingsSaveStatus")) $("settingsSaveStatus").textContent = "✓ New Safe ID: " + newId;
+  };
+}
+
+if ($("clearRecentBtn")) {
+  $("clearRecentBtn").onclick = () => {
+    localStorage.removeItem("safe_route_recent");
+    renderRecentFriends();
+    if ($("settingsSaveStatus")) $("settingsSaveStatus").textContent = "✓ Recent IDs cleared";
+  };
+}
+
+if ($("checkUpdateBtn")) {
+  $("checkUpdateBtn").onclick = () => checkForAppUpdate(true);
+}
+
+if ($("clearCacheBtn")) {
+  $("clearCacheBtn").onclick = async () => {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+    location.reload();
+  };
+}
 
 /* =========================================================
    GPS
@@ -247,9 +708,7 @@ function updateMyMapPosition(lat, lon, accuracy = 30, panTo = false) {
     }).addTo(map);
   }
 
-  if (panTo) {
-    map.setView([lat, lon], 15);
-  }
+  if (panTo) map.setView([lat, lon], 15);
 }
 
 function locate() {
@@ -350,7 +809,6 @@ async function startAnonymousSession() {
     setConnection("Online", "ok");
     return data.user;
   } catch (error) {
-    console.error("SUPABASE EXCEPTION:", error);
     setConnection("Backend error", "warn");
     if ($("connectStatus")) $("connectStatus").textContent = "Supabase: " + error.message;
     return null;
@@ -396,7 +854,6 @@ async function registerSafeId() {
   subscribeMessages();
   subscribeCalls();
 
-  // Auto-connect from ?connect=SR-XXXXX invite link
   const params = new URLSearchParams(location.search);
   const inviteId = params.get("connect");
   if (inviteId && $("friendId")) {
@@ -410,9 +867,7 @@ async function registerSafeId() {
 ========================================================= */
 
 if ($("toggleConnectBtn")) {
-  $("toggleConnectBtn").onclick = () => {
-    $("pairingForm").classList.toggle("hidden");
-  };
+  $("toggleConnectBtn").onclick = () => $("pairingForm").classList.toggle("hidden");
 }
 
 if ($("connectBtn")) $("connectBtn").onclick = connectToUser;
@@ -473,28 +928,22 @@ async function connectToUser() {
 }
 
 /* =========================================================
-   SIGNED URL CACHE
+   SIGNED URL CACHE & INCREMENTAL CHAT
 ========================================================= */
 
 async function getSignedUrlCached(bucket, path) {
   if (!path || !supabaseClient) return null;
   const key = `${bucket}:${path}`;
   const cached = signedUrlCache.get(key);
-  if (cached && cached.expiresAt > Date.now()) {
-    return cached.url;
-  }
+  if (cached && cached.expiresAt > Date.now()) return cached.url;
+
   const { data, error } = await supabaseClient.storage.from(bucket).createSignedUrl(path, 3600);
   if (error || !data?.signedUrl) return null;
   signedUrlCache.set(key, { url: data.signedUrl, expiresAt: Date.now() + 50 * 60 * 1000 });
   return data.signedUrl;
 }
 
-/* =========================================================
-   SEND & LOAD MESSAGES (INCREMENTAL)
-========================================================= */
-
 if ($("send")) $("send").onclick = sendMessage;
-
 if ($("message")) {
   $("message").addEventListener("keydown", (e) => {
     if (e.key === "Enter") sendMessage();
@@ -554,13 +1003,11 @@ async function loadMessages(forceBottom = false) {
     if (!messagesBox) return;
 
     const ordered = (data || []).reverse();
-
     if (!ordered.length) {
       messagesBox.innerHTML = `<div class="muted">No messages yet.</div>`;
       return;
     }
 
-    // Resolve all media signed URLs in parallel
     await Promise.all(
       ordered.map((msg) => {
         if (msg.message_type === "voice" && msg.media_path) {
@@ -575,8 +1022,7 @@ async function loadMessages(forceBottom = false) {
 
     const fragment = document.createDocumentFragment();
     for (const msg of ordered) {
-      const node = await buildMessageElement(msg);
-      fragment.appendChild(node);
+      fragment.appendChild(await buildMessageElement(msg));
     }
 
     messagesBox.innerHTML = "";
@@ -594,22 +1040,15 @@ async function appendSingleMessage(message, forceScroll = false) {
   const box = $("messages");
   if (!box) return;
 
-  if (message.id && box.querySelector(`[data-message-id="${CSS.escape(message.id)}"]`)) {
-    return;
-  }
+  if (message.id && box.querySelector(`[data-message-id="${CSS.escape(message.id)}"]`)) return;
 
   const placeholder = box.querySelector(".muted");
-  if (placeholder && box.children.length === 1) {
-    box.innerHTML = "";
-  }
+  if (placeholder && box.children.length === 1) box.innerHTML = "";
 
   const wasBottom = forceScroll || isChatNearBottom();
-  const node = await buildMessageElement(message);
-  box.appendChild(node);
+  box.appendChild(await buildMessageElement(message));
 
-  if (wasBottom) {
-    requestAnimationFrame(() => scrollChatToBottom(true));
-  }
+  if (wasBottom) requestAnimationFrame(() => scrollChatToBottom(true));
 }
 
 async function buildMessageElement(message) {
@@ -706,7 +1145,7 @@ async function buildMessageElement(message) {
       dl.target = "_blank";
       dl.rel = "noopener";
       dl.textContent = "⬇️ Open / Download";
-      dl.style.cssText = "display:inline-block;margin-top:6px;color:#fff;font-size:12px;text-decoration:underline;";
+      dl.style.cssText = "display:inline-block;margin-top:6px;color:inherit;font-size:12px;text-decoration:underline;";
       div.appendChild(dl);
     } else {
       const err = document.createElement("small");
@@ -728,16 +1167,9 @@ async function buildMessageElement(message) {
   return div;
 }
 
-/* =========================================================
-   REALTIME SUBSCRIPTION (MESSAGES)
-========================================================= */
-
 function subscribeMessages() {
   if (!supabaseClient || !myUserId) return;
-
-  if (messageChannel) {
-    supabaseClient.removeChannel(messageChannel);
-  }
+  if (messageChannel) supabaseClient.removeChannel(messageChannel);
 
   messageChannel = supabaseClient
     .channel("messages-" + myUserId)
@@ -797,9 +1229,7 @@ if ($("shareLocation")) {
 
 function subscribeLiveLocation() {
   if (!supabaseClient || !myUserId || !friend) return;
-  if (liveLocChannel) {
-    supabaseClient.removeChannel(liveLocChannel);
-  }
+  if (liveLocChannel) supabaseClient.removeChannel(liveLocChannel);
 
   const pairKey = [myUserId, friend.id].sort().join("_");
   liveLocChannel = supabaseClient.channel("live-loc-" + pairKey);
@@ -825,8 +1255,7 @@ function subscribeLiveLocation() {
 
       if (myPosition) {
         const km = calculateDistance(myPosition, { lat, lon });
-        const distLabel = km < 1 ? `${Math.round(km * 1000)} m away` : `${km.toFixed(1)} km away`;
-        setStatus(`${friend.safe_id} live: ${distLabel}`);
+        setStatus(`${friend.safe_id} live: ${formatDistance(km)} away`);
       }
     })
     .subscribe();
@@ -873,7 +1302,7 @@ if ($("toggleLiveShare")) {
 }
 
 /* =========================================================
-   SOS BEACON
+   SOS BEACON (WITH OPTIONAL MEDICAL ID FROM SETTINGS)
 ========================================================= */
 
 if ($("sosSendBtn")) {
@@ -896,11 +1325,22 @@ if ($("sosSendBtn")) {
       }
     } catch {}
 
+    let medicalBlock = "";
+    if (prefs.includeMed) {
+      const lines = [];
+      if (medical.name) lines.push(`Name: ${medical.name}`);
+      if (medical.blood) lines.push(`Blood Group: ${medical.blood}`);
+      if (medical.notes) lines.push(`Notes: ${medical.notes}`);
+      if (medical.icePhone) lines.push(`ICE Contact: ${medical.icePhone}`);
+      if (lines.length) medicalBlock = "\n\n🩺 Medical ID:\n" + lines.join("\n");
+    }
+
     const sosText =
       `🚨 SOS ALERT from ${mySafeId}\n` +
       `Need urgent assistance!\n` +
       `Location: https://www.openstreetmap.org/?mlat=${myPosition.lat}&mlon=${myPosition.lon}` +
-      batteryNote;
+      batteryNote +
+      medicalBlock;
 
     const { data, error } = await supabaseClient
       .from("safe_messages")
@@ -987,9 +1427,7 @@ if ($("record")) {
       recordTimerId = setInterval(() => {
         recordSeconds += 1;
         if ($("timer")) $("timer").textContent = formatMMSS(recordSeconds);
-        if (recordSeconds >= 120 && recorder?.state === "recording") {
-          recorder.stop();
-        }
+        if (recordSeconds >= 120 && recorder?.state === "recording") recorder.stop();
       }, 1000);
 
       $("record").textContent = "⏹ Stop recording";
@@ -1003,7 +1441,6 @@ if ($("record")) {
 if ($("sendVoice")) {
   $("sendVoice").onclick = async () => {
     if (!voiceBlob || !friend || !supabaseClient || !myUserId) return;
-
     const sendBtn = $("sendVoice");
     sendBtn.disabled = true;
 
@@ -1051,7 +1488,7 @@ if ($("sendVoice")) {
 }
 
 /* =========================================================
-   FILE SELECTION + UPLOAD (#fileInput -> #fileInfo -> #sendFile)
+   FILE SELECTION + UPLOAD
 ========================================================= */
 
 let selectedFile = null;
@@ -1081,9 +1518,7 @@ if ($("sendFile")) {
     if (!supabaseClient || !myUserId) return alert("Supabase session is not ready.");
 
     const maxSize = 25 * 1024 * 1024;
-    if (selectedFile.size > maxSize) {
-      return alert("File is too large. Maximum size is 25 MB.");
-    }
+    if (selectedFile.size > maxSize) return alert("File is too large. Maximum size is 25 MB.");
 
     fileUploadRunning = true;
     $("sendFile").disabled = true;
@@ -1142,7 +1577,7 @@ if ($("sendFile")) {
 }
 
 /* =========================================================
-   WEBRTC VOICE CALL (ACCEPT/DECLINE, MUTE, HANGUP SYNC)
+   WEBRTC VOICE CALL
 ========================================================= */
 
 function createPeerConnection(targetUserId) {
@@ -1228,9 +1663,7 @@ if ($("muteCall")) {
 
 if ($("hangup")) {
   $("hangup").onclick = async () => {
-    if (friend?.id) {
-      await sendCallSignal({ type: "hangup" }, friend.id);
-    }
+    if (friend?.id) await sendCallSignal({ type: "hangup" }, friend.id);
     resetCallUI("Call ended.");
   };
 }
@@ -1267,9 +1700,7 @@ if ($("acceptCall")) {
 if ($("rejectCall")) {
   $("rejectCall").onclick = async () => {
     const senderId = pendingCallOffer?.senderId;
-    if (senderId) {
-      await sendCallSignal({ type: "hangup" }, senderId);
-    }
+    if (senderId) await sendCallSignal({ type: "hangup" }, senderId);
     resetCallUI("Call declined.");
   };
 }
@@ -1316,7 +1747,6 @@ async function handleCallSignal(signal, senderId) {
       if (data) friend = data;
     }
 
-    // Bring Call tab into focus so user sees Accept/Decline
     openWorkspace("comms");
     activateCommsTab("call");
 
@@ -1409,17 +1839,17 @@ async function planRoute() {
 
     const route = data.routes[0];
     routeLayer = L.geoJSON(route.geometry, {
-      style: { color: "#55a5ff", weight: 6 }
+      style: { color: "#0071e3", weight: 6 }
     }).addTo(map);
 
     map.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
 
     const km = route.distance / 1000;
+    const distStr = formatDistance(km);
     const minutes = Math.round(route.duration / 60);
     const timeText =
       minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} hr ${minutes % 60} min`;
 
-    // Safe DOM construction for Route Info
     const infoBox = $("routeInfo");
     infoBox.innerHTML = "";
     infoBox.classList.remove("muted");
@@ -1429,7 +1859,7 @@ async function planRoute() {
 
     const s1 = document.createElement("div");
     s1.className = "stat";
-    s1.innerHTML = `<b>${km.toFixed(1)} km</b><span>Distance</span>`;
+    s1.innerHTML = `<b>${distStr}</b><span>Distance</span>`;
 
     const s2 = document.createElement("div");
     s2.className = "stat";
@@ -1463,7 +1893,7 @@ async function planRoute() {
     if ($("routeState")) $("routeState").textContent = "Ready";
 
     if (window.innerWidth <= 950) {
-      showMapToast(`${km.toFixed(1)} km • ${timeText} — View Details`, () => openWorkspace("route"));
+      showMapToast(`${distStr} • ${timeText} — View Details`, () => openWorkspace("route"));
     } else {
       setSideMode("route");
     }
@@ -1481,7 +1911,7 @@ if ($("destination")) {
 }
 
 /* =========================================================
-   NEARBY SERVICES (HOSPITAL, PHARMACY, POLICE, METRO, BUS, FUEL, ATM)
+   NEARBY SERVICES (RESPECTS RADIUS & DISTANCE UNITS PREF)
 ========================================================= */
 
 const nearbyTypes = {
@@ -1521,12 +1951,13 @@ async function findNearby(type) {
 
   syncNearbyButtons(type);
   const [icon, name, filter] = nearbyTypes[type];
+  const radius = prefs.radius || 3000;
   $("nearbyResults").textContent = `Searching nearby ${name.toLowerCase()}...`;
 
   const query = `[out:json][timeout:15];
     (
-      node(around:3000,${myPosition.lat},${myPosition.lon})${filter};
-      way(around:3000,${myPosition.lat},${myPosition.lon})${filter};
+      node(around:${radius},${myPosition.lat},${myPosition.lon})${filter};
+      way(around:${radius},${myPosition.lat},${myPosition.lon})${filter};
     );
     out center tags;`;
 
@@ -1559,7 +1990,7 @@ async function findNearby(type) {
     resultsBox.innerHTML = "";
 
     if (!places.length) {
-      resultsBox.textContent = `No ${name.toLowerCase()} found within 3 km.`;
+      resultsBox.textContent = `No ${name.toLowerCase()} found within ${formatDistance(radius / 1000)}.`;
       return;
     }
 
@@ -1574,10 +2005,7 @@ async function findNearby(type) {
       const title = document.createElement("b");
       title.textContent = `${icon} ${place.name}`;
       const dist = document.createElement("small");
-      dist.textContent =
-        place.distance < 1
-          ? `${Math.round(place.distance * 1000)} m`
-          : `${place.distance.toFixed(1)} km`;
+      dist.textContent = formatDistance(place.distance);
       info.append(title, dist);
 
       const actions = document.createElement("div");
@@ -1626,6 +2054,9 @@ if ($("refresh")) {
    START APPLICATION
 ========================================================= */
 
+applyPreferences(prefs);
 renderRecentFriends();
-locate();
+checkNetworkStatus();
+if (prefs.autoLocate) locate();
 registerSafeId();
+if (prefs.autoUpdate) setTimeout(() => checkForAppUpdate(false), 3000);
