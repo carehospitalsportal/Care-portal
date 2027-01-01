@@ -1,13 +1,14 @@
-const CACHE_NAME = "tc-lifeline-shell-v8";
+const CACHE_NAME = "tc-lifeline-shell-v9";
 const TILE_CACHE = "tc-lifeline-tiles-v1";
 const MAX_TILES = 150;
 
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./css/style.css?v=8",
-  "./js/config.js?v=8",
-  "./js/app.js?v=8",
+  "./privacy.html",
+  "./css/style.css?v=9",
+  "./js/config.js?v=9",
+  "./js/app.js?v=9",
   "./manifest.json"
 ];
 
