@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="T&C Lifeline">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="./css/style.css?v=7">
+  <link rel="stylesheet" href="./css/style.css?v=8">
 </head>
 <body data-mobile-tab="map">
 
@@ -24,6 +24,9 @@
       <div class="brand-title-row">
         <h1>T&amp;C Life Line</h1>
         <span id="connection" class="badge">Offline</span>
+        <button id="netBadge" class="badge net-badge" type="button" title="Network speed — tap to re-test">
+          Checking...
+        </button>
       </div>
       <div class="id-pill-row">
         <span class="id-pill" title="Your Safe Route ID">
@@ -38,8 +41,13 @@
       <button id="installBtn" class="chip-btn install-chip" type="button" style="display: none;">
         📲 Install
       </button>
-      <button id="locateBtn" class="primary compact-btn" type="button">📍 Locate</button>
-      <button id="sosQuickBtn" class="sos-pill-btn" type="button">🚨 SOS</button>
+      <button id="settingsBtn" class="icon" type="button" title="Settings">⚙️</button>
+      <button id="locateBtn" class="primary compact-btn" type="button">
+        📍 <span data-i18n="locate">Locate</span>
+      </button>
+      <button id="sosQuickBtn" class="sos-pill-btn" type="button">
+        🚨 <span data-i18n="sos">SOS</span>
+      </button>
     </div>
   </header>
 
@@ -59,23 +67,25 @@
             placeholder="Search destination (e.g. Charminar, Care Hospital)..."
             autocomplete="off"
           >
-          <button id="route" class="primary compact-btn" type="button">Route</button>
+          <button id="route" class="primary compact-btn" type="button">
+            <span data-i18n="route_btn">Route</span>
+          </button>
         </div>
 
         <div class="nearby-chips" aria-label="Nearby emergency and travel services">
-          <button type="button" data-kind="hospital">🏥 Hospital</button>
-          <button type="button" data-kind="pharmacy">💊 Pharmacy</button>
-          <button type="button" data-kind="police">🚓 Police</button>
-          <button type="button" data-kind="metro">🚇 Metro</button>
-          <button type="button" data-kind="bus">🚌 Bus</button>
-          <button type="button" data-kind="fuel">⛽ Fuel</button>
-          <button type="button" data-kind="atm">🏧 ATM</button>
+          <button type="button" data-kind="hospital">🏥 <span data-i18n="hospital">Hospital</span></button>
+          <button type="button" data-kind="pharmacy">💊 <span data-i18n="pharmacy">Pharmacy</span></button>
+          <button type="button" data-kind="police">🚓 <span data-i18n="police">Police</span></button>
+          <button type="button" data-kind="metro">🚇 <span data-i18n="metro">Metro</span></button>
+          <button type="button" data-kind="bus">🚌 <span data-i18n="bus">Bus</span></button>
+          <button type="button" data-kind="fuel">⛽ <span data-i18n="fuel">Fuel</span></button>
+          <button type="button" data-kind="atm">🏧 <span data-i18n="atm">ATM</span></button>
         </div>
       </div>
 
       <!-- FLOATING BOTTOM MAP STATUS + TOAST -->
       <div class="map-overlay-bottom">
-        <div id="mapStatus" class="map-status">Getting your location...</div>
+        <div id="mapStatus" class="map-status">Ready</div>
         <button id="mapToast" class="map-toast hidden" type="button"></button>
       </div>
     </section>
@@ -85,9 +95,15 @@
 
       <!-- DESKTOP MODE SWITCHER -->
       <div class="side-modes" role="tablist">
-        <button class="side-mode active" data-mode="comms" type="button">💬 Comms</button>
-        <button class="side-mode" data-mode="route" type="button">🧭 Route &amp; Nearby</button>
-        <button class="side-mode" data-mode="sos" type="button">🚨 SOS</button>
+        <button class="side-mode active" data-mode="comms" type="button">
+          💬 <span data-i18n="tab_comms">Comms</span>
+        </button>
+        <button class="side-mode" data-mode="route" type="button">
+          🧭 <span data-i18n="tab_route">Route</span>
+        </button>
+        <button class="side-mode" data-mode="sos" type="button">
+          🚨 <span data-i18n="tab_sos">SOS</span>
+        </button>
       </div>
 
       <!-- =========================================
@@ -111,7 +127,9 @@
                 maxlength="8"
                 autocomplete="off"
               >
-              <button id="connectBtn" class="primary compact-btn" type="button">Connect</button>
+              <button id="connectBtn" class="primary compact-btn" type="button">
+                <span data-i18n="connect_btn">Connect</span>
+              </button>
             </div>
             <div id="recentFriends" class="recent-friends hidden"></div>
             <div id="connectStatus" class="small status-line"></div>
@@ -137,7 +155,9 @@
 
           <div class="row chat-input-row">
             <input id="message" type="text" placeholder="Type a message..." autocomplete="off">
-            <button id="send" class="primary compact-btn" type="button">Send</button>
+            <button id="send" class="primary compact-btn" type="button">
+              <span data-i18n="send_btn">Send</span>
+            </button>
           </div>
         </div>
 
@@ -239,17 +259,17 @@
           </div>
 
           <div class="nearby">
-            <button type="button" data-kind="hospital">🏥<span>Hospital</span></button>
-            <button type="button" data-kind="pharmacy">💊<span>Pharmacy</span></button>
-            <button type="button" data-kind="police">🚓<span>Police</span></button>
-            <button type="button" data-kind="metro">🚇<span>Metro</span></button>
-            <button type="button" data-kind="bus">🚌<span>Bus</span></button>
-            <button type="button" data-kind="fuel">⛽<span>Fuel</span></button>
-            <button type="button" data-kind="atm">🏧<span>ATM</span></button>
+            <button type="button" data-kind="hospital">🏥<span data-i18n="hospital">Hospital</span></button>
+            <button type="button" data-kind="pharmacy">💊<span data-i18n="pharmacy">Pharmacy</span></button>
+            <button type="button" data-kind="police">🚓<span data-i18n="police">Police</span></button>
+            <button type="button" data-kind="metro">🚇<span data-i18n="metro">Metro</span></button>
+            <button type="button" data-kind="bus">🚌<span data-i18n="bus">Bus</span></button>
+            <button type="button" data-kind="fuel">⛽<span data-i18n="fuel">Fuel</span></button>
+            <button type="button" data-kind="atm">🏧<span data-i18n="atm">ATM</span></button>
           </div>
 
           <div id="nearbyResults" class="results muted">
-            Select a category to list nearby places within 3 km.
+            Select a category to list nearby places.
           </div>
         </div>
       </section>
@@ -261,10 +281,10 @@
         <div class="sos-beacon-box">
           <h2>🚨 Emergency Beacon</h2>
           <p class="muted" style="margin: 4px 0 10px;">
-            Sends your live GPS coordinates &amp; battery status directly to your connected Safe Route user.
+            Sends your live GPS coordinates, battery &amp; optional Medical ID to your connected Safe Route user.
           </p>
           <button id="sosSendBtn" class="sos-action-btn full" type="button">
-            🆘 Send Emergency GPS Alert Now
+            🆘 <span data-i18n="sos_alert_btn">Send Emergency GPS Alert Now</span>
           </button>
           <div id="sosAlertStatus" class="small status-line"></div>
         </div>
@@ -315,23 +335,188 @@
   <!-- MOBILE BOTTOM NAVIGATION -->
   <nav class="mobile-nav" aria-label="Primary navigation">
     <button class="mobile-nav-btn active" data-mobile-tab="map" type="button">
-      <span>🗺️</span><small>Map</small>
+      <span>🗺️</span><small data-i18n="tab_map">Map</small>
     </button>
     <button class="mobile-nav-btn" data-mobile-tab="comms" type="button">
-      <span>💬</span><small>Comms</small>
+      <span>💬</span><small data-i18n="tab_comms">Comms</small>
     </button>
     <button class="mobile-nav-btn" data-mobile-tab="route" type="button">
-      <span>🧭</span><small>Route</small>
+      <span>🧭</span><small data-i18n="tab_route">Route</small>
     </button>
     <button class="mobile-nav-btn sos-nav-btn" data-mobile-tab="sos" type="button">
-      <span>🚨</span><small>SOS</small>
+      <span>🚨</span><small data-i18n="tab_sos">SOS</small>
     </button>
   </nav>
 
+  <!-- SETTINGS MODAL (T&C NEWS HUB STYLE — WITHOUT ALERTS TAB) -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-box settings-box">
+      <div class="modal-header">
+        <h2 id="settingsTitle">⚙️ Preferences &amp; Settings</h2>
+        <button id="closeSettingsBtn" class="close-btn" type="button" aria-label="Close settings">✕</button>
+      </div>
+
+      <!-- 4 SETTINGS TABS (NO ALERTS TAB) -->
+      <div class="settings-tabs">
+        <button class="settings-tab active" data-settings-tab="display" type="button">🎨 Display</button>
+        <button class="settings-tab" data-settings-tab="mapnet" type="button">🗺️ Map &amp; Net</button>
+        <button class="settings-tab" data-settings-tab="privacy" type="button">🩺 Medical &amp; ID</button>
+        <button class="settings-tab" data-settings-tab="updates" type="button">📱 App</button>
+      </div>
+
+      <div class="settings-body">
+
+        <!-- TAB 1: DISPLAY & LANGUAGE -->
+        <div id="stab-display" class="settings-pane">
+          <div class="setting-field">
+            <label for="prefTheme">Theme Appearance</label>
+            <select id="prefTheme">
+              <option value="dark">🌙 Dark Mode (Default)</option>
+              <option value="light">☀️ Light Mode (Daylight)</option>
+            </select>
+          </div>
+
+          <div class="setting-field">
+            <label for="prefLang">App Language</label>
+            <select id="prefLang">
+              <option value="en">English (EN)</option>
+              <option value="te">తెలుగు (TE)</option>
+              <option value="hi">हिन्दी (HI)</option>
+              <option value="kn">ಕನ್ನಡ (KN)</option>
+              <option value="ta">தமிழ் (TA)</option>
+              <option value="ml">മലയാളം (ML)</option>
+            </select>
+          </div>
+
+          <div class="setting-field">
+            <label for="prefUnit">Distance Units</label>
+            <select id="prefUnit">
+              <option value="km">Kilometers &amp; Meters (km / m)</option>
+              <option value="mi">Miles &amp; Feet (mi)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- TAB 2: MAP & NETWORK -->
+        <div id="stab-mapnet" class="settings-pane hidden">
+          <div class="setting-field">
+            <label for="prefMapStyle">Map Tile Style</label>
+            <select id="prefMapStyle">
+              <option value="streets">🗺️ Standard Street Map</option>
+              <option value="dark">🌑 Clean Dark Map</option>
+            </select>
+          </div>
+
+          <div class="setting-field">
+            <label for="prefRadius">Nearby Search Radius</label>
+            <select id="prefRadius">
+              <option value="1000">1 km (Walking)</option>
+              <option value="3000">3 km (Default)</option>
+              <option value="5000">5 km (Wide Area)</option>
+            </select>
+          </div>
+
+          <label class="setting-toggle">
+            <span>📍 Auto-Locate GPS on Startup</span>
+            <input id="prefAutoLocate" type="checkbox" checked>
+          </label>
+
+          <div class="net-card">
+            <div>
+              <div class="small">LIVE CONNECTION QUALITY</div>
+              <div id="settingsNetReadout" class="net-readout">Checking...</div>
+            </div>
+            <button id="testNetBtn" class="secondary compact-btn" type="button">🔄 Test Speed</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: MEDICAL ID & PRIVACY -->
+        <div id="stab-privacy" class="settings-pane hidden">
+          <div class="muted" style="margin-bottom: 8px;">
+            Saved <strong>only on this device</strong>. Optionally attached when you send an SOS GPS alert.
+          </div>
+
+          <div class="setting-field">
+            <label for="medName">Your Full Name</label>
+            <input id="medName" type="text" placeholder="e.g. Murali Manohar">
+          </div>
+
+          <div class="two-col">
+            <div class="setting-field">
+              <label for="medBlood">Blood Group</label>
+              <select id="medBlood">
+                <option value="">Not set</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+              </select>
+            </div>
+            <div class="setting-field">
+              <label for="medIcePhone">ICE Family Phone</label>
+              <input id="medIcePhone" type="tel" placeholder="e.g. 9876543210">
+            </div>
+          </div>
+
+          <div class="setting-field">
+            <label for="medNotes">Allergies / Medical Conditions</label>
+            <input id="medNotes" type="text" placeholder="e.g. Diabetic, Penicillin allergy">
+          </div>
+
+          <label class="setting-toggle">
+            <span>🆘 Attach Medical ID to SOS GPS Alerts</span>
+            <input id="prefIncludeMed" type="checkbox" checked>
+          </label>
+
+          <div class="privacy-actions">
+            <button id="regenIdBtn" class="secondary compact-btn" type="button">🔑 New Safe ID</button>
+            <button id="clearRecentBtn" class="danger compact-btn" type="button">🗑️ Clear Recent IDs</button>
+          </div>
+        </div>
+
+        <!-- TAB 4: APP & UPDATES -->
+        <div id="stab-updates" class="settings-pane hidden">
+          <div class="net-card">
+            <div>
+              <div class="small">T&amp;C LIFE LINE VERSION</div>
+              <div style="font-weight: 700; font-size: 13px;">v1.2 • Phase 1 PWA</div>
+              <div id="swCacheStatus" class="small">Service Worker: Ready</div>
+            </div>
+            <button id="checkUpdateBtn" class="primary compact-btn" type="button">Check Updates</button>
+          </div>
+
+          <label class="setting-toggle" style="margin-top: 10px;">
+            <span>🔄 Auto-Update App When Idle</span>
+            <input id="prefAutoUpdate" type="checkbox" checked>
+          </label>
+
+          <button id="clearCacheBtn" class="secondary full" type="button" style="margin-top: 10px;">
+            🧹 Reset Offline Cache &amp; Reload
+          </button>
+
+          <div class="about-links">
+            <a href="https://tastyandcomfort.github.io/news/" target="_blank" rel="noopener">📰 T&amp;C News Hub</a>
+            <a href="https://tastyandcomfort.github.io/T-C/" target="_blank" rel="noopener">☕ Tasty &amp; Comfort</a>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <span id="settingsSaveStatus" class="small"></span>
+        <button id="savePrefsBtn" class="primary compact-btn" type="button">💾 Save Preferences</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="./js/config.js?v=7"></script>
-  <script src="./js/app.js?v=7"></script>
+  <script src="./js/config.js?v=8"></script>
+  <script src="./js/app.js?v=8"></script>
 
   <!-- Service Worker & PWA Install -->
   <script>
