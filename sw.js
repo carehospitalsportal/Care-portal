@@ -1,4 +1,4 @@
-const CACHE_NAME = "tc-lifeline-shell-v10";
+const CACHE_NAME = "tc-lifeline-shell-v11";
 const TILE_CACHE = "tc-lifeline-tiles-v2";
 const MAX_TILES = 150;
 
@@ -6,9 +6,9 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./privacy.html",
-  "./css/style.css?v=9",
-  "./js/config.js?v=9",
-  "./js/app.js?v=9",
+  "./css/style.css?v=11",
+  "./js/config.js?v=11",
+  "./js/app.js?v=11",
   "./manifest.json"
 ];
 
@@ -41,14 +41,20 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Never intercept Supabase or ping/version-check HEAD requests
-  if (url.hostname.includes("supabase.co") || req.cache === "no-store") return;
-
-  // Cache OpenStreetMap / CARTO map tiles with bounded limit
+  // Never intercept live API, search, routing, or ping/update requests
   if (
-    url.hostname.endsWith("tile.openstreetmap.org") ||
-    url.hostname.includes("basemaps.cartocdn.com")
+    req.cache === "no-store" ||
+    url.hostname.includes("supabase.co") ||
+    url.hostname.includes("photon.komoot.io") ||
+    url.hostname.includes("nominatim.openstreetmap.org") ||
+    url.hostname.includes("router.project-osrm.org") ||
+    url.hostname.includes("overpass-api.de")
   ) {
+    return;
+  }
+
+  // Cache OpenStreetMap tiles with bounded limit
+  if (url.hostname.endsWith("tile.openstreetmap.org")) {
     event.respondWith(
       caches.open(TILE_CACHE).then(async (cache) => {
         const cached = await cache.match(req);
