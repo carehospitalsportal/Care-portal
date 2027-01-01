@@ -1,4 +1,4 @@
-const CACHE_NAME = "tc-lifeline-shell-v13";
+const CACHE_NAME = "tc-lifeline-shell-v14";
 const TILE_CACHE = "tc-lifeline-tiles-v2";
 const MAX_TILES = 150;
 
@@ -6,9 +6,9 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./privacy.html",
-  "./css/style.css?v=13",
-  "./js/config.js?v=13",
-  "./js/app.js?v=13",
+  "./css/style.css?v=14",
+  "./js/config.js?v=14",
+  "./js/app.js?v=14",
   "./manifest.json",
   "./android-chrome-192x192.png"
 ];
@@ -37,7 +37,7 @@ self.addEventListener("activate", (event) => {
 });
 
 /* =========================================================
-   WEB PUSH NOTIFICATIONS (WORKS EVEN WHEN APP IS CLOSED)
+   WEB PUSH NOTIFICATIONS (IN-SCOPE PWA + SOUND ENABLED)
 ========================================================= */
 
 self.addEventListener("push", (event) => {
@@ -56,6 +56,10 @@ self.addEventListener("push", (event) => {
     }
   }
 
+  const isUrgent =
+    String(payload.tag || "").startsWith("call-") ||
+    String(payload.tag || "").startsWith("sos-");
+
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
@@ -63,7 +67,9 @@ self.addEventListener("push", (event) => {
       badge: "./android-chrome-192x192.png",
       tag: payload.tag || "tc-lifeline-msg",
       renotify: true,
-      vibrate: [200, 100, 200],
+      silent: false,
+      requireInteraction: isUrgent,
+      vibrate: isUrgent ? [300, 120, 300, 120, 300] : [200, 100, 200],
       data: { url: payload.url || "./" }
     })
   );
@@ -71,17 +77,20 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = new URL(event.notification.data?.url || "./", self.location.origin).href;
+  const baseScope = self.registration.scope; // https://carehospitalsportal.github.io/Care-portal/
+  const rawUrl = event.notification.data?.url || "./";
+  const targetUrl = new URL(rawUrl, baseScope).href;
 
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
       for (const client of windowClients) {
-        if (client.url.startsWith(self.location.origin) && "focus" in client) {
-          client.focus();
-          if (targetUrl.includes("?connect=") && "navigate" in client) {
-            return client.navigate(targetUrl);
-          }
-          return client;
+        if (client.url.startsWith(baseScope) && "focus" in client) {
+          return client.focus().then((focused) => {
+            if (targetUrl.includes("?connect=") && focused && "navigate" in focused) {
+              return focused.navigate(targetUrl);
+            }
+            return focused;
+          });
         }
       }
       if (clients.openWindow) {
@@ -92,7 +101,7 @@ self.addEventListener("notificationclick", (event) => {
 });
 
 /* =========================================================
-   FETCH HANDLER (OFFLINE SHELL + BOUNDED OSM TILES)
+   FETCH HANDLER
 ========================================================= */
 
 self.addEventListener("fetch", (event) => {
@@ -101,7 +110,6 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Never intercept live API, search, routing, or ping/update requests
   if (
     req.cache === "no-store" ||
     url.hostname.includes("supabase.co") ||
@@ -113,7 +121,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache OpenStreetMap tiles with bounded limit
   if (url.hostname.endsWith("tile.openstreetmap.org")) {
     event.respondWith(
       caches.open(TILE_CACHE).then(async (cache) => {
@@ -135,7 +142,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first with cache fallback for app shell & Leaflet
   event.respondWith(
     fetch(req)
       .then((res) => {
