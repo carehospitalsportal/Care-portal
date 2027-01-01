@@ -1,4 +1,4 @@
-const CACHE_NAME = "tc-lifeline-shell-v15";
+const CACHE_NAME = "tc-lifeline-shell-v16";
 const TILE_CACHE = "tc-lifeline-tiles-v2";
 const MAX_TILES = 150;
 
@@ -6,9 +6,9 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./privacy.html",
-  "./css/style.css?v=15",
-  "./js/config.js?v=15",
-  "./js/app.js?v=15",
+  "./css/style.css?v=16",
+  "./js/config.js?v=16",
+  "./js/app.js?v=16",
   "./manifest.json",
   "./android-chrome-192x192.png"
 ];
@@ -37,7 +37,7 @@ self.addEventListener("activate", (event) => {
 });
 
 /* =========================================================
-   WEB PUSH NOTIFICATIONS (UNIQUE TAG + VIBRATION)
+   WEB PUSH NOTIFICATIONS (CALL ACTIONS + HIGH URGENCY)
 ========================================================= */
 
 self.addEventListener("push", (event) => {
@@ -45,6 +45,7 @@ self.addEventListener("push", (event) => {
     title: "T&C Life Line",
     body: "You have a new update.",
     tag: "tc-lifeline-msg",
+    isCall: false,
     url: "./"
   };
 
@@ -57,28 +58,47 @@ self.addEventListener("push", (event) => {
   }
 
   const baseTag = String(payload.tag || "tc-lifeline-msg");
-  const isUrgent = baseTag.startsWith("call-") || baseTag.startsWith("sos-");
+  const isCall = Boolean(payload.isCall) || baseTag.startsWith("call-");
+  const isSos = baseTag.startsWith("sos-");
   const uniqueTag = `${baseTag}-${Date.now()}`;
 
-  event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: "./android-chrome-192x192.png",
-      badge: "./android-chrome-192x192.png",
-      tag: uniqueTag,
-      renotify: true,
-      silent: false,
-      requireInteraction: isUrgent,
-      vibrate: isUrgent ? [350, 120, 350, 120, 350] : [250, 100, 250],
-      data: { url: payload.url || "./" }
-    })
-  );
+  const options = {
+    body: payload.body,
+    icon: "./android-chrome-192x192.png",
+    badge: "./android-chrome-192x192.png",
+    tag: uniqueTag,
+    renotify: true,
+    silent: false,
+    requireInteraction: isCall || isSos,
+    vibrate: isCall
+      ? [500, 180, 500, 180, 500, 180, 500]
+      : isSos
+        ? [350, 120, 350, 120, 350]
+        : [250, 100, 250],
+    data: { url: payload.url || "./" }
+  };
+
+  if (isCall) {
+    options.actions = [
+      { action: "answer", title: "✅ Answer" },
+      { action: "decline", title: "✖ Decline" }
+    ];
+  }
+
+  event.waitUntil(self.registration.showNotification(payload.title, options));
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const baseScope = self.registration.scope;
-  const rawUrl = event.notification.data?.url || "./";
+  let rawUrl = event.notification.data?.url || "./";
+
+  if (event.action === "answer") {
+    rawUrl += (rawUrl.includes("?") ? "&" : "?") + "action=answer";
+  } else if (event.action === "decline") {
+    rawUrl += (rawUrl.includes("?") ? "&" : "?") + "action=decline";
+  }
+
   const targetUrl = new URL(rawUrl, baseScope).href;
 
   event.waitUntil(
@@ -86,7 +106,7 @@ self.addEventListener("notificationclick", (event) => {
       for (const client of windowClients) {
         if (client.url.startsWith(baseScope) && "focus" in client) {
           return client.focus().then((focused) => {
-            if (targetUrl.includes("?connect=") && focused && "navigate" in focused) {
+            if (focused && "navigate" in focused) {
               return focused.navigate(targetUrl);
             }
             return focused;
