@@ -399,7 +399,6 @@ body.light-mode .net-badge.net-normal {
   z-index: 1;
 }
 
-/* Dark mode OSM map tiles (zero API keys, zero CARTO watermark) */
 #map.dark-tiles .leaflet-tile-pane {
   filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
 }
@@ -460,7 +459,6 @@ body.light-mode .net-badge.net-normal {
   flex-shrink: 0;
 }
 
-/* Authentic 12-Blade Apple iOS Activity Indicator */
 .ios-spinner {
   display: inline-flex;
   align-items: center;
@@ -493,7 +491,6 @@ body.light-mode .net-badge.net-normal {
   100% { opacity: 0.18; }
 }
 
-/* Frosted Smart Place Suggestions Dropdown */
 .search-suggestions {
   margin-top: 6px;
   background: var(--glass-bg);
@@ -724,7 +721,7 @@ body.light-mode .suggest-dist {
   flex-shrink: 0;
 }
 
-/* CONNECT STRIP */
+/* CONNECT STRIP & RECENT CHATS LIST */
 .connect-strip {
   background: var(--card);
   border: 1px solid var(--line);
@@ -745,25 +742,85 @@ body.light-mode .suggest-dist {
 }
 
 .connected-label {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #10b981;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.recent-friends {
+.recent-header {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-top: 10px;
+  margin-bottom: 5px;
+}
+
+.recent-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 155px;
+  overflow-y: auto;
 }
 
-.recent-chip {
+.recent-item {
+  width: 100%;
+  text-align: left;
   background: var(--input-bg);
   border: 1px solid var(--line);
   color: var(--text);
-  border-radius: 999px;
-  padding: 3px 9px;
+  border-radius: 10px;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recent-item:hover {
+  border-color: var(--blue);
+}
+
+.recent-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recent-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-time {
+  font-size: 10px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.recent-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 11px;
+  color: var(--muted);
+}
+
+.recent-preview {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 5 COMMUNICATION TABS */
@@ -800,7 +857,7 @@ body.light-mode .suggest-dist {
   margin-top: 10px;
 }
 
-/* FULL-HEIGHT CHAT PANEL */
+/* FULL-HEIGHT CHAT PANEL + TIMESTAMPS + TICKS */
 .chat-panel {
   flex: 1;
   min-height: 0;
@@ -828,6 +885,22 @@ body.light-mode .chat-peer-bar {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px;
+}
+
+.date-divider {
+  text-align: center;
+  margin: 10px 0 6px;
+}
+
+.date-divider span {
+  display: inline-block;
+  background: var(--card2);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
 }
 
 .chat-input-row {
@@ -862,11 +935,29 @@ body.light-mode .chat-peer-bar {
   border: 1px solid rgba(255, 130, 140, 0.5);
 }
 
-.bubble time {
-  display: block;
-  font-size: 9px;
-  opacity: 0.78;
+.bubble-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
   margin-top: 4px;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.bubble-meta time {
+  margin: 0;
+}
+
+.msg-ticks {
+  font-weight: 800;
+  letter-spacing: -1px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.msg-ticks.seen {
+  color: #7dd3fc;
 }
 
 .loc-btn {
@@ -881,7 +972,7 @@ body.light-mode .chat-peer-bar {
   font-weight: 600;
 }
 
-/* VOICE / CALL / FILE PANELS */
+/* VOICE / CALL / RECENT CALLS / FILE PANELS */
 .record-row {
   display: flex;
   align-items: center;
@@ -936,6 +1027,57 @@ body.light-mode .chat-peer-bar {
 .incoming-title {
   font-weight: 700;
   font-size: 14px;
+}
+
+.recent-calls-box {
+  margin-top: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.recent-calls-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.call-log-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+.call-log-left {
+  min-width: 0;
+}
+
+.call-log-left b {
+  display: block;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.call-log-left small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.call-log-time {
+  font-size: 10px;
+  color: var(--muted);
+  flex-shrink: 0;
 }
 
 .file-picker-label {
