@@ -1,12 +1,13 @@
 /* =========================================================
    T&C LIFE LINE (SAFE ROUTE - PHASE 1)
+   - Online / Last Seen Presence (Heartbeat + Realtime + 20s Sync)
+   - Built-In Web Audio Chimes & Call Ringtone
    - User Display Name Prompt + Sync to safe_users.display_name
    - Displays "Name (SR-XXXXX)" in Chat, Contacts, Calls, Map & Push
    - Web Push Subscriptions (safe_push_subscriptions) + Missed Call Alerts
    - Default System Mode + Zero-API-Key OSM Maps (+ CSS Dark filter)
    - Smart Place Suggestions (Photon + Nominatim) + Apple iOS Spinner
    - 6-Language UI (EN / TE / HI / KN / TA / ML) + Brand Lockup
-   - Live Network Speed Monitor + PWA Auto-Updater + Medical ID SOS
 ========================================================= */
 
 const CONFIG = window.SAFE_ROUTE_CONFIG || {};
@@ -40,6 +41,88 @@ function showMapToast(text, onClick) {
   toast.textContent = text;
   toast.classList.remove("hidden");
   toast.onclick = onClick || (() => toast.classList.add("hidden"));
+}
+
+/* =========================================================
+   BUILT-IN WEB AUDIO CHIMES & RINGTONE
+========================================================= */
+
+let audioCtx = null;
+let ringLoopTimer = null;
+
+function ensureAudioContext() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+// Unlock Web Audio on first user interaction
+["pointerdown", "keydown"].forEach((evt) => {
+  window.addEventListener(evt, () => ensureAudioContext(), { once: true, passive: true });
+});
+
+function playToneSequence(notes) {
+  const ctx = ensureAudioContext();
+  if (!ctx || ctx.state !== "running") return;
+
+  let offset = ctx.currentTime;
+  for (const [freq, dur, vol = 0.14] of notes) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, offset);
+
+    gain.gain.setValueAtTime(0.0001, offset);
+    gain.gain.exponentialRampToValueAtTime(vol, offset + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, offset + dur);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(offset);
+    osc.stop(offset + dur + 0.02);
+    offset += dur * 0.85;
+  }
+}
+
+function playAlertTone(kind = "msg") {
+  if (kind === "sos") {
+    playToneSequence([
+      [980, 0.16, 0.22],
+      [740, 0.16, 0.22],
+      [980, 0.22, 0.24]
+    ]);
+  } else if (kind === "call") {
+    playToneSequence([
+      [659, 0.18, 0.18],
+      [784, 0.18, 0.18],
+      [988, 0.26, 0.18]
+    ]);
+  } else {
+    playToneSequence([
+      [880, 0.11, 0.13],
+      [1174, 0.18, 0.14]
+    ]);
+  }
+}
+
+function startCallRingLoop() {
+  stopCallRingLoop();
+  playAlertTone("call");
+  ringLoopTimer = setInterval(() => {
+    if (callState === "ringing") playAlertTone("call");
+    else stopCallRingLoop();
+  }, 2400);
+}
+
+function stopCallRingLoop() {
+  if (ringLoopTimer) {
+    clearInterval(ringLoopTimer);
+    ringLoopTimer = null;
+  }
 }
 
 /* =========================================================
@@ -237,7 +320,7 @@ function formatDistance(km) {
 }
 
 /* =========================================================
-   SAFE ROUTE ID, DISPLAY NAME & CONTACTS
+   SAFE ROUTE ID, DISPLAY NAME & LAST SEEN FORMATTER
 ========================================================= */
 
 function generateSafeId() {
@@ -255,6 +338,35 @@ function formatPeerLabel(userObj) {
   const sid = userObj.safe_id || "";
   if (name && sid) return `${name} (${sid})`;
   return name || sid || "Safe User";
+}
+
+function formatLastSeen(isoString) {
+  if (!isoString) return "Offline";
+  const ts = new Date(isoString).getTime();
+  if (!Number.isFinite(ts)) return "Offline";
+
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec <= 75) return "🟢 Online";
+
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `Last seen ${diffMin} min ago`;
+
+  const date = new Date(ts);
+  const now = new Date();
+  const timeStr = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+  if (date.toDateString() === now.toDateString()) {
+    return `Last seen today at ${timeStr}`;
+  }
+
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (date.toDateString() === yesterday.toDateString()) {
+    return `Last seen yesterday at ${timeStr}`;
+  }
+
+  const dayStr = date.toLocaleDateString([], { day: "numeric", month: "short" });
+  return `Last seen ${dayStr}, ${timeStr}`;
 }
 
 function syncIdentityUI() {
@@ -350,7 +462,6 @@ function getRecentFriends() {
   try {
     const raw = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
     if (Array.isArray(raw) && raw.length) return raw;
-    // Migrate old string-only recent list if present
     const legacy = JSON.parse(localStorage.getItem("safe_route_recent") || "[]");
     if (Array.isArray(legacy)) return legacy.map((id) => ({ safe_id: id, name: "" }));
     return [];
@@ -458,8 +569,11 @@ let baseTileLayer = null;
 
 let messageChannel = null;
 let callChannel = null;
+let presenceChannel = null;
 let liveLocChannel = null;
 let liveWatchId = null;
+let myHeartbeatTimer = null;
+let friendPresenceTimer = null;
 
 let peer = null;
 let localStream = null;
@@ -606,7 +720,7 @@ if ($("settingsPushBtn")) $("settingsPushBtn").onclick = () => setupPushSubscrip
 
 function notifyWhileTabHidden(title, body, tag) {
   if (document.visibilityState === "visible") return;
-  if (pushSubscribed) return; // Service Worker push already delivers when subscribed
+  if (pushSubscribed) return;
   if ("Notification" in window && Notification.permission === "granted") {
     try {
       new Notification(title, {
@@ -806,8 +920,10 @@ async function checkForAppUpdate(manual = false) {
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && prefs.autoUpdate) {
-    checkForAppUpdate(false);
+  if (document.visibilityState === "visible") {
+    touchMyLastSeen();
+    if (friend?.id) refreshFriendPresence();
+    if (prefs.autoUpdate) checkForAppUpdate(false);
     checkNetworkStatus();
   }
 });
@@ -1031,8 +1147,67 @@ if ($("copyInvite")) $("copyInvite").onclick = () => copyInviteAction($("copyInv
 if ($("mobileCopyInvite")) $("mobileCopyInvite").onclick = () => copyInviteAction($("mobileCopyInvite"), "🔗 Invite");
 
 /* =========================================================
-   SUPABASE SESSION, REGISTRATION & NAME SYNC
+   SUPABASE SESSION, REGISTRATION, HEARTBEAT & PRESENCE
 ========================================================= */
+
+async function touchMyLastSeen() {
+  if (!supabaseClient || !myUserId || document.visibilityState !== "visible") return;
+  await supabaseClient
+    .from("safe_users")
+    .update({ last_seen: new Date().toISOString() })
+    .eq("id", myUserId);
+}
+
+function startPresenceHeartbeat() {
+  if (myHeartbeatTimer) clearInterval(myHeartbeatTimer);
+  myHeartbeatTimer = setInterval(touchMyLastSeen, 45000);
+}
+
+async function fetchPeerProfile(userId, bypassCache = false) {
+  if (!userId || !supabaseClient) return null;
+  if (!bypassCache && peerCache.has(userId)) return peerCache.get(userId);
+  const { data } = await supabaseClient
+    .from("safe_users")
+    .select("id,safe_id,display_name,last_seen")
+    .eq("id", userId)
+    .maybeSingle();
+  if (data) peerCache.set(userId, data);
+  return data;
+}
+
+async function refreshFriendPresence() {
+  if (!friend?.id || !supabaseClient) return;
+  const fresh = await fetchPeerProfile(friend.id, true);
+  if (fresh) {
+    friend = { ...friend, ...fresh };
+    updateConnectedPeerHeaders();
+  }
+}
+
+function subscribeFriendPresence() {
+  if (!supabaseClient || !friend?.id) return;
+  if (presenceChannel) supabaseClient.removeChannel(presenceChannel);
+  if (friendPresenceTimer) clearInterval(friendPresenceTimer);
+
+  presenceChannel = supabaseClient
+    .channel("presence-" + friend.id)
+    .on(
+      "postgres_changes",
+      { event: "UPDATE", schema: "public", table: "safe_users", filter: `id=eq.${friend.id}` },
+      (payload) => {
+        if (!payload?.new) return;
+        friend = { ...friend, ...payload.new };
+        peerCache.set(friend.id, friend);
+        updateConnectedPeerHeaders();
+      }
+    )
+    .subscribe();
+
+  // Periodic refresh keeps "X min ago" accurate and catches missed events
+  friendPresenceTimer = setInterval(() => {
+    if (document.visibilityState === "visible") refreshFriendPresence();
+  }, 20000);
+}
 
 async function startAnonymousSession() {
   if (!supabaseClient) {
@@ -1070,18 +1245,6 @@ async function startAnonymousSession() {
     if ($("connectStatus")) $("connectStatus").textContent = "Supabase: " + error.message;
     return null;
   }
-}
-
-async function fetchPeerProfile(userId) {
-  if (!userId || !supabaseClient) return null;
-  if (peerCache.has(userId)) return peerCache.get(userId);
-  const { data } = await supabaseClient
-    .from("safe_users")
-    .select("id,safe_id,display_name")
-    .eq("id", userId)
-    .maybeSingle();
-  if (data) peerCache.set(userId, data);
-  return data;
 }
 
 async function registerSafeId() {
@@ -1133,11 +1296,11 @@ async function registerSafeId() {
     })
     .eq("id", myUserId);
 
+  startPresenceHeartbeat();
   subscribeMessages();
   subscribeCalls();
   setupPushSubscription(false);
 
-  // Ask user for their name once on first open
   if (!myDisplayName && !localStorage.getItem(NAME_PROMPTED_KEY)) {
     openNamePromptModal();
   }
@@ -1147,11 +1310,12 @@ async function registerSafeId() {
   if (inviteId && $("friendId")) {
     $("friendId").value = inviteId.trim().toUpperCase();
     await connectToUser();
+    if (window.innerWidth <= 950) setMobileTab("comms");
   }
 }
 
 /* =========================================================
-   CONNECT TO USER (DISPLAYS NAME + SAFE ID)
+   CONNECT TO USER (DISPLAYS NAME + ID + ONLINE/LAST SEEN)
 ========================================================= */
 
 if ($("toggleConnectBtn")) {
@@ -1169,8 +1333,9 @@ if ($("friendId")) {
 function updateConnectedPeerHeaders() {
   if (!friend) return;
   const label = formatPeerLabel(friend);
-  if ($("chatName")) $("chatName").textContent = "Chat with " + label;
-  if ($("connectedLabel")) $("connectedLabel").textContent = "● Connected: " + label;
+  const seenText = formatLastSeen(friend.last_seen);
+  if ($("chatName")) $("chatName").textContent = `${label} • ${seenText}`;
+  if ($("connectedLabel")) $("connectedLabel").textContent = `● ${label} (${seenText})`;
 }
 
 async function connectToUser() {
@@ -1196,7 +1361,7 @@ async function connectToUser() {
 
   const { data, error } = await supabaseClient
     .from("safe_users")
-    .select("id,safe_id,display_name")
+    .select("id,safe_id,display_name,last_seen")
     .eq("safe_id", id)
     .maybeSingle();
 
@@ -1209,7 +1374,12 @@ async function connectToUser() {
     return;
   }
 
-  friend = { id: data.id, safe_id: data.safe_id, display_name: data.display_name || "" };
+  friend = {
+    id: data.id,
+    safe_id: data.safe_id,
+    display_name: data.display_name || "",
+    last_seen: data.last_seen || null
+  };
   peerCache.set(friend.id, friend);
   saveRecentFriend(friend.safe_id, friend.display_name);
 
@@ -1218,6 +1388,7 @@ async function connectToUser() {
   $("pairingForm").classList.add("hidden");
   $("connectStatus").textContent = "";
 
+  subscribeFriendPresence();
   subscribeLiveLocation();
   await loadMessages(true);
 }
@@ -1476,11 +1647,19 @@ function subscribeMessages() {
         if (!msg) return;
         if (msg.receiver_id !== myUserId && msg.sender_id !== myUserId) return;
 
-        // Notify if received from someone while tab is minimized/backgrounded
         if (msg.receiver_id === myUserId && msg.sender_id !== myUserId) {
-          const sender = await fetchPeerProfile(msg.sender_id);
+          const sender = await fetchPeerProfile(msg.sender_id, true);
           const senderLabel = formatPeerLabel(sender);
           if (sender) saveRecentFriend(sender.safe_id, sender.display_name);
+
+          if (friend?.id === msg.sender_id) {
+            friend.last_seen = new Date().toISOString();
+            updateConnectedPeerHeaders();
+          }
+
+          const isSos =
+            typeof msg.content === "string" && msg.content.startsWith("🚨 SOS ALERT");
+          playAlertTone(isSos ? "sos" : "msg");
 
           let previewBody = "New message";
           if (msg.message_type === "voice") previewBody = "🎙️ Sent you a voice message";
@@ -1549,6 +1728,9 @@ function subscribeLiveLocation() {
       if (!payload || payload.sender_id === myUserId) return;
       const { lat, lon } = payload;
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+      friend.last_seen = new Date().toISOString();
+      updateConnectedPeerHeaders();
 
       const label = formatPeerLabel(friend);
       if (friendMarker) {
@@ -1889,7 +2071,7 @@ if ($("sendFile")) {
 }
 
 /* =========================================================
-   WEBRTC VOICE CALL (WITH MISSED CALL PUSH & CHAT LOG)
+   WEBRTC VOICE CALL (WITH RINGTONE + MISSED CALL LOG)
 ========================================================= */
 
 function clearCallRingTimer() {
@@ -1921,6 +2103,7 @@ function createPeerConnection(targetUserId) {
       if (pc.connectionState === "connected") {
         callState = "connected";
         clearCallRingTimer();
+        stopCallRingLoop();
         $("callStatus").textContent = "🟢 Call connected.";
       } else if (pc.connectionState === "disconnected" || pc.connectionState === "failed") {
         $("callStatus").textContent = "Call disconnected.";
@@ -1933,6 +2116,7 @@ function createPeerConnection(targetUserId) {
 
 function resetCallUI(statusText = "No active call.") {
   clearCallRingTimer();
+  stopCallRingLoop();
   callState = "idle";
   if (peer) {
     peer.close();
@@ -1989,7 +2173,6 @@ async function startCall() {
     if ($("callStatus")) $("callStatus").textContent = "📞 Calling " + formatPeerLabel(friend) + "...";
     if ($("muteCall")) $("muteCall").classList.remove("hidden");
 
-    // If not answered within 25s, log missed call & trigger push alert
     const targetId = friend.id;
     clearCallRingTimer();
     callRingTimeout = setTimeout(async () => {
@@ -2033,6 +2216,7 @@ if ($("acceptCall")) {
     const { sdp, senderId } = pendingCallOffer;
     pendingCallOffer = null;
     callState = "connected";
+    stopCallRingLoop();
     $("incomingCallBox").classList.add("hidden");
 
     try {
@@ -2099,13 +2283,19 @@ async function handleCallSignal(signal, senderId) {
     pendingIceCandidates = [];
     callState = "ringing";
 
-    const caller = await fetchPeerProfile(senderId);
+    const caller = await fetchPeerProfile(senderId, true);
     if (caller) {
-      friend = { id: caller.id, safe_id: caller.safe_id, display_name: caller.display_name || "" };
+      friend = {
+        id: caller.id,
+        safe_id: caller.safe_id,
+        display_name: caller.display_name || "",
+        last_seen: caller.last_seen || new Date().toISOString()
+      };
       saveRecentFriend(friend.safe_id, friend.display_name);
       updateConnectedPeerHeaders();
       $("pairingSummary").classList.remove("hidden");
       $("pairingForm").classList.add("hidden");
+      subscribeFriendPresence();
     }
 
     const callerLabel = formatPeerLabel(caller || friend);
@@ -2118,6 +2308,7 @@ async function handleCallSignal(signal, senderId) {
     if ($("incomingCallBox")) $("incomingCallBox").classList.remove("hidden");
     if ($("callStatus")) $("callStatus").textContent = `Ringing from ${callerLabel}...`;
 
+    startCallRingLoop();
     notifyWhileTabHidden("📞 Incoming Call", `${callerLabel} is calling you`, `call-${senderId}`);
   } else if (signal.type === "answer" && peer) {
     clearCallRingTimer();
@@ -2134,7 +2325,7 @@ async function handleCallSignal(signal, senderId) {
       pendingIceCandidates.push(signal.candidate);
     }
   } else if (signal.type === "missed") {
-    const caller = await fetchPeerProfile(senderId);
+    const caller = await fetchPeerProfile(senderId, true);
     const callerLabel = formatPeerLabel(caller || friend);
     resetCallUI(`📞 Missed call from ${callerLabel}`);
     notifyWhileTabHidden("📞 Missed Call", `Missed voice call from ${callerLabel}`, `missed-${senderId}`);
