@@ -1,12 +1,13 @@
 
 /* =========================================================
    T&C LIFE LINE (SAFE ROUTE - PHASE 1)
+   - Pending Incoming Call Recovery (Answer calls when PWA was closed!)
+   - 45s Call Ring Window + Answer/Decline Notification Actions
    - Delivered (✓✓) & Seen (✓✓ Blue) Live Read Receipts
-   - Day Dividers (Today / Yesterday / Date) + Exact Timestamps
-   - Recent Chats & Activity List + Recent Calls Log
-   - Haptic Vibration on All Incoming Messages, Calls & SOS
-   - Online / Last Seen Presence + Web Audio Chimes & Ringtone
-   - User Display Name + Web Push + System Mode + Smart Search
+   - Day Dividers + Exact Timestamps + Recent Chats & Calls Log
+   - Haptic Vibration + Built-In Web Audio Chimes & Ringtone
+   - Online / Last Seen Presence + Display Name + Web Push
+   - Default System Mode + Zero-API-Key OSM Maps + Smart Search
 ========================================================= */
 
 const CONFIG = window.SAFE_ROUTE_CONFIG || {};
@@ -682,7 +683,6 @@ async function loadRecentActivity() {
       });
     }
 
-    // Include manually connected friends without messages yet
     for (const localEntry of getRecentFriends()) {
       if (!seenSafeIds.has(localEntry.safe_id)) {
         activityItems.push(localEntry);
@@ -697,7 +697,7 @@ async function loadRecentActivity() {
 }
 
 /* =========================================================
-   CALL HISTORY LOG (OUTGOING / INCOMING / MISSED WITH TIMESTAMP)
+   CALL HISTORY LOG
 ========================================================= */
 
 function getCallLog() {
@@ -863,6 +863,7 @@ let fileUploadRunning = false;
 let pushSubscribed = false;
 const signedUrlCache = new Map();
 const peerCache = new Map();
+const handledSignalIds = new Set();
 
 /* =========================================================
    WEB PUSH NOTIFICATIONS (BACKGROUND / CLOSED SUPPORT)
@@ -1138,7 +1139,7 @@ window.addEventListener("offline", checkNetworkStatus);
 let lastKnownVersionToken = null;
 
 function isBusyInLiveSession() {
-  return Boolean(peer) || recorder?.state === "recording" || liveWatchId !== null;
+  return Boolean(peer) || callState !== "idle" || recorder?.state === "recording" || liveWatchId !== null;
 }
 
 async function checkForAppUpdate(manual = false) {
@@ -1196,6 +1197,9 @@ document.addEventListener("visibilitychange", () => {
     if (friend?.id) {
       refreshFriendPresence();
       if (isChatTabActive()) markConversationSeen(friend.id);
+    }
+    if (myUserId && callState === "idle") {
+      checkPendingIncomingCalls(null);
     }
     if (prefs.autoUpdate) checkForAppUpdate(false);
     checkNetworkStatus();
@@ -1583,10 +1587,28 @@ async function registerSafeId() {
 
   const params = new URLSearchParams(location.search);
   const inviteId = params.get("connect");
+  const tabParam = params.get("tab");
+  const actionParam = params.get("action");
+
   if (inviteId && $("friendId")) {
     $("friendId").value = inviteId.trim().toUpperCase();
     await connectToUser();
     if (window.innerWidth <= 950) setMobileTab("comms");
+  }
+
+  if (tabParam === "call") {
+    openWorkspace("comms");
+    activateCommsTab("call");
+  }
+
+  // Recover any active call offer sent while the PWA was closed!
+  await checkPendingIncomingCalls(actionParam);
+
+  if (actionParam && history.replaceState) {
+    const cleanUrl = inviteId
+      ? `${location.pathname}?connect=${encodeURIComponent(inviteId)}`
+      : location.pathname;
+    history.replaceState(null, "", cleanUrl);
   }
 }
 
@@ -1719,7 +1741,6 @@ async function markConversationSeen(peerId) {
   if (!supabaseClient || !myUserId || !peerId) return;
   const now = new Date().toISOString();
 
-  // Set delivered_at where missing, and seen_at for all unseen messages from peerId
   await supabaseClient
     .from("safe_messages")
     .update({ delivered_at: now })
@@ -1855,7 +1876,6 @@ async function loadMessages(forceBottom = false) {
       requestAnimationFrame(() => scrollChatToBottom(false));
     }
 
-    // Mark incoming messages as delivered & seen
     if (document.visibilityState === "visible") {
       markConversationSeen(friend.id);
     }
@@ -2476,7 +2496,7 @@ if ($("sendFile")) {
 }
 
 /* =========================================================
-   WEBRTC VOICE CALL (WITH RINGTONE, VIBRATION & CALL LOG)
+   WEBRTC VOICE CALL (45s RING + CLOSED-APP CALL RECOVERY)
 ========================================================= */
 
 function clearCallRingTimer() {
@@ -2589,7 +2609,7 @@ async function startCall() {
         await logMissedCallToPeer(targetId, targetPeer);
         resetCallUI("No answer — missed call sent.");
       }
-    }, 25000);
+    }, 45000);
   } catch (error) {
     callState = "idle";
     if ($("callStatus")) $("callStatus").textContent = error.message;
@@ -2661,6 +2681,87 @@ if ($("rejectCall")) {
   };
 }
 
+async function checkPendingIncomingCalls(autoAction = null) {
+  if (!supabaseClient || !myUserId || callState !== "idle") return;
+  const sinceIso = new Date(Date.now() - 55000).toISOString();
+
+  const { data: rows, error } = await supabaseClient
+    .from("safe_call_signals")
+    .select("id,sender_id,receiver_id,signal,created_at")
+    .or(`receiver_id.eq.${myUserId},sender_id.eq.${myUserId}`)
+    .gte("created_at", sinceIso)
+    .order("created_at", { ascending: true });
+
+  if (error || !rows?.length) return;
+
+  const activeOffers = new Map();
+
+  for (const row of rows) {
+    if (row.id) handledSignalIds.add(row.id);
+    const sigType = row.signal?.type;
+
+    if (row.receiver_id === myUserId) {
+      if (sigType === "offer") {
+        activeOffers.set(row.sender_id, { offerRow: row, candidates: [] });
+      } else if (sigType === "ice" && activeOffers.has(row.sender_id)) {
+        activeOffers.get(row.sender_id).candidates.push(row.signal.candidate);
+      } else if (sigType === "hangup" || sigType === "missed") {
+        activeOffers.delete(row.sender_id);
+      }
+    } else if (row.sender_id === myUserId) {
+      if (sigType === "answer" || sigType === "hangup") {
+        activeOffers.delete(row.receiver_id);
+      }
+    }
+  }
+
+  if (!activeOffers.size) return;
+
+  const latest = [...activeOffers.values()].pop();
+  const senderId = latest.offerRow.sender_id;
+  const caller = await fetchPeerProfile(senderId, true);
+
+  pendingCallOffer = {
+    sdp: latest.offerRow.signal.sdp,
+    senderId,
+    callerObj: caller
+  };
+  pendingIceCandidates = latest.candidates || [];
+  callState = "ringing";
+
+  if (caller) {
+    friend = {
+      id: caller.id,
+      safe_id: caller.safe_id,
+      display_name: caller.display_name || "",
+      last_seen: caller.last_seen || new Date().toISOString()
+    };
+    saveRecentFriend(friend.safe_id, friend.display_name);
+    updateConnectedPeerHeaders();
+    $("pairingSummary").classList.remove("hidden");
+    $("pairingForm").classList.add("hidden");
+    subscribeFriendPresence();
+  }
+
+  const callerLabel = formatPeerLabel(caller || friend);
+  openWorkspace("comms");
+  activateCommsTab("call");
+
+  if ($("incomingCaller")) {
+    $("incomingCaller").textContent = `📞 Incoming call from ${callerLabel}`;
+  }
+  if ($("incomingCallBox")) $("incomingCallBox").classList.remove("hidden");
+  if ($("callStatus")) $("callStatus").textContent = `Ringing from ${callerLabel}...`;
+
+  if (autoAction === "answer" && $("acceptCall")) {
+    $("acceptCall").click();
+  } else if (autoAction === "decline" && $("rejectCall")) {
+    $("rejectCall").click();
+  } else {
+    startCallRingLoop();
+  }
+}
+
 async function sendCallSignal(signal, receiverId = friend?.id) {
   if (!receiverId || !supabaseClient || !myUserId) return;
   const { error } = await supabaseClient.from("safe_call_signals").insert({
@@ -2683,6 +2784,8 @@ function subscribeCalls() {
       async (payload) => {
         const row = payload.new;
         if (!row || row.receiver_id !== myUserId) return;
+        if (row.id && handledSignalIds.has(row.id)) return;
+        if (row.id) handledSignalIds.add(row.id);
         await handleCallSignal(row.signal, row.sender_id);
       }
     )
