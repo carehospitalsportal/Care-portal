@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Privacy Policy — T&amp;C Life Line</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --surface: #0d192b;
+      --card: #112036;
+      --text: #f6f8fb;
+      --muted: #9cabc0;
+      --line: rgba(255, 255, 255, 0.12);
+      --blue: #0071e3;
+      --blue-link: #55a5ff;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f1f5f9;
+        --surface: #ffffff;
+        --card: #f8fafc;
+        --text: #0f172a;
+        --muted: #475569;
+        --line: rgba(15, 23, 42, 0.12);
+        --blue-link: #0071e3;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-text span {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--blue-link);
+    }
+
+    .brand-text strong {
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .back-btn {
+      display: inline-block;
+      background: var(--blue);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 18px 0 4px;
+      font-size: 22px;
+    }
+
+    .updated {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    p, li {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 6px 0;
+    }
+
+    ul {
+      padding-left: 18px;
+      margin: 6px 0 0;
+    }
+
+    a {
+      color: var(--blue-link);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="32" height="32" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="9" fill="url(#tcPrivGrad)"/>
+          <path d="M7 19h5l3-7 4.5 13 3.5-8 2 2h4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="tcPrivGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#0071e3"/>
+              <stop offset="1" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="brand-text">
+          <span>T&amp;C</span>
+          <strong>LIFE LINE</strong>
+        </div>
+      </div>
+
+      <a class="back-btn" href="./">← Back to App</a>
+    </div>
+
+    <h1>Privacy Policy</h1>
+    <div class="updated">Effective Date: January 1, 2027 • T&amp;C Life Line (New Modern Mission)</div>
+
+    <section>
+      <h2>1. No-SIM &amp; Anonymous Safe Route IDs</h2>
+      <p>
+        T&amp;C Life Line works without requiring a SIM card, phone number, email address, or personal account.
+        A random anonymous Safe Route ID (e.g., <code>SR-XXXXX</code>) is generated on your device so you can pair with another user.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Messages, Voice Notes, Calls &amp; Files</h2>
+      <ul>
+        <li>Text messages, shared GPS pins, voice notes, and files are transmitted only between you and the Safe Route ID you connect with.</li>
+        <li>Uploaded voice notes and shared files are stored in private buckets and accessed via time-limited signed URLs.</li>
+        <li>Voice calls use WebRTC peer-to-peer audio; signaling metadata is used solely to establish the call connection.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. GPS Location &amp; Live Tracking</h2>
+      <p>
+        Location permission is used to display your position on the map, calculate routes, and find nearby hospitals, police stations, pharmacies, transit, fuel, and ATMs.
+        Your GPS coordinates are never shared with another user unless you explicitly click <strong>Send GPS Pin</strong>, <strong>Start Live Tracking</strong>, or <strong>Send Emergency GPS Alert</strong>.
+      </p>
+    </section>
+
+    <section>
+      <h2>4. Local Storage &amp; Medical ID (ICE)</h2>
+      <p>
+        Your theme, language, map preferences, recent Safe Route IDs, and optional Emergency Medical ID (Name, Blood Group, Medical Notes, ICE Phone) are stored <strong>only locally in your browser (<code>localStorage</code>)</strong>.
+        Medical ID details are only included in an SOS message if you enable that option and manually trigger an SOS alert.
+      </p>
+    </section>
+
+    <section>
+      <h2>5. Third-Party Services</h2>
+      <p>
+        T&amp;C Life Line uses Supabase (anonymous session &amp; real-time relay), OpenStreetMap / CARTO (map tiles), Nominatim (address search), OSRM (route geometry), and Overpass API (nearby public services).
+      </p>
+    </section>
+
+    <section>
+      <h2>6. Emergency Disclaimer &amp; Contact</h2>
+      <p>
+        Quick-dial emergency buttons (<code>112</code>, <code>108</code>, <code>100</code>, <code>101</code>, <code>1930</code>, <code>9000113667</code>, <code>1912</code>) trigger your device's native dialer. Always rely on official emergency services in life-threatening situations.
+      </p>
+      <p>
+        Questions? Contact: <a href="mailto:muralimanohar.in@gmail.com">muralimanohar.in@gmail.com</a>
+      </p>
+    </section>
+
+    <footer>
+      © 2027 New Modern Mission • Built &amp; Developed by Murali Manohar •
+      <a href="https://tastyandcomfort.github.io/news/" target="_blank" rel="noopener">T&amp;C News Hub</a>
+    </footer>
+  </main>
+</body>
+</html>
