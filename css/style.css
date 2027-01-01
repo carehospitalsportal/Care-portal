@@ -1323,3 +1323,8 @@ body.light-mode .about-links a {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Dark mode map tiles using OpenStreetMap (no API key needed) */
+#map.dark-tiles .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
