@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="T&C Life Line">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="./css/style.css?v=11">
+  <link rel="stylesheet" href="./css/style.css?v=12">
 </head>
 <body data-mobile-tab="map">
 
@@ -162,7 +162,7 @@
 
         <!-- COLLAPSIBLE PAIRING BAR -->
         <div class="connect-strip">
-        <!-- MOBILE SAFE ROUTE ID BAR -->
+          <!-- MOBILE MY ID BAR -->
           <div class="mobile-id-bar">
             <span>My ID: <strong id="mobileSafeId">Creating...</strong></span>
             <div class="mobile-id-actions">
@@ -170,6 +170,7 @@
               <button id="mobileCopyInvite" class="chip-btn" type="button">🔗 Invite</button>
             </div>
           </div>
+
           <div id="pairingSummary" class="pairing-summary hidden">
             <span id="connectedLabel" class="connected-label">● Connected</span>
             <button id="toggleConnectBtn" class="chip-btn" type="button">Switch</button>
@@ -582,7 +583,7 @@
           <div class="net-card">
             <div>
               <div class="small">APP VERSION</div>
-              <div style="font-weight: 700; font-size: 13px;">v1.4 • Phase 1 PWA</div>
+              <div style="font-weight: 700; font-size: 13px;">v1.5 • Phase 1 PWA</div>
               <div id="swCacheStatus" class="small">Service Worker: Ready</div>
             </div>
             <button id="checkUpdateBtn" class="primary compact-btn" type="button">Check Updates</button>
@@ -609,8 +610,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="./js/config.js?v=11"></script>
-  <script src="./js/app.js?v=11"></script>
+  <script src="./js/config.js?v=12"></script>
+  <script src="./js/app.js?v=12"></script>
 
   <!-- Service Worker & PWA Install -->
   <script>
