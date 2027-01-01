@@ -400,23 +400,13 @@ function scrollChatToBottom(smooth = false) {
 const map = L.map("map").setView([17.385, 78.4867], 12);
 
 function applyMapTiles(style, isLight) {
-  const resolved = style === "auto" ? (isLight ? "streets" : "dark") : style;
-  if (activeTileStyle === resolved && baseTileLayer) return;
-  activeTileStyle = resolved;
-
-  if (baseTileLayer) {
-    map.removeLayer(baseTileLayer);
+  const useDarkTiles = style === "dark" || (style === "auto" && !isLight);
+  const mapEl = $("map");
+  if (mapEl) {
+    mapEl.classList.toggle("dark-tiles", useDarkTiles);
   }
-  if (resolved === "dark") {
-    baseTileLayer = L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-      {
-        maxZoom: 19,
-        attribution:
-          '&copy; OpenStreetMap &copy; CARTO &middot; <a href="https://tastyandcomfort.github.io/T-C/" target="_blank" rel="noopener">T&amp;C</a>'
-      }
-    ).addTo(map);
-  } else {
+
+  if (!baseTileLayer) {
     baseTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution:
