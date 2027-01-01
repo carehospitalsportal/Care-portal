@@ -1,7 +1,9 @@
 /* =========================================================
    T&C LIFE LINE (SAFE ROUTE - PHASE 1)
    - Default System Mode (auto Light/Dark via OS)
-   - Auto / Street / Dark Map Tiles
+   - Zero-API-Key OSM Maps (+ CSS Dark Mode filter, no CARTO watermark)
+   - Smart Place Suggestions (Photon + Nominatim, location-biased)
+   - Apple iOS 12-Blade Activity Spinner + Inline Error/Retry UI
    - 6-Language UI (EN / TE / HI / KN / TA / ML) + Brand Lockup
    - Live Network Speed Monitor (compact on mobile, ms on desktop)
    - PWA Auto-Updater (skips reload during active call/recording)
@@ -354,7 +356,6 @@ let routeLayer = null;
 let altRouteLayer = null;
 let nearbyLayer = null;
 let baseTileLayer = null;
-let activeTileStyle = null;
 
 let messageChannel = null;
 let callChannel = null;
@@ -394,7 +395,7 @@ function scrollChatToBottom(smooth = false) {
 }
 
 /* =========================================================
-   MAP & TILE STYLE SWITCHER
+   MAP & TILE STYLE (100% OPENSTREETMAP, ZERO API KEYS)
 ========================================================= */
 
 const map = L.map("map").setView([17.385, 78.4867], 12);
@@ -1798,16 +1799,276 @@ document.querySelectorAll(".tab").forEach((button) => {
 });
 
 /* =========================================================
-   ROUTE ADVISORY (OSRM + ALTERNATIVES)
+   SMART PLACE SUGGESTIONS + ROUTE ADVISORY (iOS SPINNER)
 ========================================================= */
+
+let selectedPlace = null;
+let suggestTimer = null;
+let suggestController = null;
+let suggestSeq = 0;
+let activeSuggestIndex = -1;
+let currentSuggestions = [];
+
+function setSearchLoading(loading) {
+  if ($("searchSpinner")) {
+    $("searchSpinner").classList.toggle("hidden", !loading);
+  }
+}
+
+function hideSuggestions() {
+  const box = $("searchSuggestions");
+  if (!box) return;
+  box.classList.add("hidden");
+  activeSuggestIndex = -1;
+}
+
+function getPlaceIcon(osmKey, osmVal) {
+  const v = (osmVal || "").toLowerCase();
+  const k = (osmKey || "").toLowerCase();
+  if (["hospital", "clinic", "doctors"].includes(v)) return "🏥";
+  if (["pharmacy", "chemist"].includes(v)) return "💊";
+  if (v === "police") return "🚓";
+  if (["subway", "station", "halt", "tram_stop"].includes(v) || k === "railway") return "🚇";
+  if (["bus_stop", "bus_station"].includes(v)) return "🚌";
+  if (v === "fuel") return "⛽";
+  if (["atm", "bank"].includes(v)) return "🏧";
+  if (["aerodrome", "airport"].includes(v) || k === "aeroway") return "✈️";
+  if (["restaurant", "cafe", "fast_food"].includes(v)) return "🍽️";
+  if (["school", "college", "university"].includes(v)) return "🎓";
+  return "📍";
+}
+
+async function fetchPlaceSuggestions(query) {
+  const seq = ++suggestSeq;
+  if (suggestController) suggestController.abort();
+  suggestController = new AbortController();
+
+  const timerId = setTimeout(() => suggestController.abort(), 6000);
+  const center = myPosition
+    ? { lat: myPosition.lat, lng: myPosition.lon }
+    : map.getCenter();
+
+  const box = $("searchSuggestions");
+  setSearchLoading(true);
+
+  if (box && box.classList.contains("hidden")) {
+    box.innerHTML = "";
+    const loadingRow = document.createElement("div");
+    loadingRow.className = "suggest-state";
+    loadingRow.textContent = "Searching relevant places...";
+    box.appendChild(loadingRow);
+    box.classList.remove("hidden");
+  }
+
+  try {
+    let places = [];
+
+    // 1. Primary: Photon (fast OpenStreetMap autocomplete biased to user/map location)
+    try {
+      const photonUrl =
+        `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}` +
+        `&limit=10&lang=en&lat=${center.lat}&lon=${center.lng}`;
+      const res = await fetch(photonUrl, { signal: suggestController.signal });
+      if (!res.ok) throw new Error("Photon HTTP " + res.status);
+      const json = await res.json();
+
+      places = (json.features || [])
+        .map((f) => {
+          const p = f.properties || {};
+          const coords = f.geometry?.coordinates || [];
+          const lon = Number(coords[0]);
+          const lat = Number(coords[1]);
+          const title = p.name || p.street || p.city || p.town || p.village;
+          if (!title || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+
+          const subParts = [p.street, p.district || p.suburb, p.city || p.town || p.village, p.state, p.country]
+            .filter((val, idx, arr) => val && val !== title && arr.indexOf(val) === idx);
+
+          return {
+            name: title,
+            subtitle: subParts.join(", "),
+            fullLabel: [title, ...subParts].join(", "),
+            lat,
+            lon,
+            countrycode: (p.countrycode || "").toUpperCase(),
+            icon: getPlaceIcon(p.osm_key, p.osm_value),
+            distance: myPosition ? calculateDistance(myPosition, { lat, lon }) : null
+          };
+        })
+        .filter(Boolean);
+    } catch (photonErr) {
+      if (photonErr.name === "AbortError") throw photonErr;
+
+      // 2. Fallback: Nominatim biased to India
+      const nomUrl =
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1` +
+        `&countrycodes=in&limit=6&q=${encodeURIComponent(query)}`;
+      const res = await fetch(nomUrl, { signal: suggestController.signal });
+      if (!res.ok) throw new Error("Search service error (" + res.status + ")");
+      const rows = await res.json();
+
+      places = (rows || [])
+        .map((r) => {
+          const lat = Number(r.lat);
+          const lon = Number(r.lon);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+          const parts = (r.display_name || "").split(",").map((s) => s.trim());
+          const title = r.name || parts[0];
+          const subtitle = parts.slice(1, 5).join(", ");
+          return {
+            name: title,
+            subtitle,
+            fullLabel: r.display_name,
+            lat,
+            lon,
+            countrycode: "IN",
+            icon: getPlaceIcon(r.category, r.type),
+            distance: myPosition ? calculateDistance(myPosition, { lat, lon }) : null
+          };
+        })
+        .filter(Boolean);
+    }
+
+    clearTimeout(timerId);
+    if (seq !== suggestSeq) return;
+
+    const seen = new Set();
+    const filtered = places
+      .filter((p) => {
+        const key = `${p.name}|${p.subtitle}`.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .sort((a, b) => {
+        const aIn = a.countrycode === "IN" ? 0 : 1;
+        const bIn = b.countrycode === "IN" ? 0 : 1;
+        if (aIn !== bIn) return aIn - bIn;
+        if (a.distance !== null && b.distance !== null) return a.distance - b.distance;
+        return 0;
+      })
+      .slice(0, 6);
+
+    renderSuggestions(filtered, query);
+  } catch (err) {
+    clearTimeout(timerId);
+    if (err.name === "AbortError") {
+      if (seq === suggestSeq) renderSuggestionError("Search timed out. Please retry.", query);
+      return;
+    }
+    if (seq === suggestSeq) {
+      renderSuggestionError(
+        navigator.onLine ? "Could not load suggestions. Try again." : "You are offline.",
+        query
+      );
+    }
+  } finally {
+    if (seq === suggestSeq) setSearchLoading(false);
+  }
+}
+
+function renderSuggestions(list, query) {
+  const box = $("searchSuggestions");
+  if (!box) return;
+  box.innerHTML = "";
+  currentSuggestions = list;
+  activeSuggestIndex = -1;
+
+  if (!list.length) {
+    const empty = document.createElement("div");
+    empty.className = "suggest-state";
+    empty.textContent = `No matching places found for "${query}".`;
+    box.appendChild(empty);
+    box.classList.remove("hidden");
+    return;
+  }
+
+  list.forEach((place, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "suggest-item";
+    btn.setAttribute("role", "option");
+
+    const left = document.createElement("div");
+    left.className = "suggest-left";
+
+    const icon = document.createElement("span");
+    icon.className = "suggest-icon";
+    icon.textContent = place.icon;
+
+    const text = document.createElement("div");
+    text.className = "suggest-text";
+
+    const title = document.createElement("div");
+    title.className = "suggest-title";
+    title.textContent = place.name;
+
+    const sub = document.createElement("div");
+    sub.className = "suggest-sub";
+    sub.textContent = place.subtitle || "OpenStreetMap Place";
+
+    text.append(title, sub);
+    left.append(icon, text);
+    btn.appendChild(left);
+
+    if (place.distance !== null) {
+      const dist = document.createElement("span");
+      dist.className = "suggest-dist";
+      dist.textContent = formatDistance(place.distance);
+      btn.appendChild(dist);
+    }
+
+    btn.onclick = () => selectSuggestion(idx);
+    box.appendChild(btn);
+  });
+
+  box.classList.remove("hidden");
+}
+
+function renderSuggestionError(message, query) {
+  const box = $("searchSuggestions");
+  if (!box) return;
+  box.innerHTML = "";
+  currentSuggestions = [];
+
+  const row = document.createElement("div");
+  row.className = "suggest-state";
+
+  const msg = document.createElement("span");
+  msg.className = "suggest-error";
+  msg.textContent = "⚠️ " + message;
+
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "chip-btn";
+  retry.textContent = "Retry";
+  retry.onclick = () => {
+    if (query) fetchPlaceSuggestions(query);
+    else hideSuggestions();
+  };
+
+  row.append(msg, retry);
+  box.appendChild(row);
+  box.classList.remove("hidden");
+}
+
+function selectSuggestion(index) {
+  const place = currentSuggestions[index];
+  if (!place) return;
+  selectedPlace = { lat: place.lat, lon: place.lon, name: place.fullLabel || place.name };
+  if ($("destination")) $("destination").value = place.name;
+  hideSuggestions();
+  planRoute();
+}
 
 async function geocode(query) {
   const response = await fetch(
-    "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" +
+    "https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=1&q=" +
       encodeURIComponent(query)
   );
+  if (!response.ok) throw new Error("Location lookup failed.");
   const results = await response.json();
-  if (!results.length) throw new Error("Destination not found.");
+  if (!results.length) throw new Error("Place not found. Try choosing a suggestion.");
 
   return {
     lat: Number(results[0].lat),
@@ -1824,17 +2085,23 @@ async function planRoute() {
   }
 
   const destination = $("destination").value.trim();
-  if (!destination) return;
+  if (!destination) {
+    renderSuggestionError("Enter a destination name first.", "");
+    return;
+  }
 
+  hideSuggestions();
+  setSearchLoading(true);
   if ($("routeState")) $("routeState").textContent = "Planning...";
 
   try {
-    const place = await geocode(destination);
+    const place = selectedPlace || (await geocode(destination));
     const url = `https://router.project-osrm.org/route/v1/driving/${myPosition.lon},${myPosition.lat};${place.lon},${place.lat}?overview=full&geometries=geojson&alternatives=true`;
     const response = await fetch(url);
+    if (!response.ok) throw new Error("Routing service unavailable.");
     const data = await response.json();
 
-    if (!data.routes?.length) throw new Error("Route not found.");
+    if (!data.routes?.length) throw new Error("No driving route found to this place.");
 
     if (routeLayer) map.removeLayer(routeLayer);
     if (altRouteLayer) map.removeLayer(altRouteLayer);
@@ -1906,17 +2173,76 @@ async function planRoute() {
       setSideMode("route");
     }
   } catch (error) {
-    $("routeInfo").textContent = error.message;
+    const errMsg = error.message || "Could not plan route.";
+    $("routeInfo").textContent = errMsg;
     if ($("routeState")) $("routeState").textContent = "Error";
+    setStatus("⚠️ " + errMsg);
+    renderSuggestionError(errMsg, destination);
+  } finally {
+    setSearchLoading(false);
   }
 }
 
 if ($("route")) $("route").onclick = planRoute;
+
+if ($("clearSearchBtn")) {
+  $("clearSearchBtn").onclick = () => {
+    $("destination").value = "";
+    selectedPlace = null;
+    $("clearSearchBtn").classList.add("hidden");
+    hideSuggestions();
+    $("destination").focus();
+  };
+}
+
 if ($("destination")) {
+  $("destination").addEventListener("input", () => {
+    const q = $("destination").value.trim();
+    selectedPlace = null;
+
+    if ($("clearSearchBtn")) {
+      $("clearSearchBtn").classList.toggle("hidden", !q);
+    }
+
+    clearTimeout(suggestTimer);
+    if (q.length < 2) {
+      if (suggestController) suggestController.abort();
+      setSearchLoading(false);
+      hideSuggestions();
+      return;
+    }
+
+    suggestTimer = setTimeout(() => fetchPlaceSuggestions(q), 280);
+  });
+
   $("destination").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") planRoute();
+    const items = $("searchSuggestions")?.querySelectorAll(".suggest-item") || [];
+    if (e.key === "ArrowDown" && items.length) {
+      e.preventDefault();
+      activeSuggestIndex = (activeSuggestIndex + 1) % items.length;
+      items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestIndex));
+    } else if (e.key === "ArrowUp" && items.length) {
+      e.preventDefault();
+      activeSuggestIndex = (activeSuggestIndex - 1 + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestIndex));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (activeSuggestIndex >= 0 && currentSuggestions[activeSuggestIndex]) {
+        selectSuggestion(activeSuggestIndex);
+      } else {
+        planRoute();
+      }
+    } else if (e.key === "Escape") {
+      hideSuggestions();
+    }
   });
 }
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".map-search-wrap")) {
+    hideSuggestions();
+  }
+});
 
 /* =========================================================
    NEARBY SERVICES
