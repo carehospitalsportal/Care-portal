@@ -1,9 +1,9 @@
 /* =========================================================
-   T&C LIFELINE (SAFE ROUTE - PHASE 1)
-   - Settings Modal (T&C News Hub style, NO Alerts tab)
-   - Light/Dark Theme + Street/Dark Map Tiles
-   - 6-Language UI (EN / TE / HI / KN / TA / ML)
-   - Live Network Speed Monitor (Speed / Normal / Slow / Offline)
+   T&C LIFE LINE (SAFE ROUTE - PHASE 1)
+   - Default System Mode (auto Light/Dark via OS)
+   - Auto / Street / Dark Map Tiles
+   - 6-Language UI (EN / TE / HI / KN / TA / ML) + Brand Lockup
+   - Live Network Speed Monitor (compact on mobile, ms on desktop)
    - PWA Auto-Updater (skips reload during active call/recording)
    - Emergency Medical Card (ICE) attached to SOS GPS Alerts
    - Incremental Realtime Chat + WebRTC Call + Live Tracking
@@ -43,17 +43,17 @@ function showMapToast(text, onClick) {
 }
 
 /* =========================================================
-   PREFERENCES & MEDICAL ID STORAGE
+   PREFERENCES & MEDICAL ID STORAGE (SYSTEM MODE DEFAULT)
 ========================================================= */
 
-const PREF_KEY = "tc_lifeline_prefs_v1";
+const PREF_KEY = "tc_lifeline_prefs_v2";
 const MED_KEY = "tc_lifeline_medical_v1";
 
 const DEFAULT_PREFS = {
-  theme: "dark",
+  theme: "system",
   lang: "en",
   unit: "km",
-  mapStyle: "streets",
+  mapStyle: "auto",
   radius: 3000,
   autoLocate: true,
   includeMed: true,
@@ -87,11 +87,12 @@ let prefs = loadPrefs();
 let medical = loadMedical();
 
 /* =========================================================
-   6-LANGUAGE TRANSLATION DICTIONARY (FROM T&C NEWS HUB)
+   6-LANGUAGE TRANSLATION DICTIONARY (T&C ECOSYSTEM)
 ========================================================= */
 
 const I18N = {
   en: {
+    brand_sub: "LIFE LINE",
     locate: "Locate",
     sos: "SOS",
     route_btn: "Route",
@@ -111,6 +112,7 @@ const I18N = {
     sos_alert_btn: "Send Emergency GPS Alert Now"
   },
   te: {
+    brand_sub: "లైఫ్ లైన్",
     locate: "గుర్తించు",
     sos: "అత్యవసర",
     route_btn: "మార్గం",
@@ -130,6 +132,7 @@ const I18N = {
     sos_alert_btn: "అత్యవసర GPS అలర్ట్ పంపు"
   },
   hi: {
+    brand_sub: "लाइफ लाइन",
     locate: "लोकेशन",
     sos: "आपातकाल",
     route_btn: "रास्ता",
@@ -149,6 +152,7 @@ const I18N = {
     sos_alert_btn: "आपातकालीन GPS अलर्ट भेजें"
   },
   kn: {
+    brand_sub: "ಲೈಫ್ ಲೈನ್",
     locate: "ಸ್ಥಳ",
     sos: "ತುರ್ತು",
     route_btn: "ಮಾರ್ಗ",
@@ -168,6 +172,7 @@ const I18N = {
     sos_alert_btn: "ತುರ್ತು GPS ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಿ"
   },
   ta: {
+    brand_sub: "லைஃப் லைன்",
     locate: "இடம்",
     sos: "அவசரம்",
     route_btn: "பாதை",
@@ -187,6 +192,7 @@ const I18N = {
     sos_alert_btn: "அவசர GPS எச்சரிக்கை அனுப்பு"
   },
   ml: {
+    brand_sub: "ലൈഫ് ലൈൻ",
     locate: "ലൊക്കേഷൻ",
     sos: "അടിയന്തരം",
     route_btn: "വഴി",
@@ -348,6 +354,7 @@ let routeLayer = null;
 let altRouteLayer = null;
 let nearbyLayer = null;
 let baseTileLayer = null;
+let activeTileStyle = null;
 
 let messageChannel = null;
 let callChannel = null;
@@ -392,11 +399,15 @@ function scrollChatToBottom(smooth = false) {
 
 const map = L.map("map").setView([17.385, 78.4867], 12);
 
-function applyMapTiles(style) {
+function applyMapTiles(style, isLight) {
+  const resolved = style === "auto" ? (isLight ? "streets" : "dark") : style;
+  if (activeTileStyle === resolved && baseTileLayer) return;
+  activeTileStyle = resolved;
+
   if (baseTileLayer) {
     map.removeLayer(baseTileLayer);
   }
-  if (style === "dark") {
+  if (resolved === "dark") {
     baseTileLayer = L.tileLayer(
       "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
       {
@@ -418,25 +429,36 @@ nearbyLayer = L.layerGroup().addTo(map);
 window.addEventListener("resize", () => map.invalidateSize());
 
 /* =========================================================
-   THEME + APPLY ALL PREFERENCES
+   SYSTEM / LIGHT / DARK THEME + PREFERENCES
 ========================================================= */
+
+const systemLightQuery = window.matchMedia("(prefers-color-scheme: light)");
 
 function applyPreferences(nextPrefs) {
   prefs = { ...DEFAULT_PREFS, ...nextPrefs };
   localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
 
-  const isLight = prefs.theme === "light";
+  const isLight =
+    prefs.theme === "light" ||
+    (prefs.theme === "system" && systemLightQuery.matches);
+
   document.body.classList.toggle("light-mode", isLight);
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute("content", isLight ? "#f1f5f9" : "#07111f");
 
-  applyMapTiles(prefs.mapStyle);
+  applyMapTiles(prefs.mapStyle, isLight);
   applyLanguage(prefs.lang);
 }
 
+systemLightQuery.addEventListener("change", () => {
+  if (prefs.theme === "system") {
+    applyPreferences(prefs);
+  }
+});
+
 /* =========================================================
-   LIVE NETWORK SPEED CHECKER (FROM T&C NEWS HUB)
+   LIVE NETWORK SPEED CHECKER (COMPACT MOBILE + MS DESKTOP)
 ========================================================= */
 
 async function checkNetworkStatus() {
@@ -462,19 +484,19 @@ async function checkNetworkStatus() {
 
     if (rtt > 900) {
       if (badge) {
-        badge.textContent = `Slow (${rtt}ms)`;
+        badge.innerHTML = `Slow<span class="net-ms"> (${rtt}ms)</span>`;
         badge.className = "badge net-badge net-slow";
       }
       if (readout) readout.textContent = `🟡 Slow (${rtt} ms) — use text/SMS`;
     } else if (rtt > 350) {
       if (badge) {
-        badge.textContent = `Normal (${rtt}ms)`;
+        badge.innerHTML = `Normal<span class="net-ms"> (${rtt}ms)</span>`;
         badge.className = "badge net-badge net-normal";
       }
       if (readout) readout.textContent = `🔵 Normal (${rtt} ms)`;
     } else {
       if (badge) {
-        badge.textContent = `Speed (${rtt}ms)`;
+        badge.innerHTML = `Speed<span class="net-ms"> (${rtt}ms)</span>`;
         badge.className = "badge net-badge net-speed";
       }
       if (readout) readout.textContent = `🟢 Fast (${rtt} ms)`;
@@ -500,11 +522,7 @@ window.addEventListener("offline", checkNetworkStatus);
 let lastKnownVersionToken = null;
 
 function isBusyInLiveSession() {
-  return (
-    Boolean(peer) ||
-    recorder?.state === "recording" ||
-    liveWatchId !== null
-  );
+  return Boolean(peer) || recorder?.state === "recording" || liveWatchId !== null;
 }
 
 async function checkForAppUpdate(manual = false) {
@@ -703,7 +721,7 @@ function updateMyMapPosition(lat, lon, accuracy = 30, panTo = false) {
   } else {
     userCircle = L.circle([lat, lon], {
       radius: accuracy,
-      color: "#55a5ff",
+      color: "#0071e3",
       fillOpacity: 0.08
     }).addTo(map);
   }
@@ -1911,7 +1929,7 @@ if ($("destination")) {
 }
 
 /* =========================================================
-   NEARBY SERVICES (RESPECTS RADIUS & DISTANCE UNITS PREF)
+   NEARBY SERVICES
 ========================================================= */
 
 const nearbyTypes = {
