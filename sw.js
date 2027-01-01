@@ -1,4 +1,4 @@
-const CACHE_NAME = "tc-lifeline-shell-v14";
+const CACHE_NAME = "tc-lifeline-shell-v15";
 const TILE_CACHE = "tc-lifeline-tiles-v2";
 const MAX_TILES = 150;
 
@@ -6,9 +6,9 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./privacy.html",
-  "./css/style.css?v=14",
-  "./js/config.js?v=14",
-  "./js/app.js?v=14",
+  "./css/style.css?v=15",
+  "./js/config.js?v=15",
+  "./js/app.js?v=15",
   "./manifest.json",
   "./android-chrome-192x192.png"
 ];
@@ -37,7 +37,7 @@ self.addEventListener("activate", (event) => {
 });
 
 /* =========================================================
-   WEB PUSH NOTIFICATIONS (IN-SCOPE PWA + SOUND ENABLED)
+   WEB PUSH NOTIFICATIONS (UNIQUE TAG + VIBRATION)
 ========================================================= */
 
 self.addEventListener("push", (event) => {
@@ -56,20 +56,20 @@ self.addEventListener("push", (event) => {
     }
   }
 
-  const isUrgent =
-    String(payload.tag || "").startsWith("call-") ||
-    String(payload.tag || "").startsWith("sos-");
+  const baseTag = String(payload.tag || "tc-lifeline-msg");
+  const isUrgent = baseTag.startsWith("call-") || baseTag.startsWith("sos-");
+  const uniqueTag = `${baseTag}-${Date.now()}`;
 
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
       icon: "./android-chrome-192x192.png",
       badge: "./android-chrome-192x192.png",
-      tag: payload.tag || "tc-lifeline-msg",
+      tag: uniqueTag,
       renotify: true,
       silent: false,
       requireInteraction: isUrgent,
-      vibrate: isUrgent ? [300, 120, 300, 120, 300] : [200, 100, 200],
+      vibrate: isUrgent ? [350, 120, 350, 120, 350] : [250, 100, 250],
       data: { url: payload.url || "./" }
     })
   );
@@ -77,7 +77,7 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const baseScope = self.registration.scope; // https://carehospitalsportal.github.io/Care-portal/
+  const baseScope = self.registration.scope;
   const rawUrl = event.notification.data?.url || "./";
   const targetUrl = new URL(rawUrl, baseScope).href;
 
