@@ -1,756 +1,379 @@
-
-
-
-
-<!DOCTYPE html>  <html lang="en">  
-<head>  
-  <meta charset="UTF-8">  
-  
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-
-<meta name="theme-color" content="#0f172a">  
-  <title>T&C Life Line</title>    <link  
-    rel="stylesheet"  
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"  
-  >    <link  
-    rel="stylesheet"  
-    href="./css/style.css?v=6"  
-  >  
-
-
-
-<!-- Single Viewport with notch/safe area support -->
-
-<!-- PWA Settings -->
-<link rel="manifest" href="/Care-portal/manifest.json">
-<link rel="apple-touch-icon" href="/Care-portal/android-chrome-192x192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Care Portal">
-
-<!-- Fullscreen / Safe Area CSS with Auto Light & Dark Mode -->
-<style>
-  * {
-    box-sizing: border-box;
-  }
-
-  /* Let html and body fill the exact height of the screen */
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    min-height: 100dvh;
-    background-color: inherit;
-  }
-
-  /* If you have a bottom navigation bar or footer, extend its color into the bottom bar */
-  footer, nav.bottom-nav, .bottom-bar {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-</style>
-  
-  <!-- Service Worker Registration -->
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/Care-portal/sw.js');
-    });
-  }
-</script>
-  
-
-
-
-
-  
-</head>  
-  
-<body>  
-  <header class="topbar">    <div>  
-    <div class="eyebrow">  
-      NEW MODERN MISSION  
-    </div>  <h1>  
-  T&C Life Line  
-</h1>  
-
-<p>  
-  No-Sim Requirement: Chat • Call • Maps • Route Advice  
-</p>
-
-  </div>  <button
-id="locateBtn"
-class="primary"
-
-> 
-
-📍 Locate me
-
-  </button>  </header>  <main class="app">    <!-- MAP -->    <section class="map-wrap">  <div id="map"></div>  
-
-<div  
-  id="mapStatus"  
-  class="map-status"  
->  
-  Getting your location...  
-</div>
-
-  </section>    <!-- RIGHT SIDE -->    <aside class="side">  <!-- COMMUNICATION -->  
-
-<section class="card">  
-
-  <div class="title-row">  
-
-    <h2>  
-      💬 Communication  
-    </h2>  
-
-    <span  
-      id="connection"  
-      class="badge"  
-    >  
-      Offline  
-    </span>  
-
-  </div>  
-
-
-  <!-- SAFE ROUTE ID -->  
-
-  <div class="safe-id-box">  
-
-    <div class="small">  
-      YOUR SAFE ROUTE ID  
-    </div>  
-
-    <div  
-      id="mySafeId"  
-      class="safe-id"  
-    >  
-      Creating...  
-    </div>  
-
-    <button  
-      id="copyId"  
-      class="secondary full"  
-    >  
-      📋 Copy my ID  
-    </button>  
-
-  </div>  
-
-
-  <!-- CONNECT -->  
-
-  <div class="connect-box">  
-
-    <div class="small">  
-      TYPE OTHER'S USER ID BELOW  
-    </div>  
-
-    <div class="row">  
-
-      <input  
-        id="friendId"  
-        placeholder="Example: SR-7K4P9"  
-        maxlength="8"  
-      >  
-
-      <button  
-        id="connectBtn"  
-        class="primary"  
-      >  
-        Connect  
-      </button>  
-
-    </div>  
-
-    <div  
-      id="connectStatus"  
-      class="small"  
-    ></div>  
-
-  </div>  
-
-
-  <!-- COMMUNICATION TABS -->  
-
-  <div class="tabs">  
-
-    <button  
-      class="tab active"  
-      data-tab="chat"  
-    >  
-      💬 Chat  
-    </button>  
-
-    <button  
-      class="tab"  
-      data-tab="voice"  
-    >  
-      🎙️ Voice  
-    </button>  
-
-    <button  
-      class="tab"  
-      data-tab="call"  
-    >  
-      📞 Call  
-    </button>  
-
-    <button  
-      class="tab"  
-      data-tab="share"  
-    >  
-      📍 Share  
-    </button>  
-
-    <button  
-      class="tab"  
-      data-tab="file"  
-    >  
-      📎 File  
-    </button>  
-
-  </div>  
-
-
-  <!-- CHAT -->  
-
-  <div  
-    id="chatPanel"  
-    class="panel"  
-  >  
-
-    <div  
-      id="chatName"  
-      class="small blue"  
-    >  
-      No user connected  
-    </div>  
-
-
-    <div  
-      id="messages"  
-      class="messages"  
-    >  
-
-      <div class="muted">  
-        Connect to another Safe Route ID to start chatting.  
-      </div>  
-
-    </div>  
-
-
-    <div class="row">  
-
-      <input  
-        id="message"  
-        placeholder="Type a message..."  
-      >  
-
-      <button  
-        id="send"  
-        class="primary"  
-      >  
-        Send  
-      </button>  
-
-    </div>  
-
-  </div>  
-
-
-  <!-- VOICE MESSAGE -->  
-
-  <div  
-    id="voicePanel"  
-    class="panel hidden"  
-  >  
-
-    <div class="muted">  
-      Record a voice message and send it to the connected user.  
-    </div>  
-
-
-    <div class="record-row">  
-
-      <button  
-        id="record"  
-        class="record"  
-      >  
-        🎙️ Start recording  
-      </button>  
-
-      <span id="timer">  
-        00:00  
-      </span>  
-
-    </div>  
-
-
-    <audio  
-      id="preview"  
-      controls  
-      class="audio hidden"  
-    ></audio>  
-
-
-    <button  
-      id="sendVoice"  
-      class="secondary full hidden"  
-    >  
-      Send voice message  
-    </button>  
-
-  </div>  
-
-
-  <!-- CALL -->  
-
-  <div  
-    id="callPanel"  
-    class="panel hidden"  
-  >  
-
-    <div class="muted">  
-      Internet voice call between Safe Route users.  
-      Do not close this page or reload.  
-    </div>  
-
-
-    <div  
-      id="callStatus"  
-      class="call-status"  
-    >  
-      No active call  
-    </div>  
-
-
-    <div class="row">  
-
-      <button  
-        id="call"  
-        class="primary"  
-      >  
-        📞 Call  
-      </button>  
-
-      <button  
-        id="hangup"  
-        class="danger"  
-      >  
-        End  
-      </button>  
-
-    </div>  
-
-
-    <audio  
-      id="remoteAudio"  
-      autoplay  
-    ></audio>  
-
-  </div>  
-
-
-  <!-- SHARE LOCATION -->  
-
-  <div  
-    id="sharePanel"  
-    class="panel hidden"  
-  >  
-
-    <div class="muted">  
-      Send your current GPS position to the connected user.  
-    </div>  
-
-
-    <button  
-      id="shareLocation"  
-      class="primary full"  
-    >  
-      📍 Share my location  
-    </button>  
-
-
-    <div  
-      id="shareStatus"  
-      class="small"  
-    ></div>  
-
-  </div>  
-
-
-  <!-- SHARE FILE -->  
-
-  <div  
-    id="filePanel"  
-    class="panel hidden"  
-  >  
-
-    <div class="muted">  
-      Share a file with the connected Safe Route user.  
-    </div>  
-
-
-    <!-- FILE PICKER -->  
-
-    <label  
-      for="fileInput"  
-      class="secondary full"  
-      style="  
-        display:block;  
-        text-align:center;  
-        margin-top:12px;  
-        cursor:pointer;  
-      "  
-    >  
-      📎 Choose File  
-    </label>  
-
-
-    <input  
-      id="fileInput"  
-      type="file"  
-      style="display:none"  
-    >  
-
-
-    <!-- SELECTED FILE -->  
-
-    <div  
-      id="fileInfo"  
-      class="small"  
-      style="  
-        margin-top:10px;  
-        padding:10px;  
-        background:#091423;  
-        border:1px solid var(--line);  
-        border-radius:10px;  
-        min-height:40px;  
-      "  
-    >  
-      No file selected.  
-    </div>  
-
-
-    <!-- SEND FILE -->  
-
-    <button  
-      id="sendFile"  
-      class="primary full"  
-      style="margin-top:10px"  
-      disabled  
-    >  
-      📤 Send File  
-    </button>  
-
-
-    <!-- FILE STATUS -->  
-
-    <div  
-      id="fileStatus"  
-      class="small"  
-      style="margin-top:8px"  
-    ></div>  
-
-  </div>  
-
-</section>  
-
-
-<!-- ROUTE -->  
-
-<section class="card">  
-
-  <div class="title-row">  
-
-    <h2>  
-      🧭 Route Advisory  
-    </h2>  
-
-    <span  
-      id="routeState"  
-      class="badge"  
-    >  
-      Waiting  
-    </span>  
-
-  </div>  
-
-
-  <div class="row">  
-
-    <input  
-      id="destination"  
-      placeholder="Destination, e.g. Charminar"  
-    >  
-
-    <button  
-      id="route"  
-      class="secondary"  
-    >  
-      Route  
-    </button>  
-
-  </div>  
-
-
-  <div  
-    id="routeInfo"  
-    class="route-info muted"  
-  >  
-    Enter a destination.  
-  </div>  
-
-<!--</section>-->  
-
-
-<!-- NEARBY -->  
-
-<!--<section class="card">-->
-
-  <div class="title-row">  
-
-    <h2>  
-      📍 Nearby  
-    </h2>  
-
-    <button  
-      id="refresh"  
-      class="icon"  
-    >  
-      ↻  
-    </button>  
-
-  </div>  
-
-
-  <div class="nearby">  
-
-    <button data-kind="metro">  
-      🚇  
-      <span>Metro</span>  
-    </button>  
-
-    <button data-kind="bus">  
-      🚌  
-      <span>Bus</span>  
-    </button>  
-
-    <button data-kind="fuel">  
-      ⛽  
-      <span>Fuel</span>  
-    </button>  
-
-    <button data-kind="atm">  
-      🏧  
-      <span>ATM</span>  
-    </button>  
-
-  </div>  
-
-
-  <div  
-    id="nearbyResults"  
-    class="results muted"  
-  >  
-    Choose a category.  
-  </div>  
-
-</section>  
-
-
-<!-- EMERGENCY -->  
-
-<section class="card emergency">  
-
-  <h2>  
-    🚨 Emergency  
-  </h2>  
-
-
-  <div class="emergency-grid">  
-
-    <a href="tel:112">  
-      🚓  
-      <b>Police</b>  
-      <small>100</small>  
-    </a>  
-
-
-    <a href="tel:108">  
-      🚑  
-      <b>Ambulance</b>  
-      <small>108</small>  
-    </a>  
-
-
-    <a href="tel:101">  
-      🔥  
-      <b>Fire</b>  
-      <small>101</small>  
-    </a>  
-
-
-    <a href="tel:112">  
-      🆘  
-      <b>Cyber Crime</b>  
-      <small>1930</small>  
-    </a>  
-
-<a href="tel:112">  
-      🆘  
-      <b>HYDRA</b>  
-      <small>9000113667</small>  
-    </a>  
-
- <a href="tel:112">  
-      🆘  
-      <b>TGSPDCL-Electric</b>  
-      <small>1912</small>  
-    </a>     
-    
-  </div>  
-
-</section>
-
-  </aside>  </main>  <footer>  
-  SOS • Phase 1 Built & Developed by Murali Manohar.  
-</footer>  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <script  
-  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"  
-></script>  <script src="./js/config.js?v=6"></script>  <script src="./js/app.js?v=6">
-  
-</script>  
-
-
-<!-- Apple Frosted-Glass Install Button -->
-  <button id="installBtn" class="apple-btn" style="display: none;">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-      <polyline points="7 10 12 15 17 10"></polyline>
-      <line x1="12" y1="15" x2="12" y2="3"></line>
-    </svg>
-    <span>Install App</span>
-  </button>
-
-  <style>
-    .apple-btn {
-      position: fixed;
-      bottom: calc(22px + env(safe-area-inset-bottom));
-      right: 20px;
-      z-index: 99999;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 10px 18px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.85);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      backdrop-filter: blur(20px) saturate(180%);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: -0.2px;
-      color: #000000;
-      border: 0.5px solid rgba(0, 0, 0, 0.12);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.05);
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.2s ease;
-    }
-    .apple-btn:active {
-      transform: scale(0.93);
-      background: rgba(235, 235, 235, 0.9);
-    }
-    @media (prefers-color-scheme: dark) {
-      .apple-btn {
-        background: rgba(30, 30, 32, 0.85);
-        color: #ffffff;
-        border: 0.5px solid rgba(255, 255, 255, 0.18);
-        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
-      }
-      .apple-btn:active {
-        background: rgba(50, 50, 54, 0.9);
-      }
-    }
-  </style>
-
+  <meta name="theme-color" content="#07111f">
+  <title>T&amp;C Life Line</title>
+
+  <!-- PWA Settings -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./android-chrome-192x192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="T&C Lifeline">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="./css/style.css?v=7">
+</head>
+<body data-mobile-tab="map">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-title-row">
+        <h1>T&amp;C Life Line</h1>
+        <span id="connection" class="badge">Offline</span>
+      </div>
+      <div class="id-pill-row">
+        <span class="id-pill" title="Your Safe Route ID">
+          ID: <strong id="mySafeId">Creating...</strong>
+        </span>
+        <button id="copyId" class="chip-btn" type="button" title="Copy Safe Route ID">📋 Copy</button>
+        <button id="copyInvite" class="chip-btn" type="button" title="Copy direct connect link">🔗 Invite</button>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="installBtn" class="chip-btn install-chip" type="button" style="display: none;">
+        📲 Install
+      </button>
+      <button id="locateBtn" class="primary compact-btn" type="button">📍 Locate</button>
+      <button id="sosQuickBtn" class="sos-pill-btn" type="button">🚨 SOS</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="app">
+
+    <!-- LEFT / MAP WORKSPACE -->
+    <section class="map-wrap" id="mapSection">
+      <div id="map"></div>
+
+      <!-- FLOATING SEARCH + NEARBY CHIPS ON MAP -->
+      <div class="map-overlay-top">
+        <div class="map-search-bar">
+          <input
+            id="destination"
+            type="text"
+            placeholder="Search destination (e.g. Charminar, Care Hospital)..."
+            autocomplete="off"
+          >
+          <button id="route" class="primary compact-btn" type="button">Route</button>
+        </div>
+
+        <div class="nearby-chips" aria-label="Nearby emergency and travel services">
+          <button type="button" data-kind="hospital">🏥 Hospital</button>
+          <button type="button" data-kind="pharmacy">💊 Pharmacy</button>
+          <button type="button" data-kind="police">🚓 Police</button>
+          <button type="button" data-kind="metro">🚇 Metro</button>
+          <button type="button" data-kind="bus">🚌 Bus</button>
+          <button type="button" data-kind="fuel">⛽ Fuel</button>
+          <button type="button" data-kind="atm">🏧 ATM</button>
+        </div>
+      </div>
+
+      <!-- FLOATING BOTTOM MAP STATUS + TOAST -->
+      <div class="map-overlay-bottom">
+        <div id="mapStatus" class="map-status">Getting your location...</div>
+        <button id="mapToast" class="map-toast hidden" type="button"></button>
+      </div>
+    </section>
+
+    <!-- RIGHT / SIDEBAR WORKSPACE -->
+    <aside class="side" id="sideSection">
+
+      <!-- DESKTOP MODE SWITCHER -->
+      <div class="side-modes" role="tablist">
+        <button class="side-mode active" data-mode="comms" type="button">💬 Comms</button>
+        <button class="side-mode" data-mode="route" type="button">🧭 Route &amp; Nearby</button>
+        <button class="side-mode" data-mode="sos" type="button">🚨 SOS</button>
+      </div>
+
+      <!-- =========================================
+           MODE 1: COMMUNICATION
+      ========================================= -->
+      <section id="mode-comms" class="mode-pane active">
+
+        <!-- COLLAPSIBLE PAIRING BAR -->
+        <div class="connect-strip">
+          <div id="pairingSummary" class="pairing-summary hidden">
+            <span id="connectedLabel" class="connected-label">● Connected</span>
+            <button id="toggleConnectBtn" class="chip-btn" type="button">Switch</button>
+          </div>
+
+          <div id="pairingForm" class="pairing-form">
+            <div class="row compact-row">
+              <input
+                id="friendId"
+                type="text"
+                placeholder="Friend ID (e.g. SR-7K4P9)"
+                maxlength="8"
+                autocomplete="off"
+              >
+              <button id="connectBtn" class="primary compact-btn" type="button">Connect</button>
+            </div>
+            <div id="recentFriends" class="recent-friends hidden"></div>
+            <div id="connectStatus" class="small status-line"></div>
+          </div>
+        </div>
+
+        <!-- 5 COMMUNICATION TABS -->
+        <div class="tabs">
+          <button class="tab active" data-tab="chat" type="button">💬<span>Chat</span></button>
+          <button class="tab" data-tab="voice" type="button">🎙️<span>Voice</span></button>
+          <button class="tab" data-tab="call" type="button">📞<span>Call</span></button>
+          <button class="tab" data-tab="share" type="button">📍<span>Share</span></button>
+          <button class="tab" data-tab="file" type="button">📎<span>File</span></button>
+        </div>
+
+        <!-- CHAT PANEL -->
+        <div id="chatPanel" class="panel chat-panel">
+          <div id="chatName" class="chat-peer-bar">No user connected</div>
+
+          <div id="messages" class="messages">
+            <div class="muted">Connect to another Safe Route ID to start chatting.</div>
+          </div>
+
+          <div class="row chat-input-row">
+            <input id="message" type="text" placeholder="Type a message..." autocomplete="off">
+            <button id="send" class="primary compact-btn" type="button">Send</button>
+          </div>
+        </div>
+
+        <!-- VOICE MESSAGE PANEL -->
+        <div id="voicePanel" class="panel hidden">
+          <div class="muted">Record a voice note (max 2 min) and send it securely.</div>
+
+          <div class="record-row">
+            <button id="record" class="record" type="button">🎙️ Start recording</button>
+            <span id="timer" class="timer-pill">00:00</span>
+          </div>
+
+          <audio id="preview" controls class="audio hidden"></audio>
+
+          <button id="sendVoice" class="primary full hidden" type="button">
+            📤 Send voice message
+          </button>
+        </div>
+
+        <!-- CALL PANEL -->
+        <div id="callPanel" class="panel hidden">
+          <div class="muted">Encrypted P2P voice call. Keep this tab open during the call.</div>
+
+          <div id="callStatus" class="call-status">No active call</div>
+
+          <!-- INCOMING CALL BANNER -->
+          <div id="incomingCallBox" class="incoming-call hidden">
+            <div id="incomingCaller" class="incoming-title">📞 Incoming voice call...</div>
+            <div class="row">
+              <button id="acceptCall" class="primary" type="button">✅ Accept</button>
+              <button id="rejectCall" class="danger" type="button">✖ Decline</button>
+            </div>
+          </div>
+
+          <div class="row call-controls">
+            <button id="call" class="primary" type="button">📞 Call</button>
+            <button id="muteCall" class="secondary hidden" type="button">🔇 Mute</button>
+            <button id="hangup" class="danger" type="button">End</button>
+          </div>
+
+          <audio id="remoteAudio" autoplay playsinline></audio>
+        </div>
+
+        <!-- SHARE LOCATION PANEL -->
+        <div id="sharePanel" class="panel hidden">
+          <div class="muted">
+            Send a one-time GPS pin in chat, or stream your live moving marker on your friend's map.
+          </div>
+
+          <button id="shareLocation" class="primary full" type="button" style="margin-top: 12px;">
+            📍 Send current GPS pin
+          </button>
+
+          <button id="toggleLiveShare" class="secondary full" type="button" style="margin-top: 8px;">
+            🛰️ Start Live Tracking
+          </button>
+
+          <div id="shareStatus" class="small status-line"></div>
+        </div>
+
+        <!-- SHARE FILE PANEL -->
+        <div id="filePanel" class="panel hidden">
+          <div class="muted">Share medical docs, photos, video or audio (max 25 MB).</div>
+
+          <label for="fileInput" class="secondary full file-picker-label">
+            📎 Choose File
+          </label>
+          <input id="fileInput" type="file" hidden>
+
+          <div id="fileInfo" class="file-info-box">No file selected.</div>
+
+          <button id="sendFile" class="primary full" type="button" style="margin-top: 10px;" disabled>
+            📤 Send File
+          </button>
+
+          <div id="fileStatus" class="small status-line"></div>
+        </div>
+
+      </section>
+
+      <!-- =========================================
+           MODE 2: ROUTE ADVISORY & NEARBY
+      ========================================= -->
+      <section id="mode-route" class="mode-pane hidden">
+        <div class="card-section">
+          <div class="title-row">
+            <h2>🧭 Route Advisory</h2>
+            <span id="routeState" class="badge">Waiting</span>
+          </div>
+          <div id="routeInfo" class="route-info muted">
+            Search a destination above the map to view distance, drive time, alternate route, and Google Maps link.
+          </div>
+        </div>
+
+        <div class="card-section nearby-section">
+          <div class="title-row">
+            <h2>📍 Nearby Services</h2>
+            <button id="refresh" class="icon" type="button" title="Refresh nearby results">↻</button>
+          </div>
+
+          <div class="nearby">
+            <button type="button" data-kind="hospital">🏥<span>Hospital</span></button>
+            <button type="button" data-kind="pharmacy">💊<span>Pharmacy</span></button>
+            <button type="button" data-kind="police">🚓<span>Police</span></button>
+            <button type="button" data-kind="metro">🚇<span>Metro</span></button>
+            <button type="button" data-kind="bus">🚌<span>Bus</span></button>
+            <button type="button" data-kind="fuel">⛽<span>Fuel</span></button>
+            <button type="button" data-kind="atm">🏧<span>ATM</span></button>
+          </div>
+
+          <div id="nearbyResults" class="results muted">
+            Select a category to list nearby places within 3 km.
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           MODE 3: EMERGENCY & SOS
+      ========================================= -->
+      <section id="mode-sos" class="mode-pane hidden">
+        <div class="sos-beacon-box">
+          <h2>🚨 Emergency Beacon</h2>
+          <p class="muted" style="margin: 4px 0 10px;">
+            Sends your live GPS coordinates &amp; battery status directly to your connected Safe Route user.
+          </p>
+          <button id="sosSendBtn" class="sos-action-btn full" type="button">
+            🆘 Send Emergency GPS Alert Now
+          </button>
+          <div id="sosAlertStatus" class="small status-line"></div>
+        </div>
+
+        <div class="card-section" style="margin-top: 12px;">
+          <h2 style="margin-bottom: 10px;">📞 Quick Emergency Dial</h2>
+          <div class="emergency-grid">
+            <a class="sos-national" href="tel:112">
+              <span class="em-icon">🆘</span>
+              <div><b>National SOS</b><small>112</small></div>
+            </a>
+            <a class="sos-ambulance" href="tel:108">
+              <span class="em-icon">🚑</span>
+              <div><b>Ambulance</b><small>108</small></div>
+            </a>
+            <a class="sos-police" href="tel:100">
+              <span class="em-icon">🚓</span>
+              <div><b>Police</b><small>100</small></div>
+            </a>
+            <a class="sos-fire" href="tel:101">
+              <span class="em-icon">🔥</span>
+              <div><b>Fire</b><small>101</small></div>
+            </a>
+            <a class="sos-cyber" href="tel:1930">
+              <span class="em-icon">🛡️</span>
+              <div><b>Cyber Crime</b><small>1930</small></div>
+            </a>
+            <a class="sos-hydra" href="tel:9000113667">
+              <span class="em-icon">🌊</span>
+              <div><b>HYDRA</b><small>9000113667</small></div>
+            </a>
+            <a class="sos-electric" href="tel:1912">
+              <span class="em-icon">⚡</span>
+              <div><b>TGSPDCL Electric</b><small>1912</small></div>
+            </a>
+          </div>
+        </div>
+
+        <footer class="side-footer">
+          SOS • Phase 1 Built &amp; Developed by
+          <a href="https://tastyandcomfort.github.io/T-C/" target="_blank" rel="noopener">Murali Manohar</a>
+        </footer>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="mobile-nav" aria-label="Primary navigation">
+    <button class="mobile-nav-btn active" data-mobile-tab="map" type="button">
+      <span>🗺️</span><small>Map</small>
+    </button>
+    <button class="mobile-nav-btn" data-mobile-tab="comms" type="button">
+      <span>💬</span><small>Comms</small>
+    </button>
+    <button class="mobile-nav-btn" data-mobile-tab="route" type="button">
+      <span>🧭</span><small>Route</small>
+    </button>
+    <button class="mobile-nav-btn sos-nav-btn" data-mobile-tab="sos" type="button">
+      <span>🚨</span><small>SOS</small>
+    </button>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="./js/config.js?v=7"></script>
+  <script src="./js/app.js?v=7"></script>
+
+  <!-- Service Worker & PWA Install -->
   <script>
-    let deferredPrompt;
-    const installBtn = document.getElementById('installBtn');
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("SW registration skipped:", err);
+        });
+      });
+    }
 
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
     const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
-    const isInStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone);
+    const isInStandaloneMode = ("standalone" in window.navigator) && window.navigator.standalone;
 
-    // Android / Chrome trigger
-    window.addEventListener('beforeinstallprompt', (e) => {
+    window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      installBtn.style.display = 'inline-flex';
+      if (installBtn) installBtn.style.display = "inline-flex";
     });
 
-    // iOS Safari trigger
-    if (isIos && !isInStandaloneMode) {
-      installBtn.style.display = 'inline-flex';
+    if (isIos && !isInStandaloneMode && installBtn) {
+      installBtn.style.display = "inline-flex";
     }
 
-    // Click handler
-    installBtn.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          installBtn.style.display = 'none';
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === "accepted") installBtn.style.display = "none";
+          deferredPrompt = null;
+        } else if (isIos) {
+          alert("To install on iPhone/iPad:\n\n1. Tap the Share button at the bottom.\n2. Tap 'Add to Home Screen'.");
         }
-        deferredPrompt = null;
-      } else if (isIos) {
-        alert("To install on your iPhone:\n\n1. Tap the Share button (square with arrow ⬆) at the bottom.\n2. Scroll down and tap 'Add to Home Screen' (+).");
-      }
-    });
+      });
+    }
 
-    window.addEventListener('appinstalled', () => {
-      installBtn.style.display = 'none';
+    window.addEventListener("appinstalled", () => {
+      if (installBtn) installBtn.style.display = "none";
     });
   </script>
-  
- <!-- Auto-Sync Status Bar Color -->
-<script>
-  function autoSyncThemeColors() {
-    // 1. Find the top element (header, nav, or body)
-    const topElement = document.querySelector('header') || 
-                       document.querySelector('nav') || 
-                       document.body;
-
-    if (!topElement) return;
-
-    // 2. Read its real background color from the screen
-    const computedBg = window.getComputedStyle(topElement).backgroundColor;
-
-    // 3. Update or create the <meta name="theme-color"> tag
-    let metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (!metaTheme) {
-      metaTheme = document.createElement('meta');
-      metaTheme.setAttribute('name', 'theme-color');
-      document.head.appendChild(metaTheme);
-    }
-    
-    // Only apply if it's a solid visible color (not transparent)
-    if (computedBg && computedBg !== 'rgba(0, 0, 0, 0)' && computedBg !== 'transparent') {
-      metaTheme.setAttribute('content', computedBg);
-    }
-  }
-
-  // Run on load and whenever dark mode toggles
-  window.addEventListener('load', autoSyncThemeColors);
-  window.addEventListener('resize', autoSyncThemeColors);
-
-  // Watch for class changes (light / dark mode buttons)
-  const themeObserver = new MutationObserver(autoSyncThemeColors);
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
-  themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
-</script> 
-  
-
-</body>  
-</html>  
+</body>
+</html>
