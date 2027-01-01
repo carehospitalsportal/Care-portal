@@ -11,23 +11,42 @@
   <link rel="apple-touch-icon" href="./android-chrome-192x192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="T&C Lifeline">
+  <meta name="apple-mobile-web-app-title" content="T&C Life Line">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="./css/style.css?v=8">
+  <link rel="stylesheet" href="./css/style.css?v=9">
 </head>
 <body data-mobile-tab="map">
 
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand-group">
-      <div class="brand-title-row">
-        <h1>T&amp;C Life Line</h1>
+      <div class="brand-logo" aria-label="T&C Life Line">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect width="36" height="36" rx="9" fill="url(#tcLogoGrad)"/>
+            <path d="M7 19h5l3-7 4.5 13 3.5-8 2 2h4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="tcLogoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0071e3"/>
+                <stop offset="1" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-kicker">T&amp;C</span>
+          <h1 data-i18n="brand_sub">LIFE LINE</h1>
+        </div>
+      </div>
+
+      <div class="brand-badges">
         <span id="connection" class="badge">Offline</span>
         <button id="netBadge" class="badge net-badge" type="button" title="Network speed — tap to re-test">
-          Checking...
+          Checking
         </button>
       </div>
+
       <div class="id-pill-row">
         <span class="id-pill" title="Your Safe Route ID">
           ID: <strong id="mySafeId">Creating...</strong>
@@ -39,11 +58,11 @@
 
     <div class="topbar-actions">
       <button id="installBtn" class="chip-btn install-chip" type="button" style="display: none;">
-        📲 Install
+        📲 <span class="hide-xs">Install</span>
       </button>
       <button id="settingsBtn" class="icon" type="button" title="Settings">⚙️</button>
       <button id="locateBtn" class="primary compact-btn" type="button">
-        📍 <span data-i18n="locate">Locate</span>
+        📍 <span class="hide-xs" data-i18n="locate">Locate</span>
       </button>
       <button id="sosQuickBtn" class="sos-pill-btn" type="button">
         🚨 <span data-i18n="sos">SOS</span>
@@ -324,8 +343,12 @@
         </div>
 
         <footer class="side-footer">
-          SOS • Phase 1 Built &amp; Developed by
-          <a href="https://tastyandcomfort.github.io/T-C/" target="_blank" rel="noopener">Murali Manohar</a>
+          <div><strong>T&amp;C LIFE LINE</strong> • © 2027 New Modern Mission</div>
+          <div style="margin-top: 4px;">
+            Built &amp; Developed by Murali Manohar •
+            <a href="./privacy.html">Privacy Policy</a> •
+            <a href="mailto:muralimanohar.in@gmail.com">Contact</a>
+          </div>
         </footer>
       </section>
 
@@ -348,7 +371,7 @@
     </button>
   </nav>
 
-  <!-- SETTINGS MODAL (T&C NEWS HUB STYLE — WITHOUT ALERTS TAB) -->
+  <!-- SETTINGS MODAL (T&C NEWS HUB STYLE — NO ALERTS TAB) -->
   <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-box settings-box">
       <div class="modal-header">
@@ -356,12 +379,12 @@
         <button id="closeSettingsBtn" class="close-btn" type="button" aria-label="Close settings">✕</button>
       </div>
 
-      <!-- 4 SETTINGS TABS (NO ALERTS TAB) -->
+      <!-- 4 SETTINGS TABS -->
       <div class="settings-tabs">
         <button class="settings-tab active" data-settings-tab="display" type="button">🎨 Display</button>
         <button class="settings-tab" data-settings-tab="mapnet" type="button">🗺️ Map &amp; Net</button>
         <button class="settings-tab" data-settings-tab="privacy" type="button">🩺 Medical &amp; ID</button>
-        <button class="settings-tab" data-settings-tab="updates" type="button">📱 App</button>
+        <button class="settings-tab" data-settings-tab="updates" type="button">ℹ️ About &amp; App</button>
       </div>
 
       <div class="settings-body">
@@ -371,7 +394,8 @@
           <div class="setting-field">
             <label for="prefTheme">Theme Appearance</label>
             <select id="prefTheme">
-              <option value="dark">🌙 Dark Mode (Default)</option>
+              <option value="system">🖥️ System Default (Auto)</option>
+              <option value="dark">🌙 Dark Mode</option>
               <option value="light">☀️ Light Mode (Daylight)</option>
             </select>
           </div>
@@ -402,6 +426,7 @@
           <div class="setting-field">
             <label for="prefMapStyle">Map Tile Style</label>
             <select id="prefMapStyle">
+              <option value="auto">🖥️ Auto (Matches System Theme)</option>
               <option value="streets">🗺️ Standard Street Map</option>
               <option value="dark">🌑 Clean Dark Map</option>
             </select>
@@ -478,12 +503,48 @@
           </div>
         </div>
 
-        <!-- TAB 4: APP & UPDATES -->
+        <!-- TAB 4: ABOUT & APP (T&C NEWS HUB STYLE) -->
         <div id="stab-updates" class="settings-pane hidden">
+          <div class="about-card">
+            <div class="brand-logo" style="margin-bottom: 8px;">
+              <div class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="34" height="34" fill="none">
+                  <rect width="36" height="36" rx="9" fill="url(#tcAboutGrad)"/>
+                  <path d="M7 19h5l3-7 4.5 13 3.5-8 2 2h4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <defs>
+                    <linearGradient id="tcAboutGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#0071e3"/>
+                      <stop offset="1" stop-color="#38bdf8"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <div class="brand-text">
+                <span class="brand-kicker">T&amp;C</span>
+                <strong style="font-size: 16px; letter-spacing: 0.02em;">LIFE LINE</strong>
+              </div>
+            </div>
+
+            <p class="muted" style="margin: 0 0 8px; line-height: 1.45;">
+              No-SIM Requirement: Anonymous Safe-ID Chat, P2P Voice Calls, Live GPS Sharing, Route Advisory &amp; Emergency SOS.
+            </p>
+            <div class="small" style="line-height: 1.55;">
+              <div><strong>T&amp;C Ecosystem:</strong> Life Line • News Hub • Space Hub • Farmer</div>
+              <div>© 2027 New Modern Mission • Built &amp; Developed by Murali Manohar</div>
+            </div>
+
+            <div class="about-links" style="margin-top: 10px; justify-content: flex-start; flex-wrap: wrap;">
+              <a href="./privacy.html">🔒 Privacy Policy</a>
+              <a href="mailto:muralimanohar.in@gmail.com">✉️ Contact</a>
+              <a href="https://tastyandcomfort.github.io/news/" target="_blank" rel="noopener">📰 T&amp;C News Hub</a>
+              <a href="https://tastyandcomfort.github.io/T-C/" target="_blank" rel="noopener">☕ Tasty &amp; Comfort</a>
+            </div>
+          </div>
+
           <div class="net-card">
             <div>
-              <div class="small">T&amp;C LIFE LINE VERSION</div>
-              <div style="font-weight: 700; font-size: 13px;">v1.2 • Phase 1 PWA</div>
+              <div class="small">APP VERSION</div>
+              <div style="font-weight: 700; font-size: 13px;">v1.3 • Phase 1 PWA</div>
               <div id="swCacheStatus" class="small">Service Worker: Ready</div>
             </div>
             <button id="checkUpdateBtn" class="primary compact-btn" type="button">Check Updates</button>
@@ -497,11 +558,6 @@
           <button id="clearCacheBtn" class="secondary full" type="button" style="margin-top: 10px;">
             🧹 Reset Offline Cache &amp; Reload
           </button>
-
-          <div class="about-links">
-            <a href="https://tastyandcomfort.github.io/news/" target="_blank" rel="noopener">📰 T&amp;C News Hub</a>
-            <a href="https://tastyandcomfort.github.io/T-C/" target="_blank" rel="noopener">☕ Tasty &amp; Comfort</a>
-          </div>
         </div>
 
       </div>
@@ -515,8 +571,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="./js/config.js?v=8"></script>
-  <script src="./js/app.js?v=8"></script>
+  <script src="./js/config.js?v=9"></script>
+  <script src="./js/app.js?v=9"></script>
 
   <!-- Service Worker & PWA Install -->
   <script>
