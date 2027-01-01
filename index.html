@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="T&C Life Line">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="./css/style.css?v=14">
+  <link rel="stylesheet" href="./css/style.css?v=15">
 </head>
 <body data-mobile-tab="map">
 
@@ -168,7 +168,7 @@
           <button id="enablePushBtn" class="primary compact-btn" type="button">Enable</button>
         </div>
 
-        <!-- COLLAPSIBLE PAIRING BAR -->
+        <!-- COLLAPSIBLE PAIRING & RECENT CHATS BAR -->
         <div class="connect-strip">
           <!-- MOBILE MY ID + NAME BAR -->
           <div class="mobile-id-bar">
@@ -185,7 +185,7 @@
 
           <div id="pairingSummary" class="pairing-summary hidden">
             <span id="connectedLabel" class="connected-label">● Connected</span>
-            <button id="toggleConnectBtn" class="chip-btn" type="button">Switch</button>
+            <button id="toggleConnectBtn" class="chip-btn" type="button">Chats / Switch</button>
           </div>
 
           <div id="pairingForm" class="pairing-form">
@@ -201,7 +201,11 @@
                 <span data-i18n="connect_btn">Connect</span>
               </button>
             </div>
-            <div id="recentFriends" class="recent-friends hidden"></div>
+
+            <!-- RECENT CHATS & ACTIVITY LIST (WITH TIMESTAMPS + TICKS) -->
+            <div id="recentSectionHeader" class="recent-header hidden">RECENT CHATS &amp; ACTIVITY</div>
+            <div id="recentFriends" class="recent-list hidden"></div>
+
             <div id="connectStatus" class="small status-line"></div>
           </div>
         </div>
@@ -269,6 +273,14 @@
           </div>
 
           <audio id="remoteAudio" autoplay playsinline></audio>
+
+          <!-- RECENT CALLS LOG -->
+          <div class="recent-calls-box">
+            <div class="small" style="font-weight: 700; margin-bottom: 6px;">RECENT CALLS</div>
+            <div id="recentCallsList" class="recent-calls-list">
+              <div class="muted">No recent calls yet.</div>
+            </div>
+          </div>
         </div>
 
         <!-- SHARE LOCATION PANEL -->
@@ -630,7 +642,7 @@
           <div class="net-card">
             <div>
               <div class="small">APP VERSION</div>
-              <div style="font-weight: 700; font-size: 13px;">v2.0 • Phase 1 Push PWA</div>
+              <div style="font-weight: 700; font-size: 13px;">v2.1 • Phase 1 Push PWA</div>
               <div id="swCacheStatus" class="small">Service Worker: Ready</div>
             </div>
             <button id="checkUpdateBtn" class="primary compact-btn" type="button">Check Updates</button>
@@ -657,8 +669,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="./js/config.js?v=14"></script>
-  <script src="./js/app.js?v=14"></script>
+  <script src="./js/config.js?v=15"></script>
+  <script src="./js/app.js?v=15"></script>
 
   <!-- Service Worker & PWA Install -->
   <script>
