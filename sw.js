@@ -1,5 +1,5 @@
-const CACHE_NAME = "tc-lifeline-shell-v9";
-const TILE_CACHE = "tc-lifeline-tiles-v1";
+const CACHE_NAME = "tc-lifeline-shell-v10";
+const TILE_CACHE = "tc-lifeline-tiles-v2";
 const MAX_TILES = 150;
 
 const APP_SHELL = [
