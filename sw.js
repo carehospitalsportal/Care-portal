@@ -1,4 +1,4 @@
-const CACHE_NAME = "tc-lifeline-shell-v19";
+const CACHE_NAME = "tc-lifeline-shell-v20";
 const TILE_CACHE = "tc-lifeline-tiles-v2";
 const MAX_TILES = 150;
 
@@ -6,9 +6,9 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./privacy.html",
-  "./css/style.css?v=19",
-  "./js/config.js?v=19",
-  "./js/app.js?v=19",
+  "./css/style.css?v=20",
+  "./js/config.js?v=20",
+  "./js/app.js?v=20",
   "./manifest.json",
   "./android-chrome-192x192.png"
 ];
