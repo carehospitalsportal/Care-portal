@@ -422,7 +422,7 @@ function syncIdentityUI() {
 
   if ($("homeRecoveryBadge")) {
     $("homeRecoveryBadge").className = "lifecycle-pill " + (hasRecoveryPin ? "ok" : "warn");
-    $("homeRecoveryBadge").textContent = hasRecoveryPin ? "🔒 Full Backup Protected" : "🔓 Backup Not Protected";
+    $("homeRecoveryBadge").textContent = hasRecoveryPin ? "Backup Saved" : "Backup Not Saved";
   }
 
   if ($("homeMedSummary")) {
