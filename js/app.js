@@ -1364,8 +1364,15 @@ if ($("settingsPushBtn")) $("settingsPushBtn").onclick = () => setupPushSubscrip
 function notifyWhileTabHidden(title, body, tag) {
   if (document.visibilityState === "visible" || pushSubscribed) return;
   if ("Notification" in window && Notification.permission === "granted") {
+    const rawTitle = String(title || "").trim();
+    const finalTitle = /t&c|life\s*line/i.test(rawTitle)
+      ? rawTitle
+      : rawTitle
+        ? `T&C Life Line • ${rawTitle}`
+        : "T&C Life Line";
+
     try {
-      new Notification(title, {
+      new Notification(finalTitle, {
         body,
         icon: "./android-chrome-192x192.png",
         tag: `${tag}-${Date.now()}`,
