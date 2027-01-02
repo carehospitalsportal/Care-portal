@@ -14,26 +14,30 @@
   --blue: #0071e3;
   --blue-glow: #55a5ff;
   --green: #38d399;
+  --amber: #f59e0b;
   --danger: #ff4d5e;
   --bubble-them: #19293d;
   --topbar-bg: rgba(11, 21, 36, 0.96);
-  --glass-bg: rgba(11, 21, 36, 0.92);
+  --glass-bg: rgba(11, 21, 36, 0.9);
+  --ios-card-bg: rgba(17, 32, 54, 0.88);
   --topbar-h: 58px;
+  --desktop-tabs-h: 48px;
   --mobile-nav-h: 62px;
 }
 
 body.light-mode {
-  --bg: #f1f5f9;
+  --bg: #f2f2f7;
   --surface: #ffffff;
-  --card: #f8fafc;
-  --card2: #e2e8f0;
-  --input-bg: #ffffff;
-  --text: #0f172a;
-  --muted: #475569;
-  --line: rgba(15, 23, 42, 0.12);
-  --bubble-them: #e2e8f0;
-  --topbar-bg: rgba(255, 255, 255, 0.95);
-  --glass-bg: rgba(255, 255, 255, 0.94);
+  --card: #ffffff;
+  --card2: #e5e7eb;
+  --input-bg: #f8fafc;
+  --text: #1c1c1e;
+  --muted: #636366;
+  --line: rgba(15, 23, 42, 0.1);
+  --bubble-them: #e5e7eb;
+  --topbar-bg: rgba(255, 255, 255, 0.92);
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --ios-card-bg: rgba(255, 255, 255, 0.92);
 }
 
 html,
@@ -83,13 +87,15 @@ button {
 }
 
 /* =========================================================
-   TOP BAR & T&C STACKED LOGO (NEWS HUB STYLE)
+   TOP BAR & T&C STACKED LOGO
 ========================================================= */
 
 .topbar {
   height: var(--topbar-h);
   padding: 0 14px;
   background: var(--topbar-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
@@ -258,6 +264,46 @@ body.light-mode .net-badge.net-normal {
 }
 
 /* =========================================================
+   DESKTOP 4-TAB BAR
+========================================================= */
+
+.desktop-tabs {
+  height: var(--desktop-tabs-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  background: var(--topbar-bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.side-mode {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--muted);
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.side-mode.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.side-mode.sos-nav.active {
+  background: linear-gradient(135deg, #c81e32, #ff4d5e);
+  border-color: rgba(255, 130, 145, 0.5);
+}
+
+/* =========================================================
    BUTTONS & INPUTS
 ========================================================= */
 
@@ -280,8 +326,10 @@ body.light-mode .net-badge.net-normal {
 .primary:active,
 .secondary:active,
 .chip-btn:active,
-.sos-pill-btn:active {
-  transform: scale(0.97);
+.sos-pill-btn:active,
+.ios-tile:active,
+.ios-strip-btn:active {
+  transform: scale(0.98);
 }
 
 .primary {
@@ -373,18 +421,389 @@ body.light-mode .net-badge.net-normal {
 }
 
 /* =========================================================
-   DESKTOP WORKSPACE LAYOUT
+   4-TAB WORKSPACE SHELL
 ========================================================= */
 
 .app {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 410px;
-  height: calc(100dvh - var(--topbar-h));
+  height: calc(100dvh - var(--topbar-h) - var(--desktop-tabs-h));
   width: 100%;
+  position: relative;
   overflow: hidden;
 }
 
-/* MAP AREA */
+.mode-pane {
+  height: 100%;
+  width: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.map-pane {
+  overflow: hidden;
+}
+
+/* =========================================================
+   APPLE iOS HOME HUB (DEFAULT LANDING SCREEN)
+========================================================= */
+
+.ios-container,
+.comms-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 14px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comms-container {
+  height: 100%;
+  padding-bottom: 14px;
+}
+
+.ios-card {
+  background: var(--ios-card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.14);
+}
+
+body.light-mode .ios-card {
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+}
+
+.hero-id-card {
+  background: linear-gradient(145deg, rgba(0, 113, 227, 0.16), var(--ios-card-bg) 62%);
+}
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ios-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--blue-glow);
+}
+
+body.light-mode .ios-eyebrow {
+  color: var(--blue);
+}
+
+.hero-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+}
+
+.hero-name {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hero-shield {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.hero-id-box {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero-safe-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: var(--blue-glow);
+}
+
+body.light-mode .hero-safe-id {
+  color: var(--blue);
+}
+
+.hero-id-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-meta-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ios-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-glow);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+body.light-mode .ios-link-btn {
+  color: var(--blue);
+}
+
+/* iOS Control Center Menu Grid */
+.ios-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ios-tile {
+  text-align: left;
+  background: var(--ios-card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 14px;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+body.light-mode .ios-tile {
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.ios-tile.sos-tile {
+  border-color: rgba(255, 77, 94, 0.38);
+  background: linear-gradient(150deg, rgba(255, 77, 94, 0.14), var(--ios-card-bg));
+}
+
+.ios-tile strong {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.ios-tile small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ios-tile-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  margin-bottom: 5px;
+  flex-shrink: 0;
+}
+
+.ios-tile-icon.small-ico {
+  margin-bottom: 0;
+}
+
+.ios-tile-icon.blue { background: rgba(0, 113, 227, 0.18); }
+.ios-tile-icon.green { background: rgba(56, 211, 153, 0.18); }
+.ios-tile-icon.red { background: rgba(255, 77, 94, 0.18); }
+.ios-tile-icon.slate { background: var(--card2); }
+
+.ios-strip-btn {
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ios-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.ios-strip-left strong {
+  display: block;
+  font-size: 14px;
+}
+
+.ios-strip-left small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ios-chevron {
+  font-size: 22px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ios-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.ios-grouped-list {
+  padding: 4px 12px;
+}
+
+.contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.contact-row:last-child {
+  border-bottom: none;
+}
+
+.contact-main {
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+
+.contact-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.contact-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.contact-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.contact-preview {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.contact-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Contact Lifecycle Badges (Active / Idle / Inactive / Replaced -> New ID) */
+.lifecycle-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.lifecycle-pill.ok {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+body.light-mode .lifecycle-pill.ok {
+  color: #047857;
+}
+
+.lifecycle-pill.warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+body.light-mode .lifecycle-pill.warn {
+  color: #b45309;
+}
+
+.lifecycle-pill.dead {
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+body.light-mode .lifecycle-pill.dead {
+  color: #b91c1c;
+}
+
+.lifecycle-pill.moved {
+  background: rgba(0, 113, 227, 0.18);
+  color: #60a5fa;
+  border-color: rgba(0, 113, 227, 0.42);
+}
+
+body.light-mode .lifecycle-pill.moved {
+  color: #0071e3;
+}
+
+/* =========================================================
+   MAP + ROUTE WORKSPACE (TAB 2)
+========================================================= */
+
+.map-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
 .map-wrap {
   position: relative;
   width: 100%;
@@ -631,7 +1050,7 @@ body.light-mode .suggest-dist {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   pointer-events: none;
 }
 
@@ -657,55 +1076,34 @@ body.light-mode .suggest-dist {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
 }
 
-/* =========================================================
-   RIGHT SIDEBAR
-========================================================= */
+.map-drawer-toggle {
+  display: none;
+  pointer-events: auto;
+  background: var(--glass-bg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
 
-.side {
+.route-drawer {
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-height: 0;
+  padding: 12px;
   background: var(--surface);
   border-left: 1px solid var(--line);
-}
-
-.side-modes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  padding: 10px 12px;
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
-  flex-shrink: 0;
-}
-
-.side-mode {
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: var(--muted);
-  padding: 8px 4px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.side-mode.active {
-  background: var(--card2);
-  border-color: var(--blue);
-  color: var(--text);
-}
-
-.mode-pane {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 12px;
   overflow-y: auto;
 }
 
-/* PUSH NOTIFICATION PROMPT BAR */
+.drawer-mobile-head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+}
+
+/* =========================================================
+   COMMS PANEL (TAB 3)
+========================================================= */
+
 .push-bar {
   display: flex;
   align-items: center;
@@ -713,19 +1111,22 @@ body.light-mode .suggest-dist {
   gap: 8px;
   background: rgba(0, 113, 227, 0.14);
   border: 1px solid rgba(0, 113, 227, 0.38);
-  border-radius: 11px;
-  padding: 8px 10px;
-  margin-bottom: 8px;
-  font-size: 11.5px;
+  border-radius: 14px;
+  padding: 9px 12px;
+  font-size: 12px;
   font-weight: 600;
   flex-shrink: 0;
 }
 
-/* CONNECT STRIP & RECENT CHATS LIST */
+.push-bar.warn-bar {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.42);
+}
+
 .connect-strip {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 10px;
   flex-shrink: 0;
 }
@@ -764,7 +1165,7 @@ body.light-mode .suggest-dist {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  max-height: 155px;
+  max-height: 170px;
   overflow-y: auto;
 }
 
@@ -828,7 +1229,6 @@ body.light-mode .suggest-dist {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 5px;
-  margin-top: 10px;
   flex-shrink: 0;
 }
 
@@ -854,13 +1254,12 @@ body.light-mode .suggest-dist {
 }
 
 .panel {
-  margin-top: 10px;
+  margin-top: 0;
 }
 
-/* FULL-HEIGHT CHAT PANEL + TIMESTAMPS + TICKS */
 .chat-panel {
   flex: 1;
-  min-height: 0;
+  min-height: 280px;
   display: flex;
   flex-direction: column;
 }
@@ -879,11 +1278,11 @@ body.light-mode .chat-peer-bar {
 
 .messages {
   flex: 1;
-  min-height: 160px;
+  min-height: 180px;
   overflow-y: auto;
   background: var(--input-bg);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 10px;
 }
 
@@ -972,7 +1371,7 @@ body.light-mode .chat-peer-bar {
   font-weight: 600;
 }
 
-/* VOICE / CALL / RECENT CALLS / FILE PANELS */
+/* VOICE / CALL / RECENT CALLS / FILE */
 .record-row {
   display: flex;
   align-items: center;
@@ -1098,7 +1497,7 @@ body.light-mode .chat-peer-bar {
   word-break: break-word;
 }
 
-/* ROUTE & NEARBY MODE */
+/* ROUTE & NEARBY CARDS */
 .card-section {
   background: var(--card);
   border: 1px solid var(--line);
@@ -1251,8 +1650,8 @@ body.light-mode .chat-peer-bar {
 .sos-beacon-box {
   background: rgba(220, 38, 38, 0.14);
   border: 1px solid rgba(239, 68, 68, 0.45);
-  border-radius: 14px;
-  padding: 13px;
+  border-radius: 16px;
+  padding: 15px;
 }
 
 .sos-action-btn {
@@ -1313,8 +1712,8 @@ body.light-mode .chat-peer-bar {
 }
 
 .side-footer {
-  margin-top: auto;
-  padding: 14px 4px 4px;
+  margin-top: 6px;
+  padding: 10px 4px 4px;
   text-align: center;
   font-size: 11px;
   color: var(--muted);
@@ -1330,7 +1729,7 @@ body.light-mode .side-footer a {
 }
 
 /* =========================================================
-   MODALS (NAME PROMPT + SETTINGS + ABOUT CARD)
+   MODALS
 ========================================================= */
 
 .modal {
@@ -1359,7 +1758,10 @@ body.light-mode .side-footer a {
 }
 
 .name-modal-box {
-  width: min(390px, 100%);
+  width: min(400px, 100%);
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -1538,7 +1940,7 @@ body.light-mode .about-links a {
 }
 
 /* =========================================================
-   MOBILE NAVIGATION & MOBILE ID BAR
+   MOBILE 4-TAB NAVIGATION & ROUTE DRAWER
 ========================================================= */
 
 .mobile-nav {
@@ -1554,6 +1956,7 @@ body.light-mode .about-links a {
     gap: 8px;
   }
 
+  .desktop-tabs,
   .id-pill-row,
   #sosQuickBtn {
     display: none;
@@ -1592,29 +1995,40 @@ body.light-mode .about-links a {
   }
 
   .app {
-    display: block;
     height: calc(100dvh - var(--topbar-h) - var(--mobile-nav-h) - env(safe-area-inset-bottom));
   }
 
-  .side-modes {
-    display: none;
+  .map-workspace {
+    grid-template-columns: 1fr;
+    position: relative;
   }
 
-  .map-wrap,
-  .side {
-    display: none;
-    width: 100%;
-    height: 100%;
+  .map-drawer-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .route-drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--mobile-nav-h) + env(safe-area-inset-bottom));
+    height: 64dvh;
+    z-index: 1050;
     border-left: none;
+    border-top: 1px solid var(--line);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -12px 34px rgba(0, 0, 0, 0.42);
+    transform: translateY(115%);
+    transition: transform 0.25s ease;
   }
 
-  body[data-mobile-tab="map"] .map-wrap {
-    display: block;
+  .route-drawer.open {
+    transform: translateY(0);
   }
 
-  body[data-mobile-tab="comms"] .side,
-  body[data-mobile-tab="route"] .side,
-  body[data-mobile-tab="sos"] .side {
+  .drawer-mobile-head {
     display: flex;
   }
 
@@ -1637,6 +2051,8 @@ body.light-mode .about-links a {
     height: calc(var(--mobile-nav-h) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
     background: var(--topbar-bg);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
     border-top: 1px solid var(--line);
     display: grid;
     grid-template-columns: repeat(4, 1fr);
