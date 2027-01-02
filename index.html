@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="T&C Life Line">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="./css/style.css?v=19">
+  <link rel="stylesheet" href="./css/style.css?v=20">
 </head>
 <body data-tab="home">
 
@@ -52,7 +52,7 @@
           <span id="myDisplayNameBadge" class="name-tag hidden"></span>
           ID: <strong id="mySafeId">Creating...</strong>
         </span>
-        <button id="editMyNameBtn" class="chip-btn" type="button" title="Set or edit your name">Edit Name</button>
+        <button id="editMyNameBtn" class="chip-btn" type="button" title="Edit Profile, Medical &amp; PIN">Profile</button>
         <button id="copyId" class="chip-btn" type="button" title="Copy Safe Route ID">Copy ID</button>
         <button id="copyInvite" class="chip-btn" type="button" title="Copy direct connect link">Invite</button>
       </div>
@@ -62,7 +62,8 @@
       <button id="installBtn" class="chip-btn install-chip" type="button" style="display: none;">
         📲 <span class="hide-xs">Install</span>
       </button>
-      <button id="settingsBtn" class="icon" type="button" title="Settings">⛯</button>
+      <button id="themeToggleBtn" class="icon" type="button" title="Toggle Light / Dark Mode" aria-label="Toggle Theme">🌙</button>
+      <button id="topRefreshBtn" class="icon" type="button" title="Refresh Connection &amp; Messages" aria-label="Refresh">↻</button>
       <button id="locateBtn" class="primary compact-btn" type="button">
         ⚲ <span class="hide-xs" data-i18n="locate">Locate</span>
       </button>
@@ -110,7 +111,7 @@
               <span class="ios-eyebrow">SAFE ROUTE IDENTITY</span>
               <div class="hero-name-row">
                 <h2 id="homeDisplayName" class="hero-name">Guest User</h2>
-                <button id="homeEditNameBtn" class="chip-btn" type="button" title="Edit Name">✏️ Edit</button>
+                <button id="homeEditNameBtn" class="chip-btn" type="button" title="Edit Profile, Medical &amp; PIN">✏️ Setup</button>
               </div>
             </div>
             <div class="hero-shield" aria-hidden="true">🛡️</div>
@@ -128,8 +129,8 @@
           </div>
 
           <div class="hero-meta-row">
-            <span id="homeRecoveryBadge" class="lifecycle-pill warn">🔓 No Recovery PIN</span>
-            <button id="openRecoveryBtn" class="ios-link-btn" type="button">Set PIN / Restore Old ID →</button>
+            <span id="homeRecoveryBadge" class="lifecycle-pill warn">🔓 Backup Not Protected</span>
+            <button id="openRecoveryBtn" class="ios-link-btn" type="button">Restore Full Account →</button>
           </div>
         </div>
 
@@ -156,23 +157,35 @@
           <button id="homeSettingsBtn" class="ios-tile" type="button">
             <span class="ios-tile-icon slate">⚙️</span>
             <strong data-i18n="settings_title">Settings</strong>
-            <small>Theme, Language &amp; ID</small>
+            <small>Theme, Language &amp; Cache</small>
           </button>
         </div>
 
-        <!-- MEDICAL ICE SUMMARY STRIP -->
-        <button id="homeMedicalCard" class="ios-card ios-strip-btn" type="button">
+        <!-- INSTANT SHARE APP STRIP -->
+        <button id="homeShareAppBtn" class="ios-card ios-strip-btn share-strip" type="button">
           <div class="ios-strip-left">
-            <span class="ios-tile-icon red small-ico">🩺</span>
+            <span class="ios-tile-icon blue small-ico">📤</span>
             <div>
-              <strong>Medical ICE Card</strong>
-              <small id="homeMedSummary">Tap to add blood group &amp; ICE phone</small>
+              <strong>Share T&amp;C Life Line App</strong>
+              <small>Send app link + your Safe ID to friends &amp; family</small>
             </div>
           </div>
           <span class="ios-chevron">›</span>
         </button>
 
-        <!-- SAVED & RECENT CONTACTS (WITH ACTIVE / INACTIVE / NEW ID BADGES) -->
+        <!-- UNIFIED PROFILE, MEDICAL ICE & BACKUP CARD -->
+        <button id="homeMedicalCard" class="ios-card ios-strip-btn" type="button">
+          <div class="ios-strip-left">
+            <span class="ios-tile-icon red small-ico">🩺</span>
+            <div>
+              <strong>Profile, Medical ICE &amp; Backup PIN</strong>
+              <small id="homeMedSummary">Tap to set Name, Blood Group, Phone &amp; Recovery PIN</small>
+            </div>
+          </div>
+          <span class="ios-chevron">›</span>
+        </button>
+
+        <!-- SAVED & RECENT CONTACTS -->
         <div class="ios-section-head">
           <span>SAVED &amp; RECENT CONTACTS</span>
           <button id="homeQuickConnectBtn" class="ios-link-btn" type="button">+ Connect ID</button>
@@ -195,7 +208,6 @@
         <div class="map-wrap" id="mapSection">
           <div id="map"></div>
 
-          <!-- FLOATING SEARCH + SMART SUGGESTIONS + NEARBY CHIPS -->
           <div class="map-overlay-top">
             <div class="map-search-wrap">
               <div class="map-search-bar">
@@ -208,7 +220,6 @@
                   aria-controls="searchSuggestions"
                 >
 
-                <!-- Apple iOS 12-Blade Activity Spinner -->
                 <span id="searchSpinner" class="ios-spinner hidden" aria-label="Loading">
                   <svg viewBox="0 0 24 24" width="18" height="18">
                     <g fill="currentColor">
@@ -235,7 +246,6 @@
                 </button>
               </div>
 
-              <!-- Smart Place Suggestions Dropdown -->
               <div id="searchSuggestions" class="search-suggestions hidden" role="listbox"></div>
             </div>
 
@@ -250,7 +260,6 @@
             </div>
           </div>
 
-          <!-- FLOATING BOTTOM MAP STATUS + ROUTE DRAWER TOGGLE -->
           <div class="map-overlay-bottom">
             <div id="mapStatus" class="map-status">Ready</div>
             <button id="mapToast" class="map-toast hidden" type="button"></button>
@@ -258,7 +267,7 @@
           </div>
         </div>
 
-        <!-- ROUTE ADVISORY & NEARBY PANEL (SIDE PANEL ON DESKTOP, DRAWER ON MOBILE) -->
+        <!-- ROUTE ADVISORY & NEARBY PANEL -->
         <aside id="mapRouteDrawer" class="route-drawer">
           <div class="drawer-mobile-head">
             <strong>🧭 Route &amp; Nearby</strong>
@@ -302,7 +311,7 @@
     <!-- =========================================
          TAB 3: COMMUNICATION (5 SUB-TABS)
     ========================================= -->
-    <section id="mode-comms" class="mode-pane hidden">
+    <section id="mode-comms" class="mode-pane hidden comms-pane">
       <div class="comms-container">
 
         <!-- COLLAPSIBLE PAIRING & RECENT CHATS BAR -->
@@ -310,10 +319,10 @@
           <div class="mobile-id-bar">
             <div class="mobile-id-meta">
               <div>My ID: <strong id="mobileSafeId">Creating...</strong></div>
-              <div id="mobileMyName" class="small">Tap ✏️ to set your name</div>
+              <div id="mobileMyName" class="small">Tap ✏️ to set profile</div>
             </div>
             <div class="mobile-id-actions">
-              <button id="mobileEditNameBtn" class="chip-btn" type="button" title="Set your name">✏️</button>
+              <button id="mobileEditNameBtn" class="chip-btn" type="button" title="Setup Profile">✏️</button>
               <button id="mobileCopyId" class="chip-btn" type="button">📋 Copy</button>
               <button id="mobileCopyInvite" class="chip-btn" type="button">🔗 Invite</button>
             </div>
@@ -346,7 +355,7 @@
         </div>
 
         <!-- INACTIVE / REPLACED PEER WARNING BANNER -->
-        <div id="peerMovedBanner" class="push-bar warn-bar hidden" style="margin-top: 8px; margin-bottom: 0;">
+        <div id="peerMovedBanner" class="push-bar warn-bar hidden">
           <span id="peerMovedMsg">This Safe ID is inactive and moved to a new ID.</span>
           <button id="switchPeerNewIdBtn" class="primary compact-btn" type="button">Switch</button>
         </div>
@@ -524,62 +533,108 @@
     </button>
   </nav>
 
-  <!-- NAME PROMPT MODAL -->
-  <div id="namePromptModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
-    <div class="modal-box name-modal-box">
+  <!-- UNIFIED PROFILE, MEDICAL & FULL ACCOUNT RECOVERY MODAL (ONE SAVE!) -->
+  <div id="recoveryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-box settings-box">
       <div class="modal-header">
-        <h2 id="nameModalTitle">👋 Enter Your Name</h2>
-        <button id="skipUserNameBtn" class="close-btn" type="button" aria-label="Close">✕</button>
-      </div>
-      <div class="settings-body">
-        <p class="muted" style="margin-top: 0;">
-          Your name is saved along with your Safe Route ID so friends recognize your messages, voice notes, and calls.
-        </p>
-        <div class="setting-field">
-          <label for="promptUserName">Your Display Name</label>
-          <input id="promptUserName" type="text" maxlength="32" placeholder="e.g. Murali, Mom, Dr. Rao" autocomplete="name">
-        </div>
-        <div class="row" style="margin-top: 14px;">
-          <button id="saveUserNameBtn" class="primary full" type="button">Save Name</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- OLD ID -> NEW ID RECOVERY & PIN MODAL -->
-  <div id="recoveryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="recoveryTitle">
-    <div class="modal-box name-modal-box">
-      <div class="modal-header">
-        <h2 id="recoveryTitle">🔑 ID Continuity &amp; Recovery</h2>
+        <h2 id="profileModalTitle">🛡️ My Profile, Medical &amp; Recovery</h2>
         <button id="closeRecoveryBtn" class="close-btn" type="button" aria-label="Close">✕</button>
       </div>
+
+      <div class="settings-tabs" style="grid-template-columns: 1fr 1fr;">
+        <button class="profile-tab active" data-profile-tab="setup" type="button">Profile, Medical &amp; PIN</button>
+        <button class="profile-tab" data-profile-tab="restore" type="button">Restore Old Account</button>
+      </div>
+
       <div class="settings-body">
-        <div class="about-card" style="margin-bottom: 12px;">
-          <strong style="font-size: 13px;">1. Protect Current ID (<span id="recCurrentIdLabel">—</span>)</strong>
-          <p class="muted" style="margin: 4px 0 8px;">
-            Set a 4–6 digit PIN. If you ever reinstall or clear browser data, this lets you mark your old ID replaced so contacts get your new ID automatically.
-          </p>
-          <div class="row compact-row">
-            <input id="newRecoveryPin" type="password" inputmode="numeric" maxlength="6" placeholder="4–6 digit PIN">
-            <button id="saveRecoveryPinBtn" class="primary compact-btn" type="button">Save PIN</button>
+        <!-- PANE 1: SAVE EVERYTHING AT ONCE -->
+        <div id="ptab-setup" class="profile-pane">
+          <div class="about-card" style="margin-bottom: 12px;">
+            <strong style="font-size: 12.5px;">Current Safe ID: <span id="recCurrentIdLabel" style="color: var(--blue-glow);">—</span></strong>
+            <div class="small" style="margin-top: 2px;">Save your Name, Medical ICE Card &amp; Recovery Lock together in one tap.</div>
           </div>
+
+          <div class="setting-field">
+            <label for="uniName">Your Name (Shown to Contacts &amp; SOS)</label>
+            <input id="uniName" type="text" maxlength="32" placeholder="e.g. Murali Manohar" autocomplete="name">
+          </div>
+
+          <div class="two-col">
+            <div class="setting-field">
+              <label for="uniBlood">Blood Group</label>
+              <select id="uniBlood">
+                <option value="">Not set</option>
+                <option value="O+">O+</option><option value="O-">O-</option>
+                <option value="A+">A+</option><option value="A-">A-</option>
+                <option value="B+">B+</option><option value="B-">B-</option>
+                <option value="AB+">AB+</option><option value="AB-">AB-</option>
+              </select>
+            </div>
+            <div class="setting-field">
+              <label for="uniPhone">Phone / ICE Number</label>
+              <input id="uniPhone" type="tel" placeholder="e.g. 9876543210">
+            </div>
+          </div>
+
+          <div class="setting-field">
+            <label for="uniNotes">Allergies / Medical Notes</label>
+            <input id="uniNotes" type="text" placeholder="e.g. Diabetic, Penicillin allergy">
+          </div>
+
+          <label class="setting-toggle" style="margin-bottom: 12px;">
+            <span>Attach Medical ID to SOS GPS Alerts</span>
+            <input id="uniIncludeMed" type="checkbox" checked>
+          </label>
+
+          <div class="two-col">
+            <div class="setting-field">
+              <label for="uniSecretWord">Recovery Phone or Secret Word *</label>
+              <input id="uniSecretWord" type="text" placeholder="Auto-uses Phone if blank">
+            </div>
+            <div class="setting-field">
+              <label for="uniPin">4–6 Digit Recovery PIN *</label>
+              <input id="uniPin" type="password" inputmode="numeric" maxlength="6" placeholder="e.g. 4829">
+            </div>
+          </div>
+
+          <button id="saveUnifiedProfileBtn" class="primary full" type="button">
+            💾 Save All (Name, Medical &amp; Full Backup)
+          </button>
           <div id="saveRecoveryStatus" class="small status-line"></div>
         </div>
 
-        <div class="about-card">
-          <strong style="font-size: 13px;">2. Restore / Link an Old Safe ID</strong>
-          <p class="muted" style="margin: 4px 0 8px;">
-            Reinstalled the app? Enter your previous Safe ID and PIN to forward contacts to your current ID.
-          </p>
-          <div class="setting-field">
-            <label for="oldSafeIdInput">Old Safe Route ID</label>
-            <input id="oldSafeIdInput" type="text" maxlength="8" placeholder="e.g. SR-7K4P9" autocapitalize="characters">
+        <!-- PANE 2: RESTORE EVERYTHING WITHOUT REMEMBERING OLD ID -->
+        <div id="ptab-restore" class="profile-pane hidden">
+          <div class="about-card" style="margin-bottom: 12px;">
+            <strong style="font-size: 13px;">Restore Chats, Calls, Contacts, Medical &amp; ID</strong>
+            <p class="muted" style="margin: 4px 0 0;">
+              No need to remember your old <code>SR-XXXXX</code> ID! Enter the Phone/Secret Word and PIN you saved previously.
+            </p>
           </div>
-          <div class="setting-field">
-            <label for="oldRecoveryPinInput">Old Recovery PIN</label>
-            <input id="oldRecoveryPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="4–6 digit PIN">
+
+          <div id="detectedOldIdsWrap" class="hidden" style="margin-bottom: 12px;">
+            <div class="small" style="font-weight: 700; margin-bottom: 5px;">DETECTED PREVIOUS ID(S) ON THIS DEVICE:</div>
+            <div id="detectedOldIdsList" class="btn-row"></div>
           </div>
-          <button id="linkOldIdBtn" class="primary full" type="button">Link Old ID to Current ID</button>
+
+          <div class="setting-field">
+            <label for="restoreLookupInput">Saved Phone Number or Secret Word</label>
+            <input id="restoreLookupInput" type="text" placeholder="e.g. 9876543210 or your secret word">
+          </div>
+
+          <div class="setting-field">
+            <label for="restorePinInput">4–6 Digit Recovery PIN</label>
+            <input id="restorePinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter your PIN">
+          </div>
+
+          <div class="setting-field">
+            <label for="restoreOldIdInput">Old Safe ID (Optional — only if you have it)</label>
+            <input id="restoreOldIdInput" type="text" maxlength="8" placeholder="Optional e.g. SR-7K4P9" autocapitalize="characters">
+          </div>
+
+          <button id="linkOldIdBtn" class="primary full" type="button">
+            ♻️ Restore Everything Now
+          </button>
           <div id="linkOldIdStatus" class="small status-line"></div>
         </div>
       </div>
@@ -663,14 +718,9 @@
           </div>
         </div>
 
-        <!-- TAB 3: MEDICAL ID, DISPLAY NAME & RECOVERY -->
+        <!-- TAB 3: MEDICAL ID, PROFILE & RECOVERY -->
         <div id="stab-privacy" class="settings-pane hidden">
-          <div class="setting-field">
-            <label for="prefDisplayName">Your Display Name (Saved with Safe ID)</label>
-            <input id="prefDisplayName" type="text" maxlength="32" placeholder="e.g. Murali Manohar">
-          </div>
-
-          <div class="net-card" style="margin-bottom: 12px;">
+          <div class="net-card" style="margin-top: 0; margin-bottom: 12px;">
             <div>
               <div class="small">NOTIFICATIONS</div>
               <div id="settingsPushStatus" class="net-readout" style="font-size: 13px;">Not enabled</div>
@@ -678,15 +728,18 @@
             <button id="settingsPushBtn" class="primary compact-btn" type="button">🔔 Enable</button>
           </div>
 
-          <div class="muted" style="margin-bottom: 8px;">
-            Medical ID below is saved <strong>only on this device</strong> and attached when you send an SOS GPS alert.
-          </div>
+          <button id="openRecoveryFromSettingsBtn" class="primary full" type="button" style="margin-bottom: 12px;">
+            🛡️ Open Unified Profile, Medical &amp; Recovery
+          </button>
 
+          <div class="setting-field">
+            <label for="prefDisplayName">Your Display Name</label>
+            <input id="prefDisplayName" type="text" maxlength="32" placeholder="e.g. Murali Manohar">
+          </div>
           <div class="setting-field">
             <label for="medName">Emergency Full Name</label>
             <input id="medName" type="text" placeholder="e.g. Murali Manohar">
           </div>
-
           <div class="two-col">
             <div class="setting-field">
               <label for="medBlood">Blood Group</label>
@@ -703,24 +756,18 @@
               <input id="medIcePhone" type="tel" placeholder="e.g. 9876543210">
             </div>
           </div>
-
           <div class="setting-field">
             <label for="medNotes">Allergies / Medical Conditions</label>
             <input id="medNotes" type="text" placeholder="e.g. Diabetic, Penicillin allergy">
           </div>
-
           <label class="setting-toggle">
             <span>Attach Medical ID to SOS GPS Alerts</span>
             <input id="prefIncludeMed" type="checkbox" checked>
           </label>
 
-          <button id="openRecoveryFromSettingsBtn" class="secondary full" type="button" style="margin-top: 10px;">
-            🔑 Set Recovery PIN / Restore Old Safe ID
-          </button>
-
           <div class="privacy-actions">
             <button id="regenIdBtn" class="secondary compact-btn" type="button">↻ New Safe ID</button>
-            <button id="clearRecentBtn" class="danger compact-btn" type="button">Clear Recent Contacts</button>
+            <button id="clearRecentBtn" class="danger compact-btn" type="button">Clear Local History</button>
           </div>
         </div>
 
@@ -767,10 +814,14 @@
             </div>
           </div>
 
+          <button id="aboutShareAppBtn" class="primary full" type="button" style="margin-top: 10px;">
+            📤 Share T&amp;C Life Line App with Friends
+          </button>
+
           <div class="net-card">
             <div>
               <div class="small">APP VERSION</div>
-              <div style="font-weight: 700; font-size: 13px;">V2.2</div>
+              <div style="font-weight: 700; font-size: 13px;">V2.3</div>
               <div id="swCacheStatus" class="small">Status: Ready</div>
             </div>
             <button id="checkUpdateBtn" class="primary compact-btn" type="button">Check Updates</button>
@@ -796,8 +847,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="./js/config.js?v=19"></script>
-  <script src="./js/app.js?v=19"></script>
+  <script src="./js/config.js?v=20"></script>
+  <script src="./js/app.js?v=20"></script>
 
   <!-- Service Worker & PWA Install -->
   <script>
