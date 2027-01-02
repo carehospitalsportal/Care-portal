@@ -2,224 +2,123 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <title>Privacy &amp; Compliance Policy — T&amp;C Life Line</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Privacy Policy — T&amp;C Life Line</title>
   <style>
     :root {
       --bg: #07111f;
-      --surface: #0d192b;
-      --card: #112036;
-      --text: #f6f8fb;
-      --muted: #9cabc0;
-      --line: rgba(255, 255, 255, 0.12);
-      --blue: #0071e3;
-      --blue-link: #55a5ff;
+      --card: rgba(17, 28, 46, 0.92);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #0a84ff;
     }
-
     @media (prefers-color-scheme: light) {
       :root {
-        --bg: #f1f5f9;
-        --surface: #ffffff;
-        --card: #f8fafc;
-        --text: #0f172a;
-        --muted: #475569;
-        --line: rgba(15, 23, 42, 0.12);
-        --blue-link: #0071e3;
+        --bg: #f2f2f7;
+        --card: #ffffff;
+        --text: #1c1c1e;
+        --muted: #6e6e73;
+        --border: rgba(0, 0, 0, 0.1);
+        --accent: #007aff;
       }
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      padding: 20px 14px 40px;
+      padding: 20px 14px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
+      line-height: 1.65;
     }
-
     .wrap {
       max-width: 760px;
       margin: 0 auto;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
-    }
-
-    .top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.05;
-    }
-
-    .brand-text span {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      color: var(--blue-link);
-    }
-
-    .brand-text strong {
-      font-size: 16px;
-      font-weight: 900;
-    }
-
-    .back-btn {
-      display: inline-block;
-      background: var(--blue);
-      color: #fff;
-      text-decoration: none;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    h1 {
-      margin: 18px 0 4px;
-      font-size: 22px;
-    }
-
-    .updated {
-      color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 16px;
-    }
-
-    section {
       background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 22px;
     }
-
-    h2 {
-      margin: 0 0 6px;
-      font-size: 15px;
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    h2 { margin: 22px 0 6px; font-size: 1.05rem; color: var(--accent); }
+    p, li { font-size: 0.92rem; color: var(--text); }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .back {
+      display: inline-block;
+      margin-bottom: 14px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
     }
-
-    p, li {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin: 6px 0;
-    }
-
-    ul {
-      padding-left: 18px;
-      margin: 6px 0 0;
-    }
-
-    a {
-      color: var(--blue-link);
-    }
-
-    footer {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 18px;
+    ul { padding-left: 18px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: rgba(128, 128, 128, 0.14);
     }
   </style>
 </head>
 <body>
   <main class="wrap">
-    <div class="top">
-      <div class="brand">
-        <svg viewBox="0 0 36 36" width="32" height="32" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="9" fill="url(#tcPrivGrad)"/>
-          <path d="M7 19h5l3-7 4.5 13 3.5-8 2 2h4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <defs>
-            <linearGradient id="tcPrivGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#0071e3"/>
-              <stop offset="1" stop-color="#38bdf8"/>
-            </linearGradient>
-          </defs>
-        </svg>
-        <div class="brand-text">
-          <span>T&amp;C</span>
-          <strong>LIFE LINE</strong>
-        </div>
-      </div>
+    <a class="back" href="./">← Back to T&amp;C Life Line</a>
+    <h1>Privacy &amp; Safety Compliance Policy</h1>
+    <p class="muted">Last updated: January 2027 • T&amp;C Life Line (Safe Route)</p>
 
-      <a class="back-btn" href="./">← Back to App</a>
-    </div>
+    <p>
+      <strong>T&amp;C Life Line</strong> is an emergency communication, location-sharing, and navigation utility operated by
+      <strong>Tasty &amp; Comfort (T&amp;C)</strong>. This policy explains what data is processed, how your Safe ID works, and how records are maintained for emergency safety and lawful compliance.
+    </p>
 
-    <h1>Privacy Policy</h1>
-    <div class="updated">Updated: Dec, 2026 • T&amp;C Life Line</div>
+    <h2>1. Safe Route Identity &amp; ID Continuity</h2>
+    <ul>
+      <li>You do not need a phone number or SIM card to use T&amp;C Life Line. Each device receives an anonymous session and a Safe Route ID (<code>SR-XXXXX</code>), plus an optional Display Name you enter.</li>
+      <li>To prevent contacts from getting stuck messaging an old ID after an app reinstall or data reset, you may optionally set a <strong>Recovery PIN</strong>. Only an irreversible cryptographic SHA-256 hash of your PIN is stored; the PIN itself is never stored in plain text.</li>
+      <li>Contacts who previously saved or messaged your ID can view its lifecycle status (Active, Idle, Inactive, or Moved to a New ID) so emergency communication is never lost.</li>
+    </ul>
 
-    <section>
-      <h2>1. No-SIM &amp; Anonymous Safe Route IDs</h2>
-      <p>
-        T&amp;C Life Line works without requiring a SIM card, phone number, email address, or personal account.
-        A random anonymous Safe Route ID (e.g., <code>SR-XXXXX</code>) is generated on your device so you can pair with another user.
-      </p>
-    </section>
+    <h2>2. Location &amp; Medical ICE Card</h2>
+    <ul>
+      <li><strong>GPS Location:</strong> Accessed only when you request navigation, tap Locate, share a location pin, stream live location to a connected peer, or trigger an SOS alert.</li>
+      <li><strong>Medical ICE Card:</strong> Stored locally on your device (<code>localStorage</code>) and transmitted only when you explicitly trigger an SOS alert with Medical ID attachment enabled.</li>
+    </ul>
 
-    <section>
-      <h2>2. Messages, Voice Notes, Calls &amp; Files</h2>
-      <ul>
-        <li>Text messages, shared GPS pins, voice notes, and files are transmitted only between you and the Safe Route ID you connect with.</li>
-        <li>Uploaded voice notes and shared files are stored in private buckets and accessed via time-limited signed URLs.</li>
-        <li>Voice calls use WebRTC peer-to-peer audio; signaling metadata is used solely to establish the call connection.</li>
-      </ul>
-    </section>
+    <h2>3. Communications, Media &amp; Operational Logging</h2>
+    <ul>
+      <li>Messages, voice notes, shared files, call history metadata (caller, callee, timestamps, call status), and SOS emergency coordinates are stored securely on our Supabase backend to deliver real-time communication and background push notifications.</li>
+      <li>Uploaded voice notes and shared files are stored in private storage buckets accessible only via short-lived signed URLs to the sender and intended recipient (or authorized compliance review).</li>
+      <li>For platform security, abuse prevention, and emergency accountability, session timestamps, device/browser user-agent metadata, and network IP metadata may be logged upon session start.</li>
+    </ul>
 
-    <section>
-      <h2>3. GPS Location &amp; Live Tracking</h2>
-      <p>
-        Location permission is used to display your position on the map, calculate routes, and find nearby hospitals, police stations, pharmacies, transit, fuel, and ATMs.
-        Your GPS coordinates are never shared with another user unless you explicitly click <strong>Send GPS Pin</strong>, <strong>Start Live Tracking</strong>, or <strong>Send Emergency GPS Alert</strong>.
-      </p>
-    </section>
+    <h2>4. Lawful Compliance, Police &amp; Court Requests</h2>
+    <p>
+      Because T&amp;C Life Line handles emergency alerts and real-time communications, relevant account continuity records, SOS triggers, communication logs, call logs, and session/IP audit metadata are retained securely and may be accessed by strictly authorized administrators solely to:
+    </p>
+    <ul>
+      <li>Investigate platform abuse, fraud, or critical safety threats; and</li>
+      <li>Comply with valid legal processes, court orders, subpoenas, or lawful requests from police and government authorities.</li>
+    </ul>
+    <p>
+      Every administrative access or export inside the Compliance Report Center requires multi-step administrator verification, mandatory administrator GPS capture, and writes an immutable entry to our internal Chain-of-Custody Audit Log.
+    </p>
 
-    <section>
-      <h2>4. Local Storage &amp; Medical ID (ICE)</h2>
-      <p>
-        Your theme, language, map preferences, recent Safe Route IDs, and optional Emergency Medical ID (Name, Blood Group, Medical Notes, ICE Phone) are stored <strong>only locally in your browser (<code>localStorage</code>)</strong>.
-        Medical ID details are only included in an SOS message if you enable that option and manually trigger an SOS alert.
-      </p>
-    </section>
+    <h2>5. Third-Party Services</h2>
+    <ul>
+      <li><strong>Supabase:</strong> Authentication, database, real-time messaging, private media storage, and Web Push delivery.</li>
+      <li><strong>OpenStreetMap / Photon / Nominatim / OSRM / Overpass:</strong> Map tiles, place search, driving routes, and nearby emergency services.</li>
+    </ul>
 
-    <section>
-      <h2>5. Third-Party Services</h2>
-      <p>
-        T&amp;C Life Line uses Supabase (anonymous session &amp; real-time relay), OpenStreetMap / CARTO (map tiles), Nominatim (address search), OSRM (route geometry), and Overpass API (nearby public services).
-      </p>
-    </section>
-
-    <section>
-      <h2>6. Emergency Disclaimer &amp; Contact</h2>
-      <p>
-        Quick-dial emergency buttons (<code>112</code>, <code>108</code>, <code>100</code>, <code>101</code>, <code>1930</code>, <code>9000113667</code>, <code>1912</code>) trigger your device's native dialer. Always rely on official emergency services in life-threatening situations.
-      </p>
-      <p>
-        Questions? Contact: <a href="mailto:muralimanohar.in@gmail.com">muralimanohar.in@gmail.com</a>
-      </p>
-    </section>
-
-    <footer>
-      © 2026 New Modern Mission • T&C LIFE LINE
-    </footer>
+    <h2>6. Your Controls &amp; Contact</h2>
+    <p>
+      You can update your Display Name, rotate your Safe ID, manage your Medical ICE Card, or clear local history anytime from <strong>Home &rarr; Settings</strong>. For privacy inquiries or lawful compliance requests, contact:
+    </p>
+    <p>
+      <strong>Developer / Compliance Contact:</strong> Murali Manohar<br>
+      <strong>Email:</strong> <a href="mailto:muralimanohar.in@gmail.com" style="color:var(--accent);">muralimanohar.in@gmail.com</a>
+    </p>
   </main>
 </body>
 </html>
