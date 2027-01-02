@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="T&C Life Line">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="./css/style.css?v=20">
+  <link rel="stylesheet" href="./css/style.css?v=22">
 </head>
 <body data-tab="home">
 
@@ -60,12 +60,18 @@
 
     <div class="topbar-actions">
       <button id="installBtn" class="chip-btn install-chip" type="button" style="display: none;">
-        📲 <span class="hide-xs">Install</span>
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5M4 15.5h12"/></svg>
+        <span class="hide-xs">Install</span>
       </button>
-      <button id="themeToggleBtn" class="icon" type="button" title="Toggle Light / Dark Mode" aria-label="Toggle Theme">☀</button>
-      <button id="topRefreshBtn" class="icon" type="button" title="Refresh Connection &amp; Messages" aria-label="Refresh">↻</button>
-      <button id="locateBtn" class="primary compact-btn" type="button">
-        ⚲ <span class="hide-xs" data-i18n="locate">Locate</span>
+      <button id="themeToggleBtn" class="icon" type="button" title="Toggle Light / Dark Mode" aria-label="Toggle Theme">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+      </button>
+      <button id="topRefreshBtn" class="icon" type="button" title="Refresh Connection &amp; Messages" aria-label="Refresh">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      </button>
+      <button id="locateBtn" class="primary compact-btn icon-label-btn" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+        <span class="hide-xs" data-i18n="locate">Locate</span>
       </button>
       <button id="sosQuickBtn" class="sos-pill-btn" type="button">
         <span data-i18n="sos">SOS</span>
@@ -76,16 +82,20 @@
   <!-- DESKTOP 4-TAB BAR (HOME · MAP · COMMS · SOS) -->
   <nav class="desktop-tabs" role="tablist" aria-label="Primary sections">
     <button class="side-mode active" data-mode="home" type="button">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
       <span data-i18n="tab_home">Home</span>
     </button>
     <button class="side-mode" data-mode="map" type="button">
-       <span data-i18n="tab_map">Map</span>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span data-i18n="tab_map">Map</span>
     </button>
     <button class="side-mode" data-mode="comms" type="button">
-       <span data-i18n="tab_comms">Comms</span>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span data-i18n="tab_comms">Comms</span>
     </button>
     <button class="side-mode sos-nav" data-mode="sos" type="button">
-       <span data-i18n="tab_sos">SOS</span>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span data-i18n="tab_sos">SOS</span>
     </button>
   </nav>
 
@@ -98,23 +108,23 @@
     <section id="mode-home" class="mode-pane active home-pane">
       <div class="ios-container">
 
-        <!-- PUSH NOTIFICATION PROMPT BAR -->
         <div id="pushEnableBar" class="push-bar hidden">
-          <span>🔔 Get message &amp; incoming call alerts</span>
+          <span>Enable notifications for incoming calls &amp; messages</span>
           <button id="enablePushBtn" class="primary compact-btn" type="button">Enable</button>
         </div>
 
-        <!-- APPLE ID / WALLET IDENTITY CARD -->
         <div class="ios-card hero-id-card">
           <div class="hero-top">
             <div class="hero-identity">
               <span class="ios-eyebrow">SAFE ROUTE IDENTITY</span>
               <div class="hero-name-row">
                 <h2 id="homeDisplayName" class="hero-name">Guest User</h2>
-                <button id="homeEditNameBtn" class="chip-btn" type="button" title="Edit Profile, Medical &amp; PIN">Edit</button>
+                <button id="homeEditNameBtn" class="chip-btn" type="button" title="Edit Profile, Medical &amp; PIN">Setup</button>
               </div>
             </div>
-            <div class="hero-shield" aria-hidden="true">🛡️</div>
+            <div class="hero-shield" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
           </div>
 
           <div class="hero-id-box">
@@ -129,65 +139,73 @@
           </div>
 
           <div class="hero-meta-row">
-            <span id="homeRecoveryBadge" class="lifecycle-pill warn">Backup Not Saved</span>
-            <button id="openRecoveryBtn" class="ios-link-btn" type="button">Restore Account →</button>
+            <span id="homeRecoveryBadge" class="lifecycle-pill warn">Backup Not Protected</span>
+            <button id="openRecoveryBtn" class="ios-link-btn" type="button">Restore Full Account &rsaquo;</button>
           </div>
         </div>
 
-        <!-- APPLE iOS CONTROL CENTER MENU GRID -->
         <div class="ios-menu-grid">
           <button class="ios-tile" data-jump="comms" type="button">
-            <span class="ios-tile-icon blue">💬</span>
+            <span class="ios-tile-icon blue">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </span>
             <strong data-i18n="tab_comms">Comms</strong>
             <small id="homeCommsSub">Chat, Voice, Call &amp; Files</small>
           </button>
 
           <button class="ios-tile" data-jump="map" type="button">
-            <span class="ios-tile-icon green">🗺️</span>
+            <span class="ios-tile-icon green">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+            </span>
             <strong data-i18n="tab_map_route">Map &amp; Route</strong>
             <small>GPS, Navigation &amp; Nearby</small>
           </button>
 
           <button class="ios-tile sos-tile" data-jump="sos" type="button">
-            <span class="ios-tile-icon red">🚨</span>
+            <span class="ios-tile-icon red">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </span>
             <strong data-i18n="sos">SOS</strong>
             <small>Emergency GPS &amp; 112 Dial</small>
           </button>
 
           <button id="homeSettingsBtn" class="ios-tile" type="button">
-            <span class="ios-tile-icon slate">⚙️</span>
+            <span class="ios-tile-icon slate">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span>
             <strong data-i18n="settings_title">Settings</strong>
             <small>Theme, Language &amp; Cache</small>
           </button>
         </div>
 
-        <!-- INSTANT SHARE APP STRIP -->
         <button id="homeShareAppBtn" class="ios-card ios-strip-btn share-strip" type="button">
           <div class="ios-strip-left">
-            <span class="ios-tile-icon blue small-ico">📤</span>
+            <span class="ios-tile-icon blue small-ico">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            </span>
             <div>
               <strong>Share T&amp;C Life Line App</strong>
-              <small>Send app link + your Safe ID to friends &amp; family</small>
+              <small>Send app link &amp; your Safe ID to friends or family</small>
             </div>
           </div>
-          <span class="ios-chevron">›</span>
+          <span class="ios-chevron">&rsaquo;</span>
         </button>
 
-        <!-- UNIFIED PROFILE, MEDICAL ICE & BACKUP CARD -->
         <button id="homeMedicalCard" class="ios-card ios-strip-btn" type="button">
           <div class="ios-strip-left">
-            <span class="ios-tile-icon red small-ico">🩺</span>
+            <span class="ios-tile-icon red small-ico">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </span>
             <div>
               <strong>Profile, Medical ICE &amp; Backup PIN</strong>
               <small id="homeMedSummary">Tap to set Name, Blood Group, Phone &amp; Recovery PIN</small>
             </div>
           </div>
-          <span class="ios-chevron">›</span>
+          <span class="ios-chevron">&rsaquo;</span>
         </button>
 
-        <!-- SAVED & RECENT CONTACTS -->
         <div class="ios-section-head">
-          <span>RECENT CONTACTS</span>
+          <span>SAVED &amp; RECENT CONTACTS</span>
           <button id="homeQuickConnectBtn" class="ios-link-btn" type="button">+ Connect ID</button>
         </div>
 
@@ -239,7 +257,7 @@
                   </svg>
                 </span>
 
-                <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" title="Clear search">✕</button>
+                <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" title="Clear search">&times;</button>
 
                 <button id="route" class="primary compact-btn" type="button">
                   <span data-i18n="route_btn">Route</span>
@@ -250,33 +268,32 @@
             </div>
 
             <div class="nearby-chips" aria-label="Nearby emergency and travel services">
-              <button type="button" data-kind="hospital">🏥 <span data-i18n="hospital">Hospital</span></button>
-              <button type="button" data-kind="pharmacy">💊 <span data-i18n="pharmacy">Pharmacy</span></button>
-              <button type="button" data-kind="police">🚓 <span data-i18n="police">Police</span></button>
-              <button type="button" data-kind="metro">🚇 <span data-i18n="metro">Metro</span></button>
-              <button type="button" data-kind="bus">🚌 <span data-i18n="bus">Bus</span></button>
-              <button type="button" data-kind="fuel">⛽ <span data-i18n="fuel">Fuel</span></button>
-              <button type="button" data-kind="atm">🏧 <span data-i18n="atm">ATM</span></button>
+              <button type="button" data-kind="hospital"><span data-i18n="hospital">Hospital</span></button>
+              <button type="button" data-kind="pharmacy"><span data-i18n="pharmacy">Pharmacy</span></button>
+              <button type="button" data-kind="police"><span data-i18n="police">Police</span></button>
+              <button type="button" data-kind="metro"><span data-i18n="metro">Metro</span></button>
+              <button type="button" data-kind="bus"><span data-i18n="bus">Bus</span></button>
+              <button type="button" data-kind="fuel"><span data-i18n="fuel">Fuel</span></button>
+              <button type="button" data-kind="atm"><span data-i18n="atm">ATM</span></button>
             </div>
           </div>
 
           <div class="map-overlay-bottom">
             <div id="mapStatus" class="map-status">Ready</div>
             <button id="mapToast" class="map-toast hidden" type="button"></button>
-            <button id="toggleRouteDrawerBtn" class="chip-btn map-drawer-toggle" type="button">🧭 Route &amp; Nearby</button>
+            <button id="toggleRouteDrawerBtn" class="chip-btn map-drawer-toggle" type="button">Route &amp; Nearby</button>
           </div>
         </div>
 
-        <!-- ROUTE ADVISORY & NEARBY PANEL -->
         <aside id="mapRouteDrawer" class="route-drawer">
           <div class="drawer-mobile-head">
-            <strong>🧭 Route &amp; Nearby</strong>
-            <button id="closeRouteDrawerBtn" class="close-btn" type="button" aria-label="Close">✕</button>
+            <strong>Route &amp; Nearby</strong>
+            <button id="closeRouteDrawerBtn" class="close-btn" type="button" aria-label="Close">&times;</button>
           </div>
 
           <div class="card-section">
             <div class="title-row">
-              <h2>🧭 Route Advisory</h2>
+              <h2>Route Advisory</h2>
               <span id="routeState" class="badge">Waiting</span>
             </div>
             <div id="routeInfo" class="route-info muted">
@@ -287,17 +304,19 @@
           <div class="card-section nearby-section">
             <div class="title-row">
               <h2>Nearby Services</h2>
-              <button id="refresh" class="icon" type="button" title="Refresh nearby results">↻</button>
+              <button id="refresh" class="icon" type="button" title="Refresh nearby results">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              </button>
             </div>
 
             <div class="nearby">
-              <button type="button" data-kind="hospital">🏥<span data-i18n="hospital">Hospital</span></button>
-              <button type="button" data-kind="pharmacy">💊<span data-i18n="pharmacy">Pharmacy</span></button>
-              <button type="button" data-kind="police">🚓<span data-i18n="police">Police</span></button>
-              <button type="button" data-kind="metro">🚇<span data-i18n="metro">Metro</span></button>
-              <button type="button" data-kind="bus">🚌<span data-i18n="bus">Bus</span></button>
-              <button type="button" data-kind="fuel">⛽<span data-i18n="fuel">Fuel</span></button>
-              <button type="button" data-kind="atm">🏧<span data-i18n="atm">ATM</span></button>
+              <button type="button" data-kind="hospital"><span data-i18n="hospital">Hospital</span></button>
+              <button type="button" data-kind="pharmacy"><span data-i18n="pharmacy">Pharmacy</span></button>
+              <button type="button" data-kind="police"><span data-i18n="police">Police</span></button>
+              <button type="button" data-kind="metro"><span data-i18n="metro">Metro</span></button>
+              <button type="button" data-kind="bus"><span data-i18n="bus">Bus</span></button>
+              <button type="button" data-kind="fuel"><span data-i18n="fuel">Fuel</span></button>
+              <button type="button" data-kind="atm"><span data-i18n="atm">ATM</span></button>
             </div>
 
             <div id="nearbyResults" class="results muted">
@@ -314,22 +333,21 @@
     <section id="mode-comms" class="mode-pane hidden comms-pane">
       <div class="comms-container">
 
-        <!-- COLLAPSIBLE PAIRING & RECENT CHATS BAR -->
         <div class="connect-strip">
           <div class="mobile-id-bar">
             <div class="mobile-id-meta">
               <div>My ID: <strong id="mobileSafeId">Creating...</strong></div>
-              <div id="mobileMyName" class="small">Tap ✏️ to set profile</div>
+              <div id="mobileMyName" class="small">Tap Setup to set profile</div>
             </div>
             <div class="mobile-id-actions">
-              <button id="mobileEditNameBtn" class="chip-btn" type="button" title="Setup Profile">✏️</button>
-              <button id="mobileCopyId" class="chip-btn" type="button">📋 Copy</button>
-              <button id="mobileCopyInvite" class="chip-btn" type="button">🔗 Invite</button>
+              <button id="mobileEditNameBtn" class="chip-btn" type="button" title="Setup Profile">Setup</button>
+              <button id="mobileCopyId" class="chip-btn" type="button">Copy</button>
+              <button id="mobileCopyInvite" class="chip-btn" type="button">Invite</button>
             </div>
           </div>
 
           <div id="pairingSummary" class="pairing-summary hidden">
-            <span id="connectedLabel" class="connected-label">● Connected</span>
+            <span id="connectedLabel" class="connected-label">Connected</span>
             <button id="toggleConnectBtn" class="chip-btn" type="button">Chats / Switch</button>
           </div>
 
@@ -354,22 +372,34 @@
           </div>
         </div>
 
-        <!-- INACTIVE / REPLACED PEER WARNING BANNER -->
         <div id="peerMovedBanner" class="push-bar warn-bar hidden">
           <span id="peerMovedMsg">This Safe ID is inactive and moved to a new ID.</span>
           <button id="switchPeerNewIdBtn" class="primary compact-btn" type="button">Switch</button>
         </div>
 
-        <!-- 5 COMMUNICATION TABS -->
         <div class="tabs">
-          <button class="tab active" data-tab="chat" type="button">💬<span>Chat</span></button>
-          <button class="tab" data-tab="voice" type="button">🎙️<span>Voice</span></button>
-          <button class="tab" data-tab="call" type="button">📞<span>Call</span></button>
-          <button class="tab" data-tab="share" type="button">📍<span>Share</span></button>
-          <button class="tab" data-tab="file" type="button">📎<span>File</span></button>
+          <button class="tab active" data-tab="chat" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Chat</span>
+          </button>
+          <button class="tab" data-tab="voice" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+            <span>Voice</span>
+          </button>
+          <button class="tab" data-tab="call" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>Call</span>
+          </button>
+          <button class="tab" data-tab="share" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Share</span>
+          </button>
+          <button class="tab" data-tab="file" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            <span>File</span>
+          </button>
         </div>
 
-        <!-- CHAT PANEL -->
         <div id="chatPanel" class="panel chat-panel">
           <div id="chatName" class="chat-peer-bar">No user connected</div>
 
@@ -385,33 +415,31 @@
           </div>
         </div>
 
-        <!-- VOICE MESSAGE PANEL -->
         <div id="voicePanel" class="panel hidden">
           <div class="muted">Record a voice note (max 2 min) and send it securely.</div>
           <div class="record-row">
-            <button id="record" class="record" type="button">🎙️ Start recording</button>
+            <button id="record" class="record" type="button">Start Recording</button>
             <span id="timer" class="timer-pill">00:00</span>
           </div>
           <audio id="preview" controls class="audio hidden"></audio>
-          <button id="sendVoice" class="primary full hidden" type="button">📤 Send voice message</button>
+          <button id="sendVoice" class="primary full hidden" type="button">Send Voice Message</button>
         </div>
 
-        <!-- CALL PANEL -->
         <div id="callPanel" class="panel hidden">
           <div class="muted">Encrypted P2P voice call. Keep this tab open during the call.</div>
           <div id="callStatus" class="call-status">No active call</div>
 
           <div id="incomingCallBox" class="incoming-call hidden">
-            <div id="incomingCaller" class="incoming-title">📞 Incoming voice call...</div>
+            <div id="incomingCaller" class="incoming-title">Incoming voice call...</div>
             <div class="row">
-              <button id="acceptCall" class="primary" type="button">✅ Accept</button>
-              <button id="rejectCall" class="danger" type="button">✖ Decline</button>
+              <button id="acceptCall" class="primary" type="button">Accept</button>
+              <button id="rejectCall" class="danger" type="button">Decline</button>
             </div>
           </div>
 
           <div class="row call-controls">
-            <button id="call" class="primary" type="button">📞 Call</button>
-            <button id="muteCall" class="secondary hidden" type="button">🔇 Mute</button>
+            <button id="call" class="primary" type="button">Call</button>
+            <button id="muteCall" class="secondary hidden" type="button">Mute</button>
             <button id="hangup" class="danger" type="button">End</button>
           </div>
 
@@ -425,28 +453,26 @@
           </div>
         </div>
 
-        <!-- SHARE LOCATION PANEL -->
         <div id="sharePanel" class="panel hidden">
           <div class="muted">
             Send a one-time GPS pin in chat, or stream your live moving marker on your friend's map.
           </div>
           <button id="shareLocation" class="primary full" type="button" style="margin-top: 12px;">
-            📍 Send current GPS pin
+            Send Current GPS Pin
           </button>
           <button id="toggleLiveShare" class="secondary full" type="button" style="margin-top: 8px;">
-            🛰️ Start Live Tracking
+            Start Live Tracking
           </button>
           <div id="shareStatus" class="small status-line"></div>
         </div>
 
-        <!-- SHARE FILE PANEL -->
         <div id="filePanel" class="panel hidden">
           <div class="muted">Share medical docs, photos, video or audio (max 25 MB).</div>
-          <label for="fileInput" class="secondary full file-picker-label">📎 Choose File</label>
+          <label for="fileInput" class="secondary full file-picker-label">Choose File</label>
           <input id="fileInput" type="file" hidden>
           <div id="fileInfo" class="file-info-box">No file selected.</div>
           <button id="sendFile" class="primary full" type="button" style="margin-top: 10px;" disabled>
-            📤 Send File
+            Send File
           </button>
           <div id="fileStatus" class="small status-line"></div>
         </div>
@@ -460,7 +486,7 @@
     <section id="mode-sos" class="mode-pane hidden">
       <div class="ios-container">
         <div class="sos-beacon-box">
-          <h2>If Emergency</h2>
+          <h2>Emergency Beacon</h2>
           <p class="muted" style="margin: 4px 0 10px;">
             Sends your live GPS coordinates, battery &amp; optional Medical ID to your connected Safe Route user.
           </p>
@@ -474,41 +500,34 @@
           <h2 style="margin-bottom: 10px;">Quick Emergency Dial</h2>
           <div class="emergency-grid">
             <a class="sos-national" href="tel:112">
-              <span class="em-icon"></span>
               <div><b>National SOS</b><small>112</small></div>
             </a>
             <a class="sos-ambulance" href="tel:108">
-              <span class="em-icon"></span>
               <div><b>Ambulance</b><small>108</small></div>
             </a>
             <a class="sos-police" href="tel:100">
-              <span class="em-icon"></span>
               <div><b>Police</b><small>100</small></div>
             </a>
             <a class="sos-fire" href="tel:101">
-              <span class="em-icon"></span>
               <div><b>Fire</b><small>101</small></div>
             </a>
             <a class="sos-cyber" href="tel:1930">
-              <span class="em-icon"></span>
               <div><b>Cyber Crime</b><small>1930</small></div>
             </a>
             <a class="sos-hydra" href="tel:9000113667">
-              <span class="em-icon"></span>
               <div><b>HYDRA</b><small>9000113667</small></div>
             </a>
             <a class="sos-electric" href="tel:1912">
-              <span class="em-icon"></span>
               <div><b>TGSPDCL Electric</b><small>1912</small></div>
             </a>
           </div>
         </div>
 
         <footer class="side-footer">
-          <div><strong>T&amp;C LIFE LINE</strong> • © 2026 New Modern Mission</div>
+          <div><strong>T&amp;C LIFE LINE</strong> &bull; &copy; 2026&ndash;2027 New Modern Mission</div>
           <div style="margin-top: 4px;">
-            Built &amp; Developed by Murali Manohar •
-            <a href="./privacy.html">Privacy Policy</a> •
+            Built &amp; Developed by Murali Manohar &bull;
+            <a href="./privacy.html">Privacy &amp; Compliance Policy</a> &bull;
             <a href="mailto:muralimanohar.in@gmail.com">Contact</a>
           </div>
         </footer>
@@ -520,25 +539,151 @@
   <!-- MOBILE 4-TAB BOTTOM NAVIGATION -->
   <nav class="mobile-nav" aria-label="Primary navigation">
     <button class="mobile-nav-btn active" data-mobile-tab="home" type="button">
-      <span>🏠</span><small data-i18n="tab_home">Home</small>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+      <small data-i18n="tab_home">Home</small>
     </button>
     <button class="mobile-nav-btn" data-mobile-tab="map" type="button">
-      <span>🗺️</span><small data-i18n="tab_map">Map</small>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <small data-i18n="tab_map">Map</small>
     </button>
     <button class="mobile-nav-btn" data-mobile-tab="comms" type="button">
-      <span>💬</span><small data-i18n="tab_comms">Comms</small>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <small data-i18n="tab_comms">Comms</small>
     </button>
     <button class="mobile-nav-btn sos-nav-btn" data-mobile-tab="sos" type="button">
-      <span>🚨</span><small data-i18n="tab_sos">SOS</small>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <small data-i18n="tab_sos">SOS</small>
     </button>
   </nav>
 
-  <!-- UNIFIED PROFILE, MEDICAL & FULL ACCOUNT RECOVERY MODAL (ONE SAVE!) -->
+  <!-- MANDATORY FULL-POLICY & 2-QUESTION LAWFUL CONSENT GATE -->
+  <div id="consentGateModal" class="modal consent-gate-modal hidden" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+    <div class="modal-box consent-box">
+      <div class="modal-header">
+        <div>
+          <h2 id="consentTitle">T&amp;C Life Line — Policy &amp; Compliance (18+)</h2>
+          <div class="small">Policy Version: <strong>2027.01</strong> &bull; Read full policy &amp; answer both questions to enter</div>
+        </div>
+      </div>
+
+      <div class="settings-body consent-body">
+        <div id="consentPolicyBox" class="policy-scroll-box" tabindex="0">
+          <div class="policy-alert">
+            <strong>MANDATORY NOTICE (18+ ONLY &amp; LAWFUL TRACEABILITY):</strong>
+            T&amp;C Life Line is strictly for adults aged <strong>18 years and older</strong> for emergency assistance, safe navigation, and lawful communication.
+            By answering the verification questions below and tapping <em>Agree</em>, you enter a binding legal agreement.
+            <strong>No anonymity or immunity is promised against lawful investigations.</strong> All session, IP, communication, call, SOS, and consent records may be disclosed to Law Enforcement or Courts upon valid legal request.
+          </div>
+
+          <h3>1. Adult Eligibility (18+) &amp; Consent Verification</h3>
+          <ul>
+            <li>You must be at least <strong>18 years of age</strong> and legally capable of entering a binding agreement under applicable law.</li>
+            <li>Access is granted only after reading this full policy, truthfully answering both verification questions, and selecting <strong>Agree</strong>.</li>
+            <li>Your acceptance timestamp, policy version (<code>2027.01</code>), the exact questions asked, your selected answers, user-agent, and IP address are logged as verifiable consent proof.</li>
+          </ul>
+
+          <h3>2. Platform Role, Intermediary Safe Harbour &amp; Sole User Liability</h3>
+          <ul>
+            <li><strong>Neutral Technical Platform:</strong> T&amp;C Life Line is operated by <strong>Tasty &amp; Comfort (T&amp;C)</strong> strictly as an online intermediary under Section 79 of the Information Technology Act, 2000 (India) and equivalent international safe-harbour laws. T&amp;C does not initiate transmissions, select receivers, or edit user content.</li>
+            <li><strong>Sole User Responsibility:</strong> Every user bears <strong>sole and complete legal, civil, and criminal responsibility</strong> for all text messages, voice notes, files, calls, GPS locations, and SOS alerts they transmit.</li>
+            <li><strong>Indemnity:</strong> You agree to indemnify and hold harmless Tasty &amp; Comfort (T&amp;C), its founder, and contributors from any claims, penalties, legal actions, damages, or liabilities arising out of your misuse of the platform or violation of any law.</li>
+          </ul>
+
+          <h3>3. Strictly Prohibited &amp; Unlawful Conduct (Zero Tolerance)</h3>
+          <p>You strictly agree <strong>NOT</strong> to use T&amp;C Life Line for:</p>
+          <ul>
+            <li>Harassment, criminal intimidation, extortion, stalking, hate speech, defamation, or threats of violence;</li>
+            <li>Spam, unsolicited bulk messaging, phishing, financial fraud, impersonation, or deceptive schemes;</li>
+            <li>False, prank, or malicious SOS emergency triggers;</li>
+            <li>Sharing obscene, non-consensual, child sexual abuse material (CSAM), terrorist content, or anything illegal under Indian or local law;</li>
+            <li>Using the SIM-less Safe ID architecture to evade lawful surveillance, commit cybercrimes, or circumvent statutory directives.</li>
+          </ul>
+          <p>Violations result in immediate access termination, record preservation, and reporting to law enforcement authorities.</p>
+
+          <h3>4. Operational Data Collected &amp; Lawful Disclosure</h3>
+          <ul>
+            <li><strong>Safe Route Identity &amp; Continuity:</strong> Each device receives a Safe ID (<code>SR-XXXXX</code>), optional Display Name, and lifecycle status (Active, Idle, Inactive, or Replaced &rarr; New ID).</li>
+            <li><strong>Communications &amp; Media:</strong> Text messages, GPS pins, voice notes, shared files (private buckets up to 25 MB), delivery/read timestamps, and WebRTC call logs are stored securely on Supabase.</li>
+            <li><strong>SOS &amp; Medical ICE Data:</strong> Medical ICE info is stored locally in <code>localStorage</code> and backed up only if you enable Unified Profile Backup. On SOS trigger, GPS coordinates, battery %, and Medical ID are sent to your peer and logged.</li>
+            <li><strong>Security &amp; Session Metadata:</strong> Session timestamps, IP addresses, platform, and user-agent strings are logged for abuse prevention and legal accountability.</li>
+            <li><strong>Mandatory Compliance Cooperation:</strong> T&amp;C will preserve and disclose any user records, IP logs, consent logs, SOS coordinates, call metadata, and communications/media upon valid court order, warrant, subpoena, or lawful directive from police, cybercrime cells, or regulators. Every admin lookup is logged in an immutable Chain-of-Custody Audit Log.</li>
+          </ul>
+
+          <h3>5. Full Account Recovery &amp; Security Lockout</h3>
+          <ul>
+            <li>Recovery Phone/Secret Word and PIN are stored only as salted <strong>SHA-256 hashes</strong>. Entering an incorrect PIN 3 consecutive times automatically locks recovery on that account for 15 minutes.</li>
+          </ul>
+
+          <h3>6. Emergency, Navigation &amp; Availability Disclaimer</h3>
+          <ul>
+            <li>Provided strictly <strong>"AS IS" and "AS AVAILABLE"</strong>. <strong>Not a replacement for 112 / 108 / 100 emergency services.</strong> Always dial official emergency numbers directly in life-threatening emergencies.</li>
+          </ul>
+
+          <h3>7. Background Updates &amp; Cache Maintenance</h3>
+          <p>Quiet background checks prepare updates for your next open and remove stale temporary caches without deleting your ID, contacts, or Medical card.</p>
+
+          <h3>8. Grievance Officer &amp; Governing Law</h3>
+          <p>
+            <strong>Grievance &amp; Compliance Officer:</strong> Murali Manohar &bull;
+            Email: <a href="mailto:muralimanohar.in@gmail.com">muralimanohar.in@gmail.com</a> (Acknowledge within 24h; resolve within 15 days under IT Rules, 2021).
+            Governed by the laws of India (courts at Hyderabad, Telangana).
+          </p>
+        </div>
+
+        <div class="consent-q-block">
+          <div class="consent-q-title">
+            1. Are you 18+ years old, and do you understand that T&amp;C Life Line logs session/IP/activity metadata and discloses records to Police or Courts upon lawful request? *
+          </div>
+          <label class="consent-opt">
+            <input type="radio" name="cq1" value="lawful_yes">
+            <span>Yes, I am 18+ and understand records may be shared with Police or Courts upon lawful order.</span>
+          </label>
+          <label class="consent-opt">
+            <input type="radio" name="cq1" value="lawful_no">
+            <span>No, I am under 18 or expect immunity from law enforcement.</span>
+          </label>
+        </div>
+
+        <div class="consent-q-block">
+          <div class="consent-q-title">
+            2. Will you use this app for any unlawful, spam, threatening, harassing, fraudulent, or false-SOS purpose? *
+          </div>
+          <label class="consent-opt">
+            <input type="radio" name="cq2" value="no_misuse">
+            <span>No &mdash; I will strictly use this app for lawful, safe, and genuine communication or emergency help only.</span>
+          </label>
+          <label class="consent-opt">
+            <input type="radio" name="cq2" value="may_misuse">
+            <span>Yes / Maybe &mdash; I may use it for pranks, spam, or unlawful activity.</span>
+          </label>
+        </div>
+
+        <label class="setting-toggle consent-agree-row">
+          <span>I am 18+ and I have read and agree to the complete Privacy Policy, Terms of Use &amp; Lawful Compliance Rules above.</span>
+          <input id="consentAgreeCheck" type="checkbox">
+        </label>
+
+        <div id="consentGateError" class="consent-error hidden"></div>
+      </div>
+
+      <div class="modal-footer consent-footer">
+        <a href="tel:112" class="consent-sos-link">Emergency? Dial 112</a>
+        <button id="consentSubmitBtn" class="primary compact-btn" type="button">Agree &amp; Enter Life Line</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    if (localStorage.getItem("tc_lifeline_consent_v1") !== "2027.01") {
+      document.getElementById("consentGateModal").classList.remove("hidden");
+    }
+  </script>
+
+  <!-- UNIFIED PROFILE, MEDICAL & FULL ACCOUNT RECOVERY MODAL -->
   <div id="recoveryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
     <div class="modal-box settings-box">
       <div class="modal-header">
-        <h2 id="profileModalTitle">🛡️ My Profile, Medical &amp; Recovery</h2>
-        <button id="closeRecoveryBtn" class="close-btn" type="button" aria-label="Close">✕</button>
+        <h2 id="profileModalTitle">My Profile, Medical &amp; Recovery</h2>
+        <button id="closeRecoveryBtn" class="close-btn" type="button" aria-label="Close">&times;</button>
       </div>
 
       <div class="settings-tabs" style="grid-template-columns: 1fr 1fr;">
@@ -547,10 +692,9 @@
       </div>
 
       <div class="settings-body">
-        <!-- PANE 1: SAVE EVERYTHING AT ONCE -->
         <div id="ptab-setup" class="profile-pane">
           <div class="about-card" style="margin-bottom: 12px;">
-            <strong style="font-size: 12.5px;">Current Safe ID: <span id="recCurrentIdLabel" style="color: var(--blue-glow);">—</span></strong>
+            <strong style="font-size: 12.5px;">Current Safe ID: <span id="recCurrentIdLabel" style="color: var(--blue-glow);">&mdash;</span></strong>
             <div class="small" style="margin-top: 2px;">Save your Name, Medical ICE Card &amp; Recovery Lock together in one tap.</div>
           </div>
 
@@ -592,18 +736,17 @@
               <input id="uniSecretWord" type="text" placeholder="Auto-uses Phone if blank">
             </div>
             <div class="setting-field">
-              <label for="uniPin">4–6 Digit Recovery PIN *</label>
+              <label for="uniPin">4&ndash;6 Digit Recovery PIN *</label>
               <input id="uniPin" type="password" inputmode="numeric" maxlength="6" placeholder="e.g. 4829">
             </div>
           </div>
 
           <button id="saveUnifiedProfileBtn" class="primary full" type="button">
-            Save All (Backup ID, Name &amp; Medical)
+            Save All (Name, Medical &amp; Full Backup)
           </button>
           <div id="saveRecoveryStatus" class="small status-line"></div>
         </div>
 
-        <!-- PANE 2: RESTORE EVERYTHING WITHOUT REMEMBERING OLD ID -->
         <div id="ptab-restore" class="profile-pane hidden">
           <div class="about-card" style="margin-bottom: 12px;">
             <strong style="font-size: 13px;">Restore Chats, Calls, Contacts, Medical &amp; ID</strong>
@@ -623,17 +766,17 @@
           </div>
 
           <div class="setting-field">
-            <label for="restorePinInput">4–6 Digit Recovery PIN</label>
+            <label for="restorePinInput">4&ndash;6 Digit Recovery PIN</label>
             <input id="restorePinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter your PIN">
           </div>
 
           <div class="setting-field">
-            <label for="restoreOldIdInput">Old Safe ID (Optional — only if you have it)</label>
+            <label for="restoreOldIdInput">Old Safe ID (Optional &mdash; only if you have it)</label>
             <input id="restoreOldIdInput" type="text" maxlength="8" placeholder="Optional e.g. SR-7K4P9" autocapitalize="characters">
           </div>
 
           <button id="linkOldIdBtn" class="primary full" type="button">
-             Restore Everything Now
+            Restore Everything Now
           </button>
           <div id="linkOldIdStatus" class="small status-line"></div>
         </div>
@@ -646,7 +789,7 @@
     <div class="modal-box settings-box">
       <div class="modal-header">
         <h2 id="settingsTitle">Preferences &amp; Settings</h2>
-        <button id="closeSettingsBtn" class="close-btn" type="button" aria-label="Close settings">✕</button>
+        <button id="closeSettingsBtn" class="close-btn" type="button" aria-label="Close settings">&times;</button>
       </div>
 
       <div class="settings-tabs">
@@ -657,7 +800,6 @@
       </div>
 
       <div class="settings-body">
-        <!-- TAB 1: DISPLAY & LANGUAGE -->
         <div id="stab-display" class="settings-pane">
           <div class="setting-field">
             <label for="prefTheme">Theme Appearance</label>
@@ -687,7 +829,6 @@
           </div>
         </div>
 
-        <!-- TAB 2: MAP & NETWORK -->
         <div id="stab-mapnet" class="settings-pane hidden">
           <div class="setting-field">
             <label for="prefMapStyle">Map Tile Style</label>
@@ -714,22 +855,21 @@
               <div class="small">LIVE CONNECTION QUALITY</div>
               <div id="settingsNetReadout" class="net-readout">Checking...</div>
             </div>
-            <button id="testNetBtn" class="secondary compact-btn" type="button"> Test Speed</button>
+            <button id="testNetBtn" class="secondary compact-btn" type="button">Test Speed</button>
           </div>
         </div>
 
-        <!-- TAB 3: MEDICAL ID, PROFILE & RECOVERY -->
         <div id="stab-privacy" class="settings-pane hidden">
           <div class="net-card" style="margin-top: 0; margin-bottom: 12px;">
             <div>
               <div class="small">NOTIFICATIONS</div>
               <div id="settingsPushStatus" class="net-readout" style="font-size: 13px;">Not enabled</div>
             </div>
-            <button id="settingsPushBtn" class="primary compact-btn" type="button">🔔 Enable</button>
+            <button id="settingsPushBtn" class="primary compact-btn" type="button">Enable</button>
           </div>
 
           <button id="openRecoveryFromSettingsBtn" class="primary full" type="button" style="margin-bottom: 12px;">
-            🛡️ Open Unified Profile, Medical &amp; Recovery
+            Open Unified Profile, Medical &amp; Recovery
           </button>
 
           <div class="setting-field">
@@ -766,12 +906,11 @@
           </label>
 
           <div class="privacy-actions">
-            <button id="regenIdBtn" class="secondary compact-btn" type="button">↻ New Safe ID</button>
+            <button id="regenIdBtn" class="secondary compact-btn" type="button">New Safe ID</button>
             <button id="clearRecentBtn" class="danger compact-btn" type="button">Clear Local History</button>
           </div>
         </div>
 
-        <!-- TAB 4: ABOUT & APP -->
         <div id="stab-updates" class="settings-pane hidden">
           <div class="about-card">
             <div class="brand-logo" style="margin-bottom: 8px;">
@@ -794,7 +933,7 @@
             </div>
 
             <p class="muted" style="margin: 0 0 8px; line-height: 1.45;">
-              No-SIM Requirement: Anonymous Safe-ID Chat, P2P Voice Calls, Live GPS Sharing, Route Advisory &amp; Emergency SOS.
+              18+ Adult Emergency &amp; Safe-ID Communication, Live GPS Sharing, Route Advisory &amp; SOS.
             </p>
 
             <div class="small" style="line-height: 1.55;">
@@ -805,11 +944,11 @@
                 <a href="https://tastyandcomfort.github.io/Farmer/">| Farmer</a>
                 <a href="https://tastyandcomfort.github.io/T-C/">| Cafe</a>
               </div>
-              <div>© 2026 New Modern Mission • Built &amp; Developed by Murali Manohar</div>
+              <div>&copy; 2026&ndash;2027 New Modern Mission &bull; Built &amp; Developed by Murali Manohar</div>
             </div>
 
             <div class="about-links" style="margin-top: 10px; justify-content: flex-start; flex-wrap: wrap;">
-              <a href="./privacy.html">Privacy &amp; Compliance Policy</a>
+              <a href="./privacy.html">Privacy &amp; Compliance Policy (v2027.01)</a>
               <a href="mailto:muralimanohar.in@gmail.com">Contact</a>
             </div>
           </div>
@@ -821,7 +960,7 @@
           <div class="net-card">
             <div>
               <div class="small">APP VERSION</div>
-              <div style="font-weight: 700; font-size: 13px;">V2.3</div>
+              <div style="font-weight: 700; font-size: 13px;">V2.4</div>
               <div id="swCacheStatus" class="small">Status: Ready</div>
             </div>
             <button id="checkUpdateBtn" class="primary compact-btn" type="button">Check Updates</button>
@@ -833,7 +972,7 @@
           </label>
 
           <button id="clearCacheBtn" class="secondary full" type="button" style="margin-top: 10px;">
-             Clean Unwanted Cache (Keeps Your Data)
+            Clean Unwanted Cache (Keeps Your Data)
           </button>
         </div>
       </div>
@@ -847,8 +986,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="./js/config.js?v=20"></script>
-  <script src="./js/app.js?v=20"></script>
+  <script src="./js/config.js?v=22"></script>
+  <script src="./js/app.js?v=22"></script>
 
   <!-- Service Worker & PWA Install -->
   <script>
