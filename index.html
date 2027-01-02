@@ -52,9 +52,9 @@
           <span id="myDisplayNameBadge" class="name-tag hidden"></span>
           ID: <strong id="mySafeId">Creating...</strong>
         </span>
-        <button id="editMyNameBtn" class="chip-btn" type="button" title="Set or edit your name">✏️ Name</button>
-        <button id="copyId" class="chip-btn" type="button" title="Copy Safe Route ID">📋 Copy</button>
-        <button id="copyInvite" class="chip-btn" type="button" title="Copy direct connect link">🔗 Invite</button>
+        <button id="editMyNameBtn" class="chip-btn" type="button" title="Set or edit your name">Edit Name</button>
+        <button id="copyId" class="chip-btn" type="button" title="Copy Safe Route ID">Copy ID</button>
+        <button id="copyInvite" class="chip-btn" type="button" title="Copy direct connect link">Invite</button>
       </div>
     </div>
 
@@ -64,10 +64,10 @@
       </button>
       <button id="settingsBtn" class="icon" type="button" title="Settings">⚙️</button>
       <button id="locateBtn" class="primary compact-btn" type="button">
-        📍 <span class="hide-xs" data-i18n="locate">Locate</span>
+         <span class="hide-xs" data-i18n="locate">Locate</span>
       </button>
       <button id="sosQuickBtn" class="sos-pill-btn" type="button">
-        🚨 <span data-i18n="sos">SOS</span>
+         <span data-i18n="sos">SOS</span>
       </button>
     </div>
   </header>
@@ -147,13 +147,13 @@
       <!-- DESKTOP MODE SWITCHER -->
       <div class="side-modes" role="tablist">
         <button class="side-mode active" data-mode="comms" type="button">
-          💬 <span data-i18n="tab_comms">Comms</span>
+           <span data-i18n="tab_comms">Comms</span>
         </button>
         <button class="side-mode" data-mode="route" type="button">
-          🧭 <span data-i18n="tab_route">Route</span>
+           <span data-i18n="tab_route">Route</span>
         </button>
         <button class="side-mode" data-mode="sos" type="button">
-          🚨 <span data-i18n="tab_sos">SOS</span>
+           <span data-i18n="tab_sos">SOS</span>
         </button>
       </div>
 
@@ -164,7 +164,7 @@
 
         <!-- PUSH NOTIFICATION PROMPT BAR -->
         <div id="pushEnableBar" class="push-bar hidden">
-          <span>🔔 Get message &amp; missed call alerts even when closed</span>
+          <span>🔔 Get message &amp; missed call alerts</span>
           <button id="enablePushBtn" class="primary compact-btn" type="button">Enable</button>
         </div>
 
@@ -336,7 +336,7 @@
 
         <div class="card-section nearby-section">
           <div class="title-row">
-            <h2>📍 Nearby Services</h2>
+            <h2> Nearby Services</h2>
             <button id="refresh" class="icon" type="button" title="Refresh nearby results">↻</button>
           </div>
 
@@ -361,52 +361,52 @@
       ========================================= -->
       <section id="mode-sos" class="mode-pane hidden">
         <div class="sos-beacon-box">
-          <h2>🚨 Emergency Beacon</h2>
+          <h2>If Emergency </h2>
           <p class="muted" style="margin: 4px 0 10px;">
             Sends your live GPS coordinates, battery &amp; optional Medical ID to your connected Safe Route user.
           </p>
           <button id="sosSendBtn" class="sos-action-btn full" type="button">
-            🆘 <span data-i18n="sos_alert_btn">Send Emergency GPS Alert Now</span>
+             <span data-i18n="sos_alert_btn">Send Emergency GPS Alert Now</span>
           </button>
           <div id="sosAlertStatus" class="small status-line"></div>
         </div>
 
         <div class="card-section" style="margin-top: 12px;">
-          <h2 style="margin-bottom: 10px;">📞 Quick Emergency Dial</h2>
+          <h2 style="margin-bottom: 10px;"> Quick Emergency Dial</h2>
           <div class="emergency-grid">
             <a class="sos-national" href="tel:112">
-              <span class="em-icon">🆘</span>
+              <span class="em-icon"></span>
               <div><b>National SOS</b><small>112</small></div>
             </a>
             <a class="sos-ambulance" href="tel:108">
-              <span class="em-icon">🚑</span>
+              <span class="em-icon"></span>
               <div><b>Ambulance</b><small>108</small></div>
             </a>
             <a class="sos-police" href="tel:100">
-              <span class="em-icon">🚓</span>
+              <span class="em-icon"></span>
               <div><b>Police</b><small>100</small></div>
             </a>
             <a class="sos-fire" href="tel:101">
-              <span class="em-icon">🔥</span>
+              <span class="em-icon"></span>
               <div><b>Fire</b><small>101</small></div>
             </a>
             <a class="sos-cyber" href="tel:1930">
-              <span class="em-icon">🛡️</span>
+              <span class="em-icon"></span>
               <div><b>Cyber Crime</b><small>1930</small></div>
             </a>
             <a class="sos-hydra" href="tel:9000113667">
-              <span class="em-icon">🌊</span>
+              <span class="em-icon"></span>
               <div><b>HYDRA</b><small>9000113667</small></div>
             </a>
             <a class="sos-electric" href="tel:1912">
-              <span class="em-icon">⚡</span>
+              <span class="em-icon"></span>
               <div><b>TGSPDCL Electric</b><small>1912</small></div>
             </a>
           </div>
         </div>
 
         <footer class="side-footer">
-          <div><strong>T&amp;C LIFE LINE</strong> • © 2027 New Modern Mission</div>
+          <div><strong>T&amp;C LIFE LINE</strong> • © 2026 New Modern Mission</div>
           <div style="margin-top: 4px;">
             Built &amp; Developed by Murali Manohar •
             <a href="./privacy.html">Privacy Policy</a> •
@@ -460,16 +460,16 @@
   <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-box settings-box">
       <div class="modal-header">
-        <h2 id="settingsTitle">⚙️ Preferences &amp; Settings</h2>
+        <h2 id="settingsTitle"> Preferences &amp; Settings</h2>
         <button id="closeSettingsBtn" class="close-btn" type="button" aria-label="Close settings">✕</button>
       </div>
 
       <!-- 4 SETTINGS TABS -->
       <div class="settings-tabs">
-        <button class="settings-tab active" data-settings-tab="display" type="button">🎨 Display</button>
-        <button class="settings-tab" data-settings-tab="mapnet" type="button">🗺️ Map &amp; Net</button>
-        <button class="settings-tab" data-settings-tab="privacy" type="button">🩺 Medical &amp; ID</button>
-        <button class="settings-tab" data-settings-tab="updates" type="button">ℹ️ About &amp; App</button>
+        <button class="settings-tab active" data-settings-tab="display" type="button"> Display</button>
+        <button class="settings-tab" data-settings-tab="mapnet" type="button"> Map &amp; Net</button>
+        <button class="settings-tab" data-settings-tab="privacy" type="button"> Medical &amp; ID</button>
+        <button class="settings-tab" data-settings-tab="updates" type="button"> About &amp; App</button>
       </div>
 
       <div class="settings-body">
@@ -479,9 +479,9 @@
           <div class="setting-field">
             <label for="prefTheme">Theme Appearance</label>
             <select id="prefTheme">
-              <option value="system">🖥️ System Default (Auto)</option>
-              <option value="dark">🌙 Dark Mode</option>
-              <option value="light">☀️ Light Mode (Daylight)</option>
+              <option value="system"> Auto Default</option>
+              <option value="dark"> Dark Mode</option>
+              <option value="light"> Light Mode</option>
             </select>
           </div>
 
@@ -511,9 +511,9 @@
           <div class="setting-field">
             <label for="prefMapStyle">Map Tile Style</label>
             <select id="prefMapStyle">
-              <option value="auto">🖥️ Auto (Matches System Theme)</option>
-              <option value="streets">🗺️ Standard Street Map</option>
-              <option value="dark">🌑 Clean Dark Map</option>
+              <option value="auto">Auto</option>
+              <option value="streets"> Standard Street Map</option>
+              <option value="dark"> Clean Dark Map</option>
             </select>
           </div>
 
@@ -527,7 +527,7 @@
           </div>
 
           <label class="setting-toggle">
-            <span>📍 Auto-Locate GPS on Startup</span>
+            <span>GPS Auto-Locate on Start</span>
             <input id="prefAutoLocate" type="checkbox" checked>
           </label>
 
@@ -591,13 +591,13 @@
           </div>
 
           <label class="setting-toggle">
-            <span>🆘 Attach Medical ID to SOS GPS Alerts</span>
+            <span> Attach Medical ID to SOS GPS Alerts</span>
             <input id="prefIncludeMed" type="checkbox" checked>
           </label>
 
           <div class="privacy-actions">
-            <button id="regenIdBtn" class="secondary compact-btn" type="button">🔑 New Safe ID</button>
-            <button id="clearRecentBtn" class="danger compact-btn" type="button">🗑️ Clear Recent Contacts</button>
+            <button id="regenIdBtn" class="secondary compact-btn" type="button"> New Safe ID</button>
+            <button id="clearRecentBtn" class="danger compact-btn" type="button"> Clear Recent Contacts</button>
           </div>
         </div>
 
@@ -632,18 +632,16 @@
             </div>
 
             <div class="about-links" style="margin-top: 10px; justify-content: flex-start; flex-wrap: wrap;">
-              <a href="./privacy.html">🔒 Privacy Policy</a>
-              <a href="mailto:muralimanohar.in@gmail.com">✉️ Contact</a>
-              <a href="https://tastyandcomfort.github.io/news/" target="_blank" rel="noopener">📰 T&amp;C News Hub</a>
-              <a href="https://tastyandcomfort.github.io/T-C/" target="_blank" rel="noopener">☕ Tasty &amp; Comfort</a>
+              <a href="./privacy.html"> Privacy Policy</a>
+              <a href="mailto:muralimanohar.in@gmail.com"> Contact</a>
             </div>
           </div>
 
           <div class="net-card">
             <div>
               <div class="small">APP VERSION</div>
-              <div style="font-weight: 700; font-size: 13px;">v2.1 • Phase 1 Push PWA</div>
-              <div id="swCacheStatus" class="small">Service Worker: Ready</div>
+              <div style="font-weight: 700; font-size: 13px;">V2.1 </div>
+              <div id="swCacheStatus" class="small">Status: Ready</div>
             </div>
             <button id="checkUpdateBtn" class="primary compact-btn" type="button">Check Updates</button>
           </div>
@@ -654,7 +652,7 @@
           </label>
 
           <button id="clearCacheBtn" class="secondary full" type="button" style="margin-top: 10px;">
-            🧹 Reset Offline Cache &amp; Reload
+             Reset Offline Cache &amp; Reload
           </button>
         </div>
 
@@ -662,7 +660,7 @@
 
       <div class="modal-footer">
         <span id="settingsSaveStatus" class="small"></span>
-        <button id="savePrefsBtn" class="primary compact-btn" type="button">💾 Save Preferences</button>
+        <button id="savePrefsBtn" class="primary compact-btn" type="button"> Save Preferences</button>
       </div>
     </div>
   </div>
