@@ -14,9 +14,9 @@
   <meta name="apple-mobile-web-app-title" content="T&C Life Line">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="./css/style.css?v=18">
+  <link rel="stylesheet" href="./css/style.css?v=19">
 </head>
-<body data-mobile-tab="map">
+<body data-tab="home">
 
   <!-- TOP BAR -->
   <header class="topbar">
@@ -67,110 +67,246 @@
         ⚲ <span class="hide-xs" data-i18n="locate">Locate</span>
       </button>
       <button id="sosQuickBtn" class="sos-pill-btn" type="button">
-         <span data-i18n="sos">SOS</span>
+        <span data-i18n="sos">SOS</span>
       </button>
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE -->
+  <!-- DESKTOP 4-TAB BAR (HOME · MAP · COMMS · SOS) -->
+  <nav class="desktop-tabs" role="tablist" aria-label="Primary sections">
+    <button class="side-mode active" data-mode="home" type="button">
+      🏠 <span data-i18n="tab_home">Home</span>
+    </button>
+    <button class="side-mode" data-mode="map" type="button">
+      🗺️ <span data-i18n="tab_map">Map</span>
+    </button>
+    <button class="side-mode" data-mode="comms" type="button">
+      💬 <span data-i18n="tab_comms">Comms</span>
+    </button>
+    <button class="side-mode sos-nav" data-mode="sos" type="button">
+      🚨 <span data-i18n="tab_sos">SOS</span>
+    </button>
+  </nav>
+
+  <!-- MAIN 4-TAB WORKSPACE -->
   <main class="app">
 
-    <!-- LEFT / MAP WORKSPACE -->
-    <section class="map-wrap" id="mapSection">
-      <div id="map"></div>
-
-      <!-- FLOATING SEARCH + SMART SUGGESTIONS + NEARBY CHIPS -->
-      <div class="map-overlay-top">
-        <div class="map-search-wrap">
-          <div class="map-search-bar">
-            <input
-              id="destination"
-              type="text"
-              placeholder="Search places (e.g. Care Hospital, Charminar)..."
-              autocomplete="off"
-              aria-autocomplete="list"
-              aria-controls="searchSuggestions"
-            >
-
-            <!-- Apple iOS 12-Blade Activity Spinner -->
-            <span id="searchSpinner" class="ios-spinner hidden" aria-label="Loading">
-              <svg viewBox="0 0 24 24" width="18" height="18">
-                <g fill="currentColor">
-                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(0 12 12)"/>
-                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(30 12 12)"/>
-                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(60 12 12)"/>
-                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(90 12 12)"/>
-                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(120 12 12)"/>
-                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(150 12 12)"/>
-                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(180 12 12)"/>
-                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(210 12 12)"/>
-                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(240 12 12)"/>
-                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(270 12 12)"/>
-                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(300 12 12)"/>
-                  <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(330 12 12)"/>
-                </g>
-              </svg>
-            </span>
-
-            <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" title="Clear search">✕</button>
-
-            <button id="route" class="primary compact-btn" type="button">
-              <span data-i18n="route_btn">Route</span>
-            </button>
-          </div>
-
-          <!-- Smart Place Suggestions Dropdown -->
-          <div id="searchSuggestions" class="search-suggestions hidden" role="listbox"></div>
-        </div>
-
-        <div class="nearby-chips" aria-label="Nearby emergency and travel services">
-          <button type="button" data-kind="hospital">🏥 <span data-i18n="hospital">Hospital</span></button>
-          <button type="button" data-kind="pharmacy">💊 <span data-i18n="pharmacy">Pharmacy</span></button>
-          <button type="button" data-kind="police">🚓 <span data-i18n="police">Police</span></button>
-          <button type="button" data-kind="metro">🚇 <span data-i18n="metro">Metro</span></button>
-          <button type="button" data-kind="bus">🚌 <span data-i18n="bus">Bus</span></button>
-          <button type="button" data-kind="fuel">⛽ <span data-i18n="fuel">Fuel</span></button>
-          <button type="button" data-kind="atm">🏧 <span data-i18n="atm">ATM</span></button>
-        </div>
-      </div>
-
-      <!-- FLOATING BOTTOM MAP STATUS + TOAST -->
-      <div class="map-overlay-bottom">
-        <div id="mapStatus" class="map-status">Ready</div>
-        <button id="mapToast" class="map-toast hidden" type="button"></button>
-      </div>
-    </section>
-
-    <!-- RIGHT / SIDEBAR WORKSPACE -->
-    <aside class="side" id="sideSection">
-
-      <!-- DESKTOP MODE SWITCHER -->
-      <div class="side-modes" role="tablist">
-        <button class="side-mode active" data-mode="comms" type="button">
-           <span data-i18n="tab_comms">Comms</span>
-        </button>
-        <button class="side-mode" data-mode="route" type="button">
-           <span data-i18n="tab_route">Route</span>
-        </button>
-        <button class="side-mode" data-mode="sos" type="button">
-           <span data-i18n="tab_sos">SOS</span>
-        </button>
-      </div>
-
-      <!-- =========================================
-           MODE 1: COMMUNICATION
-      ========================================= -->
-      <section id="mode-comms" class="mode-pane active">
+    <!-- =========================================
+         TAB 1: APPLE iOS HOME HUB (DEFAULT SCREEN)
+    ========================================= -->
+    <section id="mode-home" class="mode-pane active home-pane">
+      <div class="ios-container">
 
         <!-- PUSH NOTIFICATION PROMPT BAR -->
         <div id="pushEnableBar" class="push-bar hidden">
-          <span>🔔 Get message &amp; missed call alerts</span>
+          <span>🔔 Get message &amp; incoming call alerts</span>
           <button id="enablePushBtn" class="primary compact-btn" type="button">Enable</button>
         </div>
 
+        <!-- APPLE ID / WALLET IDENTITY CARD -->
+        <div class="ios-card hero-id-card">
+          <div class="hero-top">
+            <div class="hero-identity">
+              <span class="ios-eyebrow">SAFE ROUTE IDENTITY</span>
+              <div class="hero-name-row">
+                <h2 id="homeDisplayName" class="hero-name">Guest User</h2>
+                <button id="homeEditNameBtn" class="chip-btn" type="button" title="Edit Name">✏️ Edit</button>
+              </div>
+            </div>
+            <div class="hero-shield" aria-hidden="true">🛡️</div>
+          </div>
+
+          <div class="hero-id-box">
+            <div>
+              <span class="small">YOUR SAFE ROUTE ID</span>
+              <div id="homeSafeId" class="hero-safe-id">Creating...</div>
+            </div>
+            <div class="hero-id-actions">
+              <button id="homeCopyId" class="chip-btn" type="button">📋 Copy</button>
+              <button id="homeCopyInvite" class="primary compact-btn" type="button">🔗 Invite</button>
+            </div>
+          </div>
+
+          <div class="hero-meta-row">
+            <span id="homeRecoveryBadge" class="lifecycle-pill warn">🔓 No Recovery PIN</span>
+            <button id="openRecoveryBtn" class="ios-link-btn" type="button">Set PIN / Restore Old ID →</button>
+          </div>
+        </div>
+
+        <!-- APPLE iOS CONTROL CENTER MENU GRID -->
+        <div class="ios-menu-grid">
+          <button class="ios-tile" data-jump="comms" type="button">
+            <span class="ios-tile-icon blue">💬</span>
+            <strong data-i18n="tab_comms">Comms</strong>
+            <small id="homeCommsSub">Chat, Voice, Call &amp; Files</small>
+          </button>
+
+          <button class="ios-tile" data-jump="map" type="button">
+            <span class="ios-tile-icon green">🗺️</span>
+            <strong data-i18n="tab_map_route">Map &amp; Route</strong>
+            <small>GPS, Navigation &amp; Nearby</small>
+          </button>
+
+          <button class="ios-tile sos-tile" data-jump="sos" type="button">
+            <span class="ios-tile-icon red">🚨</span>
+            <strong data-i18n="sos">SOS</strong>
+            <small>Emergency GPS &amp; 112 Dial</small>
+          </button>
+
+          <button id="homeSettingsBtn" class="ios-tile" type="button">
+            <span class="ios-tile-icon slate">⚙️</span>
+            <strong data-i18n="settings_title">Settings</strong>
+            <small>Theme, Language &amp; ID</small>
+          </button>
+        </div>
+
+        <!-- MEDICAL ICE SUMMARY STRIP -->
+        <button id="homeMedicalCard" class="ios-card ios-strip-btn" type="button">
+          <div class="ios-strip-left">
+            <span class="ios-tile-icon red small-ico">🩺</span>
+            <div>
+              <strong>Medical ICE Card</strong>
+              <small id="homeMedSummary">Tap to add blood group &amp; ICE phone</small>
+            </div>
+          </div>
+          <span class="ios-chevron">›</span>
+        </button>
+
+        <!-- SAVED & RECENT CONTACTS (WITH ACTIVE / INACTIVE / NEW ID BADGES) -->
+        <div class="ios-section-head">
+          <span>SAVED &amp; RECENT CONTACTS</span>
+          <button id="homeQuickConnectBtn" class="ios-link-btn" type="button">+ Connect ID</button>
+        </div>
+
+        <div id="homeContactsList" class="ios-card ios-grouped-list">
+          <div class="muted" style="padding: 8px 4px; text-align: center;">
+            No saved or recent contacts yet. Tap <strong>+ Connect ID</strong> to start.
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================
+         TAB 2: MAP + ROUTE ADVISORY + NEARBY
+    ========================================= -->
+    <section id="mode-map" class="mode-pane hidden map-pane">
+      <div class="map-workspace">
+        <div class="map-wrap" id="mapSection">
+          <div id="map"></div>
+
+          <!-- FLOATING SEARCH + SMART SUGGESTIONS + NEARBY CHIPS -->
+          <div class="map-overlay-top">
+            <div class="map-search-wrap">
+              <div class="map-search-bar">
+                <input
+                  id="destination"
+                  type="text"
+                  placeholder="Search places (e.g. Care Hospital, Charminar)..."
+                  autocomplete="off"
+                  aria-autocomplete="list"
+                  aria-controls="searchSuggestions"
+                >
+
+                <!-- Apple iOS 12-Blade Activity Spinner -->
+                <span id="searchSpinner" class="ios-spinner hidden" aria-label="Loading">
+                  <svg viewBox="0 0 24 24" width="18" height="18">
+                    <g fill="currentColor">
+                      <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(0 12 12)"/>
+                      <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(30 12 12)"/>
+                      <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(60 12 12)"/>
+                      <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(90 12 12)"/>
+                      <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(120 12 12)"/>
+                      <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(150 12 12)"/>
+                      <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(180 12 12)"/>
+                      <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(210 12 12)"/>
+                      <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(240 12 12)"/>
+                      <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(270 12 12)"/>
+                      <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(300 12 12)"/>
+                      <rect x="11" y="2" width="2" height="5" rx="1" transform="rotate(330 12 12)"/>
+                    </g>
+                  </svg>
+                </span>
+
+                <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" title="Clear search">✕</button>
+
+                <button id="route" class="primary compact-btn" type="button">
+                  <span data-i18n="route_btn">Route</span>
+                </button>
+              </div>
+
+              <!-- Smart Place Suggestions Dropdown -->
+              <div id="searchSuggestions" class="search-suggestions hidden" role="listbox"></div>
+            </div>
+
+            <div class="nearby-chips" aria-label="Nearby emergency and travel services">
+              <button type="button" data-kind="hospital">🏥 <span data-i18n="hospital">Hospital</span></button>
+              <button type="button" data-kind="pharmacy">💊 <span data-i18n="pharmacy">Pharmacy</span></button>
+              <button type="button" data-kind="police">🚓 <span data-i18n="police">Police</span></button>
+              <button type="button" data-kind="metro">🚇 <span data-i18n="metro">Metro</span></button>
+              <button type="button" data-kind="bus">🚌 <span data-i18n="bus">Bus</span></button>
+              <button type="button" data-kind="fuel">⛽ <span data-i18n="fuel">Fuel</span></button>
+              <button type="button" data-kind="atm">🏧 <span data-i18n="atm">ATM</span></button>
+            </div>
+          </div>
+
+          <!-- FLOATING BOTTOM MAP STATUS + ROUTE DRAWER TOGGLE -->
+          <div class="map-overlay-bottom">
+            <div id="mapStatus" class="map-status">Ready</div>
+            <button id="mapToast" class="map-toast hidden" type="button"></button>
+            <button id="toggleRouteDrawerBtn" class="chip-btn map-drawer-toggle" type="button">🧭 Route &amp; Nearby</button>
+          </div>
+        </div>
+
+        <!-- ROUTE ADVISORY & NEARBY PANEL (SIDE PANEL ON DESKTOP, DRAWER ON MOBILE) -->
+        <aside id="mapRouteDrawer" class="route-drawer">
+          <div class="drawer-mobile-head">
+            <strong>🧭 Route &amp; Nearby</strong>
+            <button id="closeRouteDrawerBtn" class="close-btn" type="button" aria-label="Close">✕</button>
+          </div>
+
+          <div class="card-section">
+            <div class="title-row">
+              <h2>🧭 Route Advisory</h2>
+              <span id="routeState" class="badge">Waiting</span>
+            </div>
+            <div id="routeInfo" class="route-info muted">
+              Search a destination above the map to view distance, drive time, alternate route, and Google Maps link.
+            </div>
+          </div>
+
+          <div class="card-section nearby-section">
+            <div class="title-row">
+              <h2>Nearby Services</h2>
+              <button id="refresh" class="icon" type="button" title="Refresh nearby results">↻</button>
+            </div>
+
+            <div class="nearby">
+              <button type="button" data-kind="hospital">🏥<span data-i18n="hospital">Hospital</span></button>
+              <button type="button" data-kind="pharmacy">💊<span data-i18n="pharmacy">Pharmacy</span></button>
+              <button type="button" data-kind="police">🚓<span data-i18n="police">Police</span></button>
+              <button type="button" data-kind="metro">🚇<span data-i18n="metro">Metro</span></button>
+              <button type="button" data-kind="bus">🚌<span data-i18n="bus">Bus</span></button>
+              <button type="button" data-kind="fuel">⛽<span data-i18n="fuel">Fuel</span></button>
+              <button type="button" data-kind="atm">🏧<span data-i18n="atm">ATM</span></button>
+            </div>
+
+            <div id="nearbyResults" class="results muted">
+              Select a category to list nearby places.
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =========================================
+         TAB 3: COMMUNICATION (5 SUB-TABS)
+    ========================================= -->
+    <section id="mode-comms" class="mode-pane hidden">
+      <div class="comms-container">
+
         <!-- COLLAPSIBLE PAIRING & RECENT CHATS BAR -->
         <div class="connect-strip">
-          <!-- MOBILE MY ID + NAME BAR -->
           <div class="mobile-id-bar">
             <div class="mobile-id-meta">
               <div>My ID: <strong id="mobileSafeId">Creating...</strong></div>
@@ -202,12 +338,17 @@
               </button>
             </div>
 
-            <!-- RECENT CHATS & ACTIVITY LIST (WITH TIMESTAMPS + TICKS) -->
             <div id="recentSectionHeader" class="recent-header hidden">RECENT CHATS &amp; ACTIVITY</div>
             <div id="recentFriends" class="recent-list hidden"></div>
 
             <div id="connectStatus" class="small status-line"></div>
           </div>
+        </div>
+
+        <!-- INACTIVE / REPLACED PEER WARNING BANNER -->
+        <div id="peerMovedBanner" class="push-bar warn-bar hidden" style="margin-top: 8px; margin-bottom: 0;">
+          <span id="peerMovedMsg">This Safe ID is inactive and moved to a new ID.</span>
+          <button id="switchPeerNewIdBtn" class="primary compact-btn" type="button">Switch</button>
         </div>
 
         <!-- 5 COMMUNICATION TABS -->
@@ -238,26 +379,19 @@
         <!-- VOICE MESSAGE PANEL -->
         <div id="voicePanel" class="panel hidden">
           <div class="muted">Record a voice note (max 2 min) and send it securely.</div>
-
           <div class="record-row">
             <button id="record" class="record" type="button">🎙️ Start recording</button>
             <span id="timer" class="timer-pill">00:00</span>
           </div>
-
           <audio id="preview" controls class="audio hidden"></audio>
-
-          <button id="sendVoice" class="primary full hidden" type="button">
-            📤 Send voice message
-          </button>
+          <button id="sendVoice" class="primary full hidden" type="button">📤 Send voice message</button>
         </div>
 
         <!-- CALL PANEL -->
         <div id="callPanel" class="panel hidden">
           <div class="muted">Encrypted P2P voice call. Keep this tab open during the call.</div>
-
           <div id="callStatus" class="call-status">No active call</div>
 
-          <!-- INCOMING CALL BANNER -->
           <div id="incomingCallBox" class="incoming-call hidden">
             <div id="incomingCaller" class="incoming-title">📞 Incoming voice call...</div>
             <div class="row">
@@ -274,7 +408,6 @@
 
           <audio id="remoteAudio" autoplay playsinline></audio>
 
-          <!-- RECENT CALLS LOG -->
           <div class="recent-calls-box">
             <div class="small" style="font-weight: 700; margin-bottom: 6px;">RECENT CALLS</div>
             <div id="recentCallsList" class="recent-calls-list">
@@ -288,118 +421,75 @@
           <div class="muted">
             Send a one-time GPS pin in chat, or stream your live moving marker on your friend's map.
           </div>
-
           <button id="shareLocation" class="primary full" type="button" style="margin-top: 12px;">
             📍 Send current GPS pin
           </button>
-
           <button id="toggleLiveShare" class="secondary full" type="button" style="margin-top: 8px;">
             🛰️ Start Live Tracking
           </button>
-
           <div id="shareStatus" class="small status-line"></div>
         </div>
 
         <!-- SHARE FILE PANEL -->
         <div id="filePanel" class="panel hidden">
           <div class="muted">Share medical docs, photos, video or audio (max 25 MB).</div>
-
-          <label for="fileInput" class="secondary full file-picker-label">
-            📎 Choose File
-          </label>
+          <label for="fileInput" class="secondary full file-picker-label">📎 Choose File</label>
           <input id="fileInput" type="file" hidden>
-
           <div id="fileInfo" class="file-info-box">No file selected.</div>
-
           <button id="sendFile" class="primary full" type="button" style="margin-top: 10px;" disabled>
             📤 Send File
           </button>
-
           <div id="fileStatus" class="small status-line"></div>
         </div>
 
-      </section>
+      </div>
+    </section>
 
-      <!-- =========================================
-           MODE 2: ROUTE ADVISORY & NEARBY
-      ========================================= -->
-      <section id="mode-route" class="mode-pane hidden">
-        <div class="card-section">
-          <div class="title-row">
-            <h2>🧭 Route Advisory</h2>
-            <span id="routeState" class="badge">Waiting</span>
-          </div>
-          <div id="routeInfo" class="route-info muted">
-            Search a destination above the map to view distance, drive time, alternate route, and Google Maps link.
-          </div>
-        </div>
-
-        <div class="card-section nearby-section">
-          <div class="title-row">
-            <h2> Nearby Services</h2>
-            <button id="refresh" class="icon" type="button" title="Refresh nearby results">↻</button>
-          </div>
-
-          <div class="nearby">
-            <button type="button" data-kind="hospital">🏥<span data-i18n="hospital">Hospital</span></button>
-            <button type="button" data-kind="pharmacy">💊<span data-i18n="pharmacy">Pharmacy</span></button>
-            <button type="button" data-kind="police">🚓<span data-i18n="police">Police</span></button>
-            <button type="button" data-kind="metro">🚇<span data-i18n="metro">Metro</span></button>
-            <button type="button" data-kind="bus">🚌<span data-i18n="bus">Bus</span></button>
-            <button type="button" data-kind="fuel">⛽<span data-i18n="fuel">Fuel</span></button>
-            <button type="button" data-kind="atm">🏧<span data-i18n="atm">ATM</span></button>
-          </div>
-
-          <div id="nearbyResults" class="results muted">
-            Select a category to list nearby places.
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================
-           MODE 3: EMERGENCY & SOS
-      ========================================= -->
-      <section id="mode-sos" class="mode-pane hidden">
+    <!-- =========================================
+         TAB 4: EMERGENCY & SOS
+    ========================================= -->
+    <section id="mode-sos" class="mode-pane hidden">
+      <div class="ios-container">
         <div class="sos-beacon-box">
-          <h2>If Emergency </h2>
+          <h2>If Emergency</h2>
           <p class="muted" style="margin: 4px 0 10px;">
             Sends your live GPS coordinates, battery &amp; optional Medical ID to your connected Safe Route user.
           </p>
           <button id="sosSendBtn" class="sos-action-btn full" type="button">
-             <span data-i18n="sos_alert_btn">Send Emergency GPS Alert Now</span>
+            <span data-i18n="sos_alert_btn">Send Emergency GPS Alert Now</span>
           </button>
           <div id="sosAlertStatus" class="small status-line"></div>
         </div>
 
-        <div class="card-section" style="margin-top: 12px;">
-          <h2 style="margin-bottom: 10px;"> Quick Emergency Dial</h2>
+        <div class="card-section">
+          <h2 style="margin-bottom: 10px;">Quick Emergency Dial</h2>
           <div class="emergency-grid">
             <a class="sos-national" href="tel:112">
-              <span class="em-icon"></span>
+              <span class="em-icon">🆘</span>
               <div><b>National SOS</b><small>112</small></div>
             </a>
             <a class="sos-ambulance" href="tel:108">
-              <span class="em-icon"></span>
+              <span class="em-icon">🚑</span>
               <div><b>Ambulance</b><small>108</small></div>
             </a>
             <a class="sos-police" href="tel:100">
-              <span class="em-icon"></span>
+              <span class="em-icon">🚓</span>
               <div><b>Police</b><small>100</small></div>
             </a>
             <a class="sos-fire" href="tel:101">
-              <span class="em-icon"></span>
+              <span class="em-icon">🚒</span>
               <div><b>Fire</b><small>101</small></div>
             </a>
             <a class="sos-cyber" href="tel:1930">
-              <span class="em-icon"></span>
+              <span class="em-icon">💻</span>
               <div><b>Cyber Crime</b><small>1930</small></div>
             </a>
             <a class="sos-hydra" href="tel:9000113667">
-              <span class="em-icon"></span>
+              <span class="em-icon">🌊</span>
               <div><b>HYDRA</b><small>9000113667</small></div>
             </a>
             <a class="sos-electric" href="tel:1912">
-              <span class="em-icon"></span>
+              <span class="em-icon">⚡</span>
               <div><b>TGSPDCL Electric</b><small>1912</small></div>
             </a>
           </div>
@@ -413,28 +503,28 @@
             <a href="mailto:muralimanohar.in@gmail.com">Contact</a>
           </div>
         </footer>
-      </section>
+      </div>
+    </section>
 
-    </aside>
   </main>
 
-  <!-- MOBILE BOTTOM NAVIGATION -->
+  <!-- MOBILE 4-TAB BOTTOM NAVIGATION -->
   <nav class="mobile-nav" aria-label="Primary navigation">
-    <button class="mobile-nav-btn active" data-mobile-tab="map" type="button">
+    <button class="mobile-nav-btn active" data-mobile-tab="home" type="button">
+      <span>🏠</span><small data-i18n="tab_home">Home</small>
+    </button>
+    <button class="mobile-nav-btn" data-mobile-tab="map" type="button">
       <span>🗺️</span><small data-i18n="tab_map">Map</small>
     </button>
     <button class="mobile-nav-btn" data-mobile-tab="comms" type="button">
       <span>💬</span><small data-i18n="tab_comms">Comms</small>
-    </button>
-    <button class="mobile-nav-btn" data-mobile-tab="route" type="button">
-      <span>🧭</span><small data-i18n="tab_route">Route</small>
     </button>
     <button class="mobile-nav-btn sos-nav-btn" data-mobile-tab="sos" type="button">
       <span>🚨</span><small data-i18n="tab_sos">SOS</small>
     </button>
   </nav>
 
-  <!-- NAME PROMPT MODAL (ASKED ONCE ON FIRST OPEN, EDITABLE ANYTIME) -->
+  <!-- NAME PROMPT MODAL -->
   <div id="namePromptModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
     <div class="modal-box name-modal-box">
       <div class="modal-header">
@@ -456,35 +546,72 @@
     </div>
   </div>
 
-  <!-- SETTINGS MODAL (T&C NEWS HUB STYLE — NO ALERTS TAB) -->
+  <!-- OLD ID -> NEW ID RECOVERY & PIN MODAL -->
+  <div id="recoveryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="recoveryTitle">
+    <div class="modal-box name-modal-box">
+      <div class="modal-header">
+        <h2 id="recoveryTitle">🔑 ID Continuity &amp; Recovery</h2>
+        <button id="closeRecoveryBtn" class="close-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="about-card" style="margin-bottom: 12px;">
+          <strong style="font-size: 13px;">1. Protect Current ID (<span id="recCurrentIdLabel">—</span>)</strong>
+          <p class="muted" style="margin: 4px 0 8px;">
+            Set a 4–6 digit PIN. If you ever reinstall or clear browser data, this lets you mark your old ID replaced so contacts get your new ID automatically.
+          </p>
+          <div class="row compact-row">
+            <input id="newRecoveryPin" type="password" inputmode="numeric" maxlength="6" placeholder="4–6 digit PIN">
+            <button id="saveRecoveryPinBtn" class="primary compact-btn" type="button">Save PIN</button>
+          </div>
+          <div id="saveRecoveryStatus" class="small status-line"></div>
+        </div>
+
+        <div class="about-card">
+          <strong style="font-size: 13px;">2. Restore / Link an Old Safe ID</strong>
+          <p class="muted" style="margin: 4px 0 8px;">
+            Reinstalled the app? Enter your previous Safe ID and PIN to forward contacts to your current ID.
+          </p>
+          <div class="setting-field">
+            <label for="oldSafeIdInput">Old Safe Route ID</label>
+            <input id="oldSafeIdInput" type="text" maxlength="8" placeholder="e.g. SR-7K4P9" autocapitalize="characters">
+          </div>
+          <div class="setting-field">
+            <label for="oldRecoveryPinInput">Old Recovery PIN</label>
+            <input id="oldRecoveryPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="4–6 digit PIN">
+          </div>
+          <button id="linkOldIdBtn" class="primary full" type="button">Link Old ID to Current ID</button>
+          <div id="linkOldIdStatus" class="small status-line"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
   <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-box settings-box">
       <div class="modal-header">
-        <h2 id="settingsTitle"> Preferences &amp; Settings</h2>
+        <h2 id="settingsTitle">Preferences &amp; Settings</h2>
         <button id="closeSettingsBtn" class="close-btn" type="button" aria-label="Close settings">✕</button>
       </div>
 
-      <!-- 4 SETTINGS TABS -->
       <div class="settings-tabs">
-        <button class="settings-tab active" data-settings-tab="display" type="button"> Display</button>
-        <button class="settings-tab" data-settings-tab="mapnet" type="button"> Map &amp; Net</button>
-        <button class="settings-tab" data-settings-tab="privacy" type="button"> Medical &amp; ID</button>
-        <button class="settings-tab" data-settings-tab="updates" type="button"> About &amp; App</button>
+        <button class="settings-tab active" data-settings-tab="display" type="button">Display</button>
+        <button class="settings-tab" data-settings-tab="mapnet" type="button">Map &amp; Net</button>
+        <button class="settings-tab" data-settings-tab="privacy" type="button">Medical &amp; ID</button>
+        <button class="settings-tab" data-settings-tab="updates" type="button">About &amp; App</button>
       </div>
 
       <div class="settings-body">
-
         <!-- TAB 1: DISPLAY & LANGUAGE -->
         <div id="stab-display" class="settings-pane">
           <div class="setting-field">
             <label for="prefTheme">Theme Appearance</label>
             <select id="prefTheme">
-              <option value="system"> Auto Default</option>
-              <option value="dark"> Dark Mode</option>
-              <option value="light"> Light Mode</option>
+              <option value="system">Auto Default</option>
+              <option value="dark">Dark Mode</option>
+              <option value="light">Light Mode</option>
             </select>
           </div>
-
           <div class="setting-field">
             <label for="prefLang">App Language</label>
             <select id="prefLang">
@@ -496,7 +623,6 @@
               <option value="ml">മലയാളം (ML)</option>
             </select>
           </div>
-
           <div class="setting-field">
             <label for="prefUnit">Distance Units</label>
             <select id="prefUnit">
@@ -512,11 +638,10 @@
             <label for="prefMapStyle">Map Tile Style</label>
             <select id="prefMapStyle">
               <option value="auto">Auto</option>
-              <option value="streets"> Standard Street Map</option>
-              <option value="dark"> Clean Dark Map</option>
+              <option value="streets">Standard Street Map</option>
+              <option value="dark">Clean Dark Map</option>
             </select>
           </div>
-
           <div class="setting-field">
             <label for="prefRadius">Nearby Search Radius</label>
             <select id="prefRadius">
@@ -525,12 +650,10 @@
               <option value="5000">5 km (Wide Area)</option>
             </select>
           </div>
-
           <label class="setting-toggle">
             <span>GPS Auto-Locate on Start</span>
             <input id="prefAutoLocate" type="checkbox" checked>
           </label>
-
           <div class="net-card">
             <div>
               <div class="small">LIVE CONNECTION QUALITY</div>
@@ -540,7 +663,7 @@
           </div>
         </div>
 
-        <!-- TAB 3: MEDICAL ID, DISPLAY NAME & BACKGROUND PUSH -->
+        <!-- TAB 3: MEDICAL ID, DISPLAY NAME & RECOVERY -->
         <div id="stab-privacy" class="settings-pane hidden">
           <div class="setting-field">
             <label for="prefDisplayName">Your Display Name (Saved with Safe ID)</label>
@@ -569,14 +692,10 @@
               <label for="medBlood">Blood Group</label>
               <select id="medBlood">
                 <option value="">Not set</option>
-                <option value="O+">O+</option>
-                <option value="O-">O-</option>
-                <option value="A+">A+</option>
-                <option value="A-">A-</option>
-                <option value="B+">B+</option>
-                <option value="B-">B-</option>
-                <option value="AB+">AB+</option>
-                <option value="AB-">AB-</option>
+                <option value="O+">O+</option><option value="O-">O-</option>
+                <option value="A+">A+</option><option value="A-">A-</option>
+                <option value="B+">B+</option><option value="B-">B-</option>
+                <option value="AB+">AB+</option><option value="AB-">AB-</option>
               </select>
             </div>
             <div class="setting-field">
@@ -591,17 +710,21 @@
           </div>
 
           <label class="setting-toggle">
-            <span> Attach Medical ID to SOS GPS Alerts</span>
+            <span>Attach Medical ID to SOS GPS Alerts</span>
             <input id="prefIncludeMed" type="checkbox" checked>
           </label>
 
+          <button id="openRecoveryFromSettingsBtn" class="secondary full" type="button" style="margin-top: 10px;">
+            🔑 Set Recovery PIN / Restore Old Safe ID
+          </button>
+
           <div class="privacy-actions">
-            <button id="regenIdBtn" class="secondary compact-btn" type="button"> New Safe ID</button>
-            <button id="clearRecentBtn" class="danger compact-btn" type="button"> Clear Recent Contacts</button>
+            <button id="regenIdBtn" class="secondary compact-btn" type="button">↻ New Safe ID</button>
+            <button id="clearRecentBtn" class="danger compact-btn" type="button">Clear Recent Contacts</button>
           </div>
         </div>
 
-        <!-- TAB 4: ABOUT & APP (T&C NEWS HUB STYLE) -->
+        <!-- TAB 4: ABOUT & APP -->
         <div id="stab-updates" class="settings-pane hidden">
           <div class="about-card">
             <div class="brand-logo" style="margin-bottom: 8px;">
@@ -626,11 +749,10 @@
             <p class="muted" style="margin: 0 0 8px; line-height: 1.45;">
               No-SIM Requirement: Anonymous Safe-ID Chat, P2P Voice Calls, Live GPS Sharing, Route Advisory &amp; Emergency SOS.
             </p>
-            
-            <div class="about-links" style="margin-top: 10px; justify-content: flex-start; flex-wrap: wrap;">
+
             <div class="small" style="line-height: 1.55;">
-            <div><strong>Our Ecosystem:</strong>
-                <a href="https://carehospitalsportal.github.io/Care-portal/"> Life Line</a> 
+              <div><strong>Our Ecosystem:</strong>
+                <a href="https://carehospitalsportal.github.io/Care-portal/">Life Line</a>
                 <a href="https://tastyandcomfort.github.io/news/">| News Hub</a>
                 <a href="https://tastyandcomfort.github.io/T-C-Space/">| Space Hub</a>
                 <a href="https://tastyandcomfort.github.io/Farmer/">| Farmer</a>
@@ -640,15 +762,15 @@
             </div>
 
             <div class="about-links" style="margin-top: 10px; justify-content: flex-start; flex-wrap: wrap;">
-              <a href="./privacy.html"> Privacy Policy</a>
-              <a href="mailto:muralimanohar.in@gmail.com"> Contact</a>
+              <a href="./privacy.html">Privacy &amp; Compliance Policy</a>
+              <a href="mailto:muralimanohar.in@gmail.com">Contact</a>
             </div>
           </div>
 
           <div class="net-card">
             <div>
               <div class="small">APP VERSION</div>
-              <div style="font-weight: 700; font-size: 13px;">V2.1 </div>
+              <div style="font-weight: 700; font-size: 13px;">V2.2</div>
               <div id="swCacheStatus" class="small">Status: Ready</div>
             </div>
             <button id="checkUpdateBtn" class="primary compact-btn" type="button">Check Updates</button>
@@ -660,23 +782,22 @@
           </label>
 
           <button id="clearCacheBtn" class="secondary full" type="button" style="margin-top: 10px;">
-             Reset Offline Cache &amp; Reload
+            Reset Offline Cache &amp; Reload
           </button>
         </div>
-
       </div>
 
       <div class="modal-footer">
         <span id="settingsSaveStatus" class="small"></span>
-        <button id="savePrefsBtn" class="primary compact-btn" type="button"> Save Preferences</button>
+        <button id="savePrefsBtn" class="primary compact-btn" type="button">Save Preferences</button>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="./js/config.js?v=18"></script>
-  <script src="./js/app.js?v=18"></script>
+  <script src="./js/config.js?v=19"></script>
+  <script src="./js/app.js?v=19"></script>
 
   <!-- Service Worker & PWA Install -->
   <script>
