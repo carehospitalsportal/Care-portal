@@ -1487,47 +1487,120 @@ window.addEventListener("online", checkNetworkStatus);
 window.addEventListener("offline", checkNetworkStatus);
 
 /* =========================================================
-   PWA AUTO-UPDATE ENGINE
+   SILENT BACKGROUND UPDATER & SMART CACHE CLEANER
+   (Never interrupts active user sessions with forced reloads)
 ========================================================= */
 
 let lastKnownVersionToken = null;
+const LAST_CACHE_CLEAN_KEY = "tc_lifeline_last_clean_v1";
+
 function isBusyInLiveSession() {
   return Boolean(peer) || callState !== "idle" || recorder?.state === "recording" || liveWatchId !== null;
 }
 
 async function checkForAppUpdate(manual = false) {
+  const statusEl = $("swCacheStatus");
   if (!navigator.onLine) {
-    if (manual && $("swCacheStatus")) $("swCacheStatus").textContent = "Offline — cannot check updates.";
+    if (manual && statusEl) statusEl.textContent = "Offline — cannot check updates.";
     return;
   }
+
   try {
+    if ("serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) {
+        await reg.update().catch(() => {});
+        if (reg.waiting && manual) {
+          reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          if (statusEl) statusEl.textContent = "✓ Update ready! Reopen or refresh when convenient.";
+          return;
+        }
+      }
+    }
+
     const res = await fetch("./index.html?vcheck=" + Date.now(), { method: "HEAD", cache: "no-store" });
     const token = res.headers.get("etag") || res.headers.get("last-modified");
     if (!token) return;
 
     if (!lastKnownVersionToken) {
       lastKnownVersionToken = token;
-      if (manual && $("swCacheStatus")) $("swCacheStatus").textContent = "✓ You are on the latest version.";
+      if (manual && statusEl) statusEl.textContent = "✓ You are on the latest version.";
       return;
     }
 
     if (token !== lastKnownVersionToken) {
-      if (isBusyInLiveSession()) {
-        if ($("swCacheStatus")) $("swCacheStatus").textContent = "Update ready after call/recording.";
-        return;
+      lastKnownVersionToken = token;
+      // Quietly pre-warm shell cache in background without reloading the screen
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) await reg.update().catch(() => {});
       }
-      if (manual || prefs.autoUpdate) {
-        if ("serviceWorker" in navigator) {
-          const reg = await navigator.serviceWorker.getRegistration();
-          if (reg) await reg.update();
-        }
-        location.reload();
+      if (statusEl) {
+        statusEl.textContent = "✨ Update cached silently — applies automatically on next launch.";
       }
-    } else if (manual && $("swCacheStatus")) {
-      $("swCacheStatus").textContent = "✓ Already up to date.";
+    } else if (manual && statusEl) {
+      statusEl.textContent = "✓ Already up to date.";
     }
   } catch (err) {
-    if (manual && $("swCacheStatus")) $("swCacheStatus").textContent = "Update check failed: " + err.message;
+    if (manual && statusEl) statusEl.textContent = "Update check failed: " + err.message;
+  }
+}
+
+async function cleanUnwantedCache(silent = false) {
+  const statusEl = $("swCacheStatus");
+  let removedCount = 0;
+
+  try {
+    // 1. Prune expired signed URLs from memory
+    const now = Date.now();
+    for (const [k, v] of signedUrlCache.entries()) {
+      if (!v || v.expiresAt <= now) {
+        signedUrlCache.delete(k);
+        removedCount++;
+      }
+    }
+
+    // 2. Remove legacy unused localStorage keys ONLY (never touch ID, Name, Medical, Contacts, or PIN)
+    const obsoleteKeys = ["safe_route_recent", "tc_lifeline_prefs_v1"];
+    obsoleteKeys.forEach((k) => {
+      if (localStorage.getItem(k) !== null) {
+        localStorage.removeItem(k);
+        removedCount++;
+      }
+    });
+
+    // 3. Remove outdated Service Worker shell caches & trim excess map tiles (> 80)
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      const shellCaches = keys.filter((k) => k.startsWith("tc-lifeline-shell-"));
+      // Keep only the newest shell cache + tile cache
+      shellCaches.sort();
+      const latestShell = shellCaches[shellCaches.length - 1];
+
+      for (const key of keys) {
+        if (key.startsWith("tc-lifeline-shell-") && key !== latestShell) {
+          await caches.delete(key);
+          removedCount++;
+        } else if (key.startsWith("tc-lifeline-tiles-")) {
+          const tileCache = await caches.open(key);
+          const tileReqs = await tileCache.keys();
+          if (tileReqs.length > 80) {
+            const excess = tileReqs.slice(0, tileReqs.length - 80);
+            await Promise.all(excess.map((req) => tileCache.delete(req)));
+            removedCount += excess.length;
+          }
+        }
+      }
+    }
+
+    localStorage.setItem(LAST_CACHE_CLEAN_KEY, String(Date.now()));
+    if (!silent && statusEl) {
+      statusEl.textContent = removedCount > 0
+        ? `✓ Cleaned ${removedCount} unwanted cache item(s). Your ID, chats & medical data are safe.`
+        : "✓ Cache is already clean. No unwanted data found.";
+    }
+  } catch (err) {
+    if (!silent && statusEl) statusEl.textContent = "Cleanup error: " + err.message;
   }
 }
 
@@ -1539,10 +1612,19 @@ document.addEventListener("visibilitychange", () => {
       if (isChatTabActive()) markConversationSeen(friend.id);
     }
     if (myUserId && callState === "idle") checkPendingIncomingCalls(null);
-    if (prefs.autoUpdate) checkForAppUpdate(false);
+    // Silent background update check only (no reload!)
+    if (prefs.autoUpdate && !isBusyInLiveSession()) checkForAppUpdate(false);
     checkNetworkStatus();
   }
 });
+
+// Automatic silent cache cleanup once every 24h when idle
+setTimeout(() => {
+  const lastClean = Number(localStorage.getItem(LAST_CACHE_CLEAN_KEY) || 0);
+  if (!isBusyInLiveSession() && Date.now() - lastClean > 24 * 60 * 60 * 1000) {
+    cleanUnwantedCache(true);
+  }
+}, 8000);
 
 /* =========================================================
    SETTINGS MODAL CONTROLLER
@@ -1654,17 +1736,7 @@ if ($("clearRecentBtn")) {
 
 if ($("checkUpdateBtn")) $("checkUpdateBtn").onclick = () => checkForAppUpdate(true);
 if ($("clearCacheBtn")) {
-  $("clearCacheBtn").onclick = async () => {
-    if ("caches" in window) {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k)));
-    }
-    if ("serviceWorker" in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map((r) => r.unregister()));
-    }
-    location.reload();
-  };
+  $("clearCacheBtn").onclick = () => cleanUnwantedCache(false);
 }
 
 /* =========================================================
