@@ -895,21 +895,21 @@ function refreshPushUI() {
   const perm = Notification.permission;
   if (perm === "granted" && pushSubscribed) {
     if (bar) bar.classList.add("hidden");
-    if (statusEl) statusEl.textContent = "🟢 Active (even when closed)";
+    if (statusEl) statusEl.textContent = " Active ";
     if (btnEl) {
       btnEl.textContent = "✓ Active";
       btnEl.disabled = true;
     }
   } else if (perm === "denied") {
     if (bar) bar.classList.add("hidden");
-    if (statusEl) statusEl.textContent = "🔴 Blocked in browser settings";
+    if (statusEl) statusEl.textContent = " Blocked in browser settings";
     if (btnEl) {
       btnEl.textContent = "Blocked";
       btnEl.disabled = true;
     }
   } else {
     if (bar) bar.classList.remove("hidden");
-    if (statusEl) statusEl.textContent = "Off — tap Enable for background alerts";
+    if (statusEl) statusEl.textContent = "Off — tap Enable for alerts";
     if (btnEl) {
       btnEl.textContent = "🔔 Enable";
       btnEl.disabled = false;
@@ -1087,7 +1087,7 @@ async function checkNetworkStatus() {
       badge.textContent = "Offline";
       badge.className = "badge net-badge net-off";
     }
-    if (readout) readout.textContent = "🔴 Offline (No internet)";
+    if (readout) readout.textContent = " Offline (No internet)";
     return;
   }
 
@@ -1104,26 +1104,26 @@ async function checkNetworkStatus() {
         badge.innerHTML = `Slow<span class="net-ms"> (${rtt}ms)</span>`;
         badge.className = "badge net-badge net-slow";
       }
-      if (readout) readout.textContent = `🟡 Slow (${rtt} ms) — use text/SMS`;
+      if (readout) readout.textContent = ` Slow (${rtt} ms) — use text/SMS`;
     } else if (rtt > 350) {
       if (badge) {
         badge.innerHTML = `Normal<span class="net-ms"> (${rtt}ms)</span>`;
         badge.className = "badge net-badge net-normal";
       }
-      if (readout) readout.textContent = `🔵 Normal (${rtt} ms)`;
+      if (readout) readout.textContent = ` Normal (${rtt} ms)`;
     } else {
       if (badge) {
         badge.innerHTML = `Speed<span class="net-ms"> (${rtt}ms)</span>`;
         badge.className = "badge net-badge net-speed";
       }
-      if (readout) readout.textContent = `🟢 Fast (${rtt} ms)`;
+      if (readout) readout.textContent = ` Fast (${rtt} ms)`;
     }
   } catch {
     if (badge) {
       badge.textContent = "Offline";
       badge.className = "badge net-badge net-off";
     }
-    if (readout) readout.textContent = "🔴 Network unreachable";
+    if (readout) readout.textContent = " Network unreachable";
   }
 }
 
@@ -1421,10 +1421,10 @@ async function copyInviteAction(btn, defaultLabel) {
   }
 }
 
-if ($("copyId")) $("copyId").onclick = () => copySafeIdAction($("copyId"), "📋 Copy");
-if ($("mobileCopyId")) $("mobileCopyId").onclick = () => copySafeIdAction($("mobileCopyId"), "📋 Copy");
-if ($("copyInvite")) $("copyInvite").onclick = () => copyInviteAction($("copyInvite"), "🔗 Invite");
-if ($("mobileCopyInvite")) $("mobileCopyInvite").onclick = () => copyInviteAction($("mobileCopyInvite"), "🔗 Invite");
+if ($("copyId")) $("copyId").onclick = () => copySafeIdAction($("copyId"), "Copy");
+if ($("mobileCopyId")) $("mobileCopyId").onclick = () => copySafeIdAction($("mobileCopyId"), "Copy");
+if ($("copyInvite")) $("copyInvite").onclick = () => copyInviteAction($("copyInvite"), "Invite");
+if ($("mobileCopyInvite")) $("mobileCopyInvite").onclick = () => copyInviteAction($("mobileCopyInvite"), "Invite");
 
 /* =========================================================
    SUPABASE SESSION, REGISTRATION, HEARTBEAT & PRESENCE
@@ -1912,14 +1912,14 @@ async function buildMessageElement(message) {
   const isSosText =
     message.message_type === "text" &&
     typeof message.content === "string" &&
-    message.content.startsWith("🚨 SOS ALERT");
+    message.content.startsWith("SOS ALERT");
 
   div.className = "bubble " + (isMine ? "me" : "them") + (isSosText ? " sos-bubble" : "");
   if (message.id) div.dataset.messageId = message.id;
 
   if (message.message_type === "location") {
     const title = document.createElement("div");
-    title.textContent = "📍 Shared GPS Location";
+    title.textContent = "Shared GPS Location";
     title.style.fontWeight = "700";
     div.appendChild(title);
 
@@ -1927,7 +1927,7 @@ async function buildMessageElement(message) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "loc-btn";
-      btn.textContent = "🗺️ Show on Map";
+      btn.textContent = "Show on Map";
       btn.onclick = () => {
         if (window.innerWidth <= 950) setMobileTab("map");
         setTimeout(() => {
@@ -1943,7 +1943,7 @@ async function buildMessageElement(message) {
     }
   } else if (message.message_type === "voice") {
     const title = document.createElement("div");
-    title.textContent = "🎙️ Voice message";
+    title.textContent = "Voice message";
     title.style.fontWeight = "700";
     title.style.marginBottom = "6px";
     div.appendChild(title);
@@ -1958,12 +1958,12 @@ async function buildMessageElement(message) {
       div.appendChild(audio);
     } else {
       const err = document.createElement("small");
-      err.textContent = "⚠️ Voice unavailable";
+      err.textContent = "Voice unavailable";
       div.appendChild(err);
     }
   } else if (message.message_type === "file") {
     const fileName = document.createElement("div");
-    fileName.textContent = "📎 " + (message.content || "Shared file");
+    fileName.textContent = "" + (message.content || "Shared file");
     fileName.style.fontWeight = "700";
     fileName.style.wordBreak = "break-word";
     div.appendChild(fileName);
@@ -1999,12 +1999,12 @@ async function buildMessageElement(message) {
       dl.href = signedUrl;
       dl.target = "_blank";
       dl.rel = "noopener";
-      dl.textContent = "⬇️ Open / Download";
+      dl.textContent = "Open / Download";
       dl.style.cssText = "display:inline-block;margin-top:6px;color:inherit;font-size:12px;text-decoration:underline;";
       div.appendChild(dl);
     } else {
       const err = document.createElement("small");
-      err.textContent = "⚠️ File unavailable";
+      err.textContent = "File unavailable";
       div.appendChild(err);
     }
   } else {
@@ -2065,7 +2065,7 @@ function subscribeMessages() {
           }
 
           const isSos =
-            typeof msg.content === "string" && msg.content.startsWith("🚨 SOS ALERT");
+            typeof msg.content === "string" && msg.content.startsWith("SOS ALERT");
           playAlertTone(isSos ? "sos" : "msg");
 
           notifyWhileTabHidden(senderLabel, summarizeMessagePreview(msg), `msg-${msg.sender_id}`);
@@ -2178,7 +2178,7 @@ if ($("toggleLiveShare")) {
     if (liveWatchId !== null) {
       navigator.geolocation.clearWatch(liveWatchId);
       liveWatchId = null;
-      $("toggleLiveShare").textContent = "🛰️ Start Live Tracking";
+      $("toggleLiveShare").textContent = "Start Live Tracking";
       if ($("shareStatus")) $("shareStatus").textContent = "Live tracking stopped.";
       return;
     }
@@ -2197,7 +2197,7 @@ if ($("toggleLiveShare")) {
           });
         }
         if ($("shareStatus")) {
-          $("shareStatus").textContent = "🛰️ Live location streaming to " + formatPeerLabel(friend);
+          $("shareStatus").textContent = "Live location streaming to " + formatPeerLabel(friend);
         }
       },
       (err) => {
@@ -2206,7 +2206,7 @@ if ($("toggleLiveShare")) {
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
     );
 
-    $("toggleLiveShare").textContent = "⏹ Stop Live Tracking";
+    $("toggleLiveShare").textContent = "Stop Live Tracking";
   };
 }
 
@@ -2241,12 +2241,12 @@ if ($("sosSendBtn")) {
       if (medical.blood) lines.push(`Blood Group: ${medical.blood}`);
       if (medical.notes) lines.push(`Notes: ${medical.notes}`);
       if (medical.icePhone) lines.push(`ICE Contact: ${medical.icePhone}`);
-      if (lines.length) medicalBlock = "\n\n🩺 Medical ID:\n" + lines.join("\n");
+      if (lines.length) medicalBlock = "\n\n Medical ID:\n" + lines.join("\n");
     }
 
     const senderIdentity = myDisplayName ? `${myDisplayName} (${mySafeId})` : mySafeId;
     const sosText =
-      `🚨 SOS ALERT from ${senderIdentity}\n` +
+      `SOS ALERT from ${senderIdentity}\n` +
       `Need urgent assistance!\n` +
       `Location: https://www.openstreetmap.org/?mlat=${myPosition.lat}&mlon=${myPosition.lon}` +
       batteryNote +
@@ -2329,7 +2329,7 @@ if ($("record")) {
           $("preview").classList.remove("hidden");
         }
         if ($("sendVoice")) $("sendVoice").classList.remove("hidden");
-        $("record").textContent = "🎙️ Start recording";
+        $("record").textContent = "Start recording";
         $("record").classList.remove("recording");
       };
 
@@ -2343,7 +2343,7 @@ if ($("record")) {
         if (recordSeconds >= 120 && recorder?.state === "recording") recorder.stop();
       }, 1000);
 
-      $("record").textContent = "⏹ Stop recording";
+      $("record").textContent = "Stop recording";
       $("record").classList.add("recording");
     } catch (error) {
       alert(error.message);
@@ -2529,7 +2529,7 @@ function createPeerConnection(targetUserId) {
         callState = "connected";
         clearCallRingTimer();
         stopCallRingLoop();
-        $("callStatus").textContent = "🟢 Call connected.";
+        $("callStatus").textContent = "Call connected.";
       } else if (pc.connectionState === "disconnected" || pc.connectionState === "failed") {
         $("callStatus").textContent = "Call disconnected.";
       }
@@ -2559,7 +2559,7 @@ function resetCallUI(statusText = "No active call.") {
   if ($("incomingCallBox")) $("incomingCallBox").classList.add("hidden");
   if ($("muteCall")) {
     $("muteCall").classList.add("hidden");
-    $("muteCall").textContent = "🔇 Mute";
+    $("muteCall").textContent = "Mute";
   }
   if ($("callStatus")) $("callStatus").textContent = statusText;
 }
@@ -2573,14 +2573,14 @@ async function logMissedCallToPeer(targetUserId, targetPeer) {
       sender_id: myUserId,
       receiver_id: targetUserId,
       message_type: "text",
-      content: "📞 Missed voice call"
+      content: "Missed voice call"
     })
     .select()
     .single();
   if (data && friend?.id === targetUserId) {
     await appendSingleMessage(data, true);
   }
-  addCallLogEntry(targetPeer || friend, "Outgoing (Unanswered)", "↗️");
+  addCallLogEntry(targetPeer || friend, "Outgoing (Unanswered)", "");
   loadRecentActivity();
 }
 
@@ -2597,8 +2597,8 @@ async function startCall() {
     await peer.setLocalDescription(offer);
     await sendCallSignal({ type: "offer", sdp: offer.sdp }, friend.id);
 
-    addCallLogEntry(friend, "Outgoing call", "↗️");
-    if ($("callStatus")) $("callStatus").textContent = "📞 Calling " + formatPeerLabel(friend) + "...";
+    addCallLogEntry(friend, "Outgoing call", "");
+    if ($("callStatus")) $("callStatus").textContent = "Calling " + formatPeerLabel(friend) + "...";
     if ($("muteCall")) $("muteCall").classList.remove("hidden");
 
     const targetId = friend.id;
@@ -2623,7 +2623,7 @@ if ($("muteCall")) {
     if (!localStream) return;
     isMuted = !isMuted;
     localStream.getAudioTracks().forEach((t) => (t.enabled = !isMuted));
-    $("muteCall").textContent = isMuted ? "🔊 Unmute" : "🔇 Mute";
+    $("muteCall").textContent = isMuted ? "Unmute" : "Mute";
   };
 }
 
@@ -2662,7 +2662,7 @@ if ($("acceptCall")) {
       await peer.setLocalDescription(answer);
       await sendCallSignal({ type: "answer", sdp: answer.sdp }, senderId);
 
-      addCallLogEntry(callerObj || friend, "Incoming (Answered)", "↙️");
+      addCallLogEntry(callerObj || friend, "Incoming (Answered)", "");
       if ($("muteCall")) $("muteCall").classList.remove("hidden");
       if ($("callStatus")) $("callStatus").textContent = "Connecting audio...";
     } catch (error) {
@@ -2676,7 +2676,7 @@ if ($("rejectCall")) {
     const senderId = pendingCallOffer?.senderId;
     const callerObj = pendingCallOffer?.callerObj;
     if (senderId) await sendCallSignal({ type: "hangup" }, senderId);
-    addCallLogEntry(callerObj || friend, "Declined", "✖️");
+    addCallLogEntry(callerObj || friend, "Declined", "");
     resetCallUI("Call declined.");
   };
 }
@@ -2748,7 +2748,7 @@ async function checkPendingIncomingCalls(autoAction = null) {
   activateCommsTab("call");
 
   if ($("incomingCaller")) {
-    $("incomingCaller").textContent = `📞 Incoming call from ${callerLabel}`;
+    $("incomingCaller").textContent = `Incoming call from ${callerLabel}`;
   }
   if ($("incomingCallBox")) $("incomingCallBox").classList.remove("hidden");
   if ($("callStatus")) $("callStatus").textContent = `Ringing from ${callerLabel}...`;
@@ -2818,13 +2818,13 @@ async function handleCallSignal(signal, senderId) {
     activateCommsTab("call");
 
     if ($("incomingCaller")) {
-      $("incomingCaller").textContent = `📞 Incoming call from ${callerLabel}`;
+      $("incomingCaller").textContent = `Incoming call from ${callerLabel}`;
     }
     if ($("incomingCallBox")) $("incomingCallBox").classList.remove("hidden");
     if ($("callStatus")) $("callStatus").textContent = `Ringing from ${callerLabel}...`;
 
     startCallRingLoop();
-    notifyWhileTabHidden("📞 Incoming Call", `${callerLabel} is calling you`, `call-${senderId}`);
+    notifyWhileTabHidden("Incoming Call", `${callerLabel} is calling you`, `call-${senderId}`);
   } else if (signal.type === "answer" && peer) {
     clearCallRingTimer();
     callState = "connected";
@@ -2843,9 +2843,9 @@ async function handleCallSignal(signal, senderId) {
     const caller = await fetchPeerProfile(senderId, true);
     const callerLabel = formatPeerLabel(caller || friend);
     triggerHapticAlert("call");
-    addCallLogEntry(caller || friend, "Missed call", "📵");
-    resetCallUI(`📞 Missed call from ${callerLabel}`);
-    notifyWhileTabHidden("📞 Missed Call", `Missed voice call from ${callerLabel}`, `missed-${senderId}`);
+    addCallLogEntry(caller || friend, "Missed call", "");
+    resetCallUI(`Missed call from ${callerLabel}`);
+    notifyWhileTabHidden("Missed Call", `Missed voice call from ${callerLabel}`, `missed-${senderId}`);
   } else if (signal.type === "hangup") {
     resetCallUI("Other user ended the call.");
   }
@@ -3112,7 +3112,7 @@ function renderSuggestionError(message, query) {
 
   const msg = document.createElement("span");
   msg.className = "suggest-error";
-  msg.textContent = "⚠️ " + message;
+  msg.textContent = "" + message;
 
   const retry = document.createElement("button");
   retry.type = "button";
@@ -3237,7 +3237,7 @@ async function planRoute() {
     gmaps.href = `https://www.google.com/maps/dir/?api=1&origin=${myPosition.lat},${myPosition.lon}&destination=${place.lat},${place.lon}`;
     gmaps.target = "_blank";
     gmaps.rel = "noopener";
-    gmaps.textContent = "🗺️ Open Turn-by-Turn in Google Maps";
+    gmaps.textContent = "Open Turn-by-Turn in Google Maps";
 
     infoBox.append(stats, advice, gmaps);
 
@@ -3252,7 +3252,7 @@ async function planRoute() {
     const errMsg = error.message || "Could not plan route.";
     $("routeInfo").textContent = errMsg;
     if ($("routeState")) $("routeState").textContent = "Error";
-    setStatus("⚠️ " + errMsg);
+    setStatus("" + errMsg);
     renderSuggestionError(errMsg, destination);
   } finally {
     setSearchLoading(false);
