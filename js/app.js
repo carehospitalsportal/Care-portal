@@ -1,11 +1,12 @@
 
 /* =========================================================
-   T&C LIFE LINE (SAFE ROUTE - PHASE 2)
-   - Apple iOS Home Hub (Default Screen) + 4-Tab Navigation
-   - Old ID -> New ID Recovery PIN + Active/Inactive Contact Badges
-   - Saved & Recent Contacts with 1-Tap Switch to Replaced ID
-   - Lawful Compliance Logging (SOS, Calls, Sessions/IP)
-   - Closed-App Call Recovery, Read Receipts, Push & OSM Maps
+   T&C LIFE LINE (SAFE ROUTE - PHASE 2.3)
+   - Apple iOS Home Hub + 4 Tabs (Home · Map · Comms · SOS)
+   - Top Bar Theme Toggle + Refresh Sync
+   - Instant Share App Button (Native Web Share + Copy Fallback)
+   - Unified Profile, Medical ICE & Backup PIN (1-Tap Save)
+   - Full Account Recovery (Chats, Calls, Contacts, Medical & IDs)
+   - Mobile Keyboard / Chat Input Visibility Fix
 ========================================================= */
 
 const CONFIG = window.SAFE_ROUTE_CONFIG || {};
@@ -48,8 +49,74 @@ async function sha256Hex(text) {
     .join("");
 }
 
+function normalizeLookupKey(raw) {
+  const t = String(raw || "").trim().toLowerCase();
+  if (!t) return "";
+  const digits = t.replace(/\D/g, "");
+  if (digits.length >= 10 && /^[+\d\s()-]+$/.test(t)) {
+    return digits.slice(-10);
+  }
+  return t.replace(/\s+/g, " ");
+}
+
 /* =========================================================
-   BUILT-IN WEB AUDIO CHIMES, RINGTONE & HAPTIC VIBRATION
+   REDUNDANT LOCAL ID HISTORY (localStorage + IndexedDB)
+========================================================= */
+
+const ID_HISTORY_KEY = "tc_lifeline_id_history_v1";
+
+function openIdb() {
+  return new Promise((resolve) => {
+    if (!("indexedDB" in window)) return resolve(null);
+    const req = indexedDB.open("tc_lifeline_idb", 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv");
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => resolve(null);
+  });
+}
+
+async function saveIdToHistory(safeId) {
+  const clean = String(safeId || "").trim().toUpperCase();
+  if (!clean) return;
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(ID_HISTORY_KEY) || "[]"); } catch {}
+  if (!Array.isArray(list)) list = [];
+  const next = [clean, ...list.filter((x) => x !== clean)].slice(0, 10);
+  localStorage.setItem(ID_HISTORY_KEY, JSON.stringify(next));
+
+  const idb = await openIdb();
+  if (idb) {
+    try {
+      const tx = idb.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(next, ID_HISTORY_KEY);
+    } catch {}
+  }
+}
+
+async function getPreviousIdsOnDevice(excludeId) {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(ID_HISTORY_KEY) || "[]"); } catch {}
+  if (!Array.isArray(list)) list = [];
+
+  const idb = await openIdb();
+  if (idb) {
+    try {
+      const idbList = await new Promise((res) => {
+        const tx = idb.transaction("kv", "readonly");
+        const req = tx.objectStore("kv").get(ID_HISTORY_KEY);
+        req.onsuccess = () => res(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => res([]);
+      });
+      list = [...new Set([...list, ...idbList])];
+    } catch {}
+  }
+  return list.filter((id) => id && id !== excludeId);
+}
+
+/* =========================================================
+   WEB AUDIO CHIMES, RINGTONE & HAPTIC VIBRATION
 ========================================================= */
 
 let audioCtx = null;
@@ -59,9 +126,7 @@ function ensureAudioContext() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return null;
   if (!audioCtx) audioCtx = new Ctx();
-  if (audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
-  }
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
   return audioCtx;
 }
 
@@ -72,29 +137,23 @@ function ensureAudioContext() {
 function triggerHapticAlert(kind = "msg") {
   if (!("vibrate" in navigator)) return;
   try {
-    if (kind === "call" || kind === "sos") {
-      navigator.vibrate([350, 120, 350, 120, 350]);
-    } else {
-      navigator.vibrate([220, 90, 220]);
-    }
+    if (kind === "call" || kind === "sos") navigator.vibrate([350, 120, 350, 120, 350]);
+    else navigator.vibrate([220, 90, 220]);
   } catch {}
 }
 
 function playToneSequence(notes) {
   const ctx = ensureAudioContext();
   if (!ctx || ctx.state !== "running") return;
-
   let offset = ctx.currentTime;
   for (const [freq, dur, vol = 0.14] of notes) {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq, offset);
-
     gain.gain.setValueAtTime(0.0001, offset);
     gain.gain.exponentialRampToValueAtTime(vol, offset + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, offset + dur);
-
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(offset);
@@ -105,13 +164,9 @@ function playToneSequence(notes) {
 
 function playAlertTone(kind = "msg") {
   triggerHapticAlert(kind);
-  if (kind === "sos") {
-    playToneSequence([[980, 0.16, 0.22], [740, 0.16, 0.22], [980, 0.22, 0.24]]);
-  } else if (kind === "call") {
-    playToneSequence([[659, 0.18, 0.18], [784, 0.18, 0.18], [988, 0.26, 0.18]]);
-  } else {
-    playToneSequence([[880, 0.11, 0.13], [1174, 0.18, 0.14]]);
-  }
+  if (kind === "sos") playToneSequence([[980, 0.16, 0.22], [740, 0.16, 0.22], [980, 0.22, 0.24]]);
+  else if (kind === "call") playToneSequence([[659, 0.18, 0.18], [784, 0.18, 0.18], [988, 0.26, 0.18]]);
+  else playToneSequence([[880, 0.11, 0.13], [1174, 0.18, 0.14]]);
 }
 
 function startCallRingLoop() {
@@ -124,10 +179,7 @@ function startCallRingLoop() {
 }
 
 function stopCallRingLoop() {
-  if (ringLoopTimer) {
-    clearInterval(ringLoopTimer);
-    ringLoopTimer = null;
-  }
+  if (ringLoopTimer) { clearInterval(ringLoopTimer); ringLoopTimer = null; }
 }
 
 /* =========================================================
@@ -137,7 +189,7 @@ function stopCallRingLoop() {
 const PREF_KEY = "tc_lifeline_prefs_v2";
 const MED_KEY = "tc_lifeline_medical_v1";
 const NAME_KEY = "safe_route_display_name";
-const NAME_PROMPTED_KEY = "tc_lifeline_name_prompted";
+const PROFILE_PROMPTED_KEY = "tc_lifeline_profile_prompted_v1";
 const RECENT_KEY = "safe_route_recent_v2";
 const SAVED_CONTACTS_KEY = "tc_lifeline_saved_contacts_v1";
 const RECOVERY_PIN_SET_KEY = "tc_lifeline_rec_pin_set_v1";
@@ -217,15 +269,15 @@ const I18N = {
     connect_btn: "இணை", send_btn: "அனுப்பு", sos_alert_btn: "அவசர GPS எச்சரிக்கை அனுப்பு"
   },
   ml: {
-    brand_sub: "ലൈഫ് లైൻ", locate: "ലൊക്കേഷൻ", sos: "അടിയന്തരം", route_btn: "വഴി",
+    brand_sub: "ലൈഫ് ലൈൻ", locate: "ലൊക്കേഷൻ", sos: "അടിയന്തരം", route_btn: "വഴി",
     hospital: "ആശുപത്രി", pharmacy: "ഫാർമസി", police: "പോലീസ്", metro: "മെട്രോ",
     bus: "ബസ്", fuel: "ഇന്ധനം", atm: "എടിഎം",
     tab_home: "ഹോം", tab_map: "മാപ്പ്", tab_map_route: "മാപ്പ് & വഴി",
-    tab_comms: "ചാറ്റ്", tab_sos: "അടിയന്തരം", settings_title: "സെറ്റിംഗ്സ്",
+    tab_comms: "ചాറ്റ്", tab_sos: "അടിയന്തരം", settings_title: "സെറ്റിംഗ്സ്",
     connect_btn: "ബന്ധിപ്പിക്കുക", send_btn: "അയക്കുക", sos_alert_btn: "അടിയന്തര GPS അലേർട്ട് അയക്കുക"
   }
 };
-I18N.ml.brand_sub = "ലൈഫ് ലൈൻ";
+I18N.ml.tab_comms = "ചാറ്റ്";
 
 function applyLanguage(lang) {
   const dict = I18N[lang] || I18N.en;
@@ -274,7 +326,7 @@ function formatSmartTimestamp(isoString) {
 }
 
 /* =========================================================
-   SAFE ROUTE ID, DISPLAY NAME & LIFECYCLE STATUS
+   SAFE ROUTE ID, IDENTITY & CLOUD BACKUP SYNC
 ========================================================= */
 
 function generateSafeId() {
@@ -350,9 +402,7 @@ function syncIdentityUI() {
   if ($("mobileSafeId")) $("mobileSafeId").textContent = mySafeId;
   if ($("recCurrentIdLabel")) $("recCurrentIdLabel").textContent = mySafeId;
 
-  if ($("homeDisplayName")) {
-    $("homeDisplayName").textContent = myDisplayName || "Tap Edit to set Name";
-  }
+  if ($("homeDisplayName")) $("homeDisplayName").textContent = myDisplayName || "Tap Setup to set Name";
 
   if ($("myDisplayNameBadge")) {
     if (myDisplayName) {
@@ -365,14 +415,14 @@ function syncIdentityUI() {
   }
 
   if ($("mobileMyName")) {
-    $("mobileMyName").textContent = myDisplayName ? `Name: ${myDisplayName}` : "Tap ✏️ to set your name";
+    $("mobileMyName").textContent = myDisplayName ? `Name: ${myDisplayName}` : "Tap ✏️ to set profile";
   }
 
   if ($("prefDisplayName")) $("prefDisplayName").value = myDisplayName;
 
   if ($("homeRecoveryBadge")) {
     $("homeRecoveryBadge").className = "lifecycle-pill " + (hasRecoveryPin ? "ok" : "warn");
-    $("homeRecoveryBadge").textContent = hasRecoveryPin ? "🔒 Recovery PIN Active" : "🔓 No Recovery PIN";
+    $("homeRecoveryBadge").textContent = hasRecoveryPin ? "🔒 Full Backup Protected" : "🔓 Backup Not Protected";
   }
 
   if ($("homeMedSummary")) {
@@ -382,7 +432,7 @@ function syncIdentityUI() {
     ].filter(Boolean);
     $("homeMedSummary").textContent = parts.length
       ? parts.join(" • ")
-      : "Tap to add blood group & ICE phone";
+      : "Tap to set Name, Blood Group, Phone & Recovery PIN";
   }
 }
 
@@ -391,81 +441,95 @@ if (!mySafeId) {
   mySafeId = generateSafeId();
   localStorage.setItem("safe_route_id", mySafeId);
 }
+saveIdToHistory(mySafeId);
 syncIdentityUI();
 
-async function saveUserDisplayName(rawName) {
-  const cleanName = (rawName || "").trim().slice(0, 32);
-  myDisplayName = cleanName;
-  localStorage.setItem(NAME_KEY, cleanName);
-  localStorage.setItem(NAME_PROMPTED_KEY, "1");
-
-  if (cleanName && !medical.name) {
-    medical.name = cleanName;
-    localStorage.setItem(MED_KEY, JSON.stringify(medical));
-  }
-  syncIdentityUI();
-
-  if (supabaseClient && myUserId) {
+async function syncCloudBackupFields(extraFields = {}) {
+  if (!supabaseClient || !myUserId) return;
+  try {
     await supabaseClient
       .from("safe_users")
-      .update({ display_name: cleanName || null, last_seen: new Date().toISOString() })
+      .update({
+        display_name: myDisplayName || null,
+        medical_data: medical,
+        saved_contacts: getSavedContacts(),
+        prefs_data: prefs,
+        last_seen: new Date().toISOString(),
+        ...extraFields
+      })
       .eq("id", myUserId);
-  }
-}
-
-function openNamePromptModal() {
-  if ($("promptUserName")) $("promptUserName").value = myDisplayName;
-  if ($("namePromptModal")) {
-    $("namePromptModal").classList.remove("hidden");
-    setTimeout(() => $("promptUserName")?.focus(), 80);
-  }
-}
-
-function closeNamePromptModal() {
-  localStorage.setItem(NAME_PROMPTED_KEY, "1");
-  $("namePromptModal")?.classList.add("hidden");
-}
-
-if ($("editMyNameBtn")) $("editMyNameBtn").onclick = openNamePromptModal;
-if ($("homeEditNameBtn")) $("homeEditNameBtn").onclick = openNamePromptModal;
-if ($("mobileEditNameBtn")) $("mobileEditNameBtn").onclick = openNamePromptModal;
-if ($("skipUserNameBtn")) $("skipUserNameBtn").onclick = closeNamePromptModal;
-
-if ($("saveUserNameBtn")) {
-  $("saveUserNameBtn").onclick = async () => {
-    await saveUserDisplayName($("promptUserName")?.value || "");
-    closeNamePromptModal();
-  };
-}
-if ($("promptUserName")) {
-  $("promptUserName").addEventListener("keydown", async (e) => {
-    if (e.key === "Enter") {
-      await saveUserDisplayName($("promptUserName").value || "");
-      closeNamePromptModal();
-    }
-  });
+  } catch {}
 }
 
 /* =========================================================
-   OLD ID -> NEW ID RECOVERY PIN MODAL
+   UNIFIED PROFILE, MEDICAL & FULL RECOVERY MODAL
 ========================================================= */
 
-function openRecoveryModal() {
+function activateProfileTab(tabName) {
+  document.querySelectorAll(".profile-tab").forEach((b) => {
+    b.classList.toggle("active", b.dataset.profileTab === tabName);
+  });
+  document.querySelectorAll(".profile-pane").forEach((p) => {
+    p.classList.toggle("hidden", p.id !== "ptab-" + tabName);
+  });
+}
+
+document.querySelectorAll(".profile-tab").forEach((btn) => {
+  btn.onclick = () => activateProfileTab(btn.dataset.profileTab);
+});
+
+async function openUnifiedProfileModal(defaultTab = "setup") {
+  localStorage.setItem(PROFILE_PROMPTED_KEY, "1");
+  activateProfileTab(defaultTab);
   if ($("recCurrentIdLabel")) $("recCurrentIdLabel").textContent = mySafeId;
+  if ($("uniName")) $("uniName").value = myDisplayName;
+  if ($("uniBlood")) $("uniBlood").value = medical.blood || "";
+  if ($("uniPhone")) $("uniPhone").value = medical.icePhone || "";
+  if ($("uniNotes")) $("uniNotes").value = medical.notes || "";
+  if ($("uniIncludeMed")) $("uniIncludeMed").checked = Boolean(prefs.includeMed);
   if ($("saveRecoveryStatus")) $("saveRecoveryStatus").textContent = "";
   if ($("linkOldIdStatus")) $("linkOldIdStatus").textContent = "";
+
+  // Auto-detect previous Safe IDs stored on this device
+  const oldIds = await getPreviousIdsOnDevice(mySafeId);
+  const wrap = $("detectedOldIdsWrap");
+  const listEl = $("detectedOldIdsList");
+  if (wrap && listEl) {
+    listEl.innerHTML = "";
+    if (oldIds.length) {
+      oldIds.forEach((oldId) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip-btn";
+        chip.textContent = oldId;
+        chip.onclick = () => {
+          if ($("restoreOldIdInput")) $("restoreOldIdInput").value = oldId;
+        };
+        listEl.appendChild(chip);
+      });
+      wrap.classList.remove("hidden");
+    } else {
+      wrap.classList.add("hidden");
+    }
+  }
+
   $("recoveryModal")?.classList.remove("hidden");
 }
 
 function closeRecoveryModal() {
+  localStorage.setItem(PROFILE_PROMPTED_KEY, "1");
   $("recoveryModal")?.classList.add("hidden");
 }
 
-if ($("openRecoveryBtn")) $("openRecoveryBtn").onclick = openRecoveryModal;
+if ($("editMyNameBtn")) $("editMyNameBtn").onclick = () => openUnifiedProfileModal("setup");
+if ($("homeEditNameBtn")) $("homeEditNameBtn").onclick = () => openUnifiedProfileModal("setup");
+if ($("mobileEditNameBtn")) $("mobileEditNameBtn").onclick = () => openUnifiedProfileModal("setup");
+if ($("homeMedicalCard")) $("homeMedicalCard").onclick = () => openUnifiedProfileModal("setup");
+if ($("openRecoveryBtn")) $("openRecoveryBtn").onclick = () => openUnifiedProfileModal("restore");
 if ($("openRecoveryFromSettingsBtn")) {
   $("openRecoveryFromSettingsBtn").onclick = () => {
     closeSettingsModal();
-    openRecoveryModal();
+    openUnifiedProfileModal("setup");
   };
 }
 if ($("closeRecoveryBtn")) $("closeRecoveryBtn").onclick = closeRecoveryModal;
@@ -475,12 +539,74 @@ if ($("recoveryModal")) {
   });
 }
 
-if ($("saveRecoveryPinBtn")) {
-  $("saveRecoveryPinBtn").onclick = async () => {
-    const pin = ($("newRecoveryPin")?.value || "").trim();
+if ($("saveUnifiedProfileBtn")) {
+  $("saveUnifiedProfileBtn").onclick = async () => {
     const st = $("saveRecoveryStatus");
-    if (!/^\d{4,6}$/.test(pin)) {
-      st.textContent = "Enter a 4 to 6 digit numeric PIN.";
+    const nameVal = ($("uniName")?.value || "").trim().slice(0, 32);
+    const bloodVal = $("uniBlood")?.value || "";
+    const phoneVal = ($("uniPhone")?.value || "").trim();
+    const notesVal = ($("uniNotes")?.value || "").trim();
+    const incMed = Boolean($("uniIncludeMed")?.checked);
+    const lookupRaw = ($("uniSecretWord")?.value || "").trim() || phoneVal;
+    const pinVal = ($("uniPin")?.value || "").trim();
+
+    if (pinVal && !/^\d{4,6}$/.test(pinVal)) {
+      st.textContent = "PIN must be 4 to 6 digits.";
+      return;
+    }
+    if (pinVal && !normalizeLookupKey(lookupRaw)) {
+      st.textContent = "Enter a Phone Number or Secret Word so you can restore without remembering your ID.";
+      return;
+    }
+
+    myDisplayName = nameVal;
+    localStorage.setItem(NAME_KEY, myDisplayName);
+
+    medical = {
+      name: nameVal || medical.name,
+      blood: bloodVal,
+      icePhone: phoneVal,
+      notes: notesVal
+    };
+    localStorage.setItem(MED_KEY, JSON.stringify(medical));
+
+    prefs.includeMed = incMed;
+    localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+
+    const extra = {};
+    if (pinVal) {
+      extra.recovery_hash = await sha256Hex(`pin:${pinVal}`);
+      extra.recovery_lookup_hash = await sha256Hex(`lookup:${normalizeLookupKey(lookupRaw)}`);
+      hasRecoveryPin = true;
+      localStorage.setItem(RECOVERY_PIN_SET_KEY, "1");
+    }
+
+    st.textContent = "Saving...";
+    await syncCloudBackupFields(extra);
+    syncIdentityUI();
+    populateSettingsUI();
+
+    if ($("uniPin")) $("uniPin").value = "";
+    st.textContent = pinVal
+      ? "✓ Saved Profile, Medical ICE & Full Backup Protection!"
+      : "✓ Saved Profile & Medical ICE Card!";
+    setTimeout(closeRecoveryModal, 750);
+  };
+}
+
+if ($("linkOldIdBtn")) {
+  $("linkOldIdBtn").onclick = async () => {
+    const lookupRaw = ($("restoreLookupInput")?.value || "").trim();
+    const pinVal = ($("restorePinInput")?.value || "").trim();
+    const oldIdVal = ($("restoreOldIdInput")?.value || "").trim().toUpperCase();
+    const st = $("linkOldIdStatus");
+
+    if (!/^\d{4,6}$/.test(pinVal)) {
+      st.textContent = "Enter your 4–6 digit Recovery PIN.";
+      return;
+    }
+    if (!lookupRaw && !oldIdVal) {
+      st.textContent = "Enter your Phone Number / Secret Word (or select a detected Old ID).";
       return;
     }
     if (!supabaseClient || !myUserId) {
@@ -488,64 +614,82 @@ if ($("saveRecoveryPinBtn")) {
       return;
     }
 
-    const hash = await sha256Hex(`${mySafeId}:${pin}`);
-    const { error } = await supabaseClient
-      .from("safe_users")
-      .update({ recovery_hash: hash })
-      .eq("id", myUserId);
+    st.textContent = "Restoring chats, calls, contacts & profile...";
+    const lookupHash = lookupRaw ? await sha256Hex(`lookup:${normalizeLookupKey(lookupRaw)}`) : null;
+    const pinHash = await sha256Hex(`pin:${pinVal}`);
 
-    if (error) {
-      st.textContent = "Error: " + error.message;
+    const { data, error } = await supabaseClient.rpc("restore_full_account", {
+      p_lookup_hash: lookupHash,
+      p_pin_hash: pinHash,
+      p_old_safe_id: oldIdVal || null
+    });
+
+    if (error || !data?.ok) {
+      st.textContent = data?.error || error?.message || "Restore failed.";
       return;
+    }
+
+    if (data.display_name) {
+      myDisplayName = String(data.display_name).trim();
+      localStorage.setItem(NAME_KEY, myDisplayName);
+    }
+    if (data.medical_data && typeof data.medical_data === "object") {
+      medical = { ...DEFAULT_MEDICAL, ...data.medical_data };
+      localStorage.setItem(MED_KEY, JSON.stringify(medical));
+    }
+    if (Array.isArray(data.saved_contacts)) {
+      localStorage.setItem(SAVED_CONTACTS_KEY, JSON.stringify(data.saved_contacts));
+    }
+    if (data.prefs_data && typeof data.prefs_data === "object") {
+      applyPreferences({ ...prefs, ...data.prefs_data });
     }
 
     hasRecoveryPin = true;
     localStorage.setItem(RECOVERY_PIN_SET_KEY, "1");
-    $("newRecoveryPin").value = "";
-    st.textContent = "✓ Recovery PIN saved for " + mySafeId;
     syncIdentityUI();
+
+    await Promise.all([loadRecentActivity(), loadCallHistoryFromCloud()]);
+
+    $("restorePinInput").value = "";
+    st.textContent = `✓ Restored everything from ${data.old_safe_id} → ${mySafeId}!`;
+    setTimeout(closeRecoveryModal, 1100);
   };
 }
 
-if ($("linkOldIdBtn")) {
-  $("linkOldIdBtn").onclick = async () => {
-    const oldId = ($("oldSafeIdInput")?.value || "").trim().toUpperCase();
-    const oldPin = ($("oldRecoveryPinInput")?.value || "").trim();
-    const st = $("linkOldIdStatus");
+/* =========================================================
+   SHARE APP BUTTON (WEB SHARE API + CLIPBOARD FALLBACK)
+========================================================= */
 
-    if (!oldId || !/^\d{4,6}$/.test(oldPin)) {
-      st.textContent = "Enter your Old Safe ID and its 4–6 digit PIN.";
+async function shareAppAction(btnEl) {
+  const shareUrl = `${location.origin}${location.pathname}?connect=${encodeURIComponent(mySafeId)}`;
+  const shareText =
+    `Use T&C Life Line (No-SIM calling, live GPS & SOS).\n` +
+    `My Safe ID: ${mySafeId}${myDisplayName ? ` (${myDisplayName})` : ""}\n` +
+    `Tap to open & connect:`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "T&C Life Line", text: shareText, url: shareUrl });
       return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
     }
-    if (!supabaseClient || !myUserId) {
-      st.textContent = "Session not ready.";
-      return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+    if (btnEl) {
+      const orig = btnEl.innerHTML;
+      btnEl.innerHTML = "✓ App Share Link Copied!";
+      setTimeout(() => { btnEl.innerHTML = orig; }, 2000);
     }
-
-    st.textContent = "Verifying & linking...";
-    const hash = await sha256Hex(`${oldId}:${oldPin}`);
-    const { data, error } = await supabaseClient.rpc("link_old_safe_id", {
-      p_old_safe_id: oldId,
-      p_recovery_hash: hash
-    });
-
-    if (error || !data?.ok) {
-      st.textContent = data?.error || error?.message || "Verification failed.";
-      return;
-    }
-
-    if (data.recovered_name && !myDisplayName) {
-      myDisplayName = data.recovered_name;
-      localStorage.setItem(NAME_KEY, myDisplayName);
-      syncIdentityUI();
-    }
-
-    st.textContent = `✓ Linked ${oldId} → ${mySafeId}. Contacts will now see your new ID!`;
-    $("oldSafeIdInput").value = "";
-    $("oldRecoveryPinInput").value = "";
-    loadRecentActivity();
-  };
+  } catch {
+    alert(`${shareText}\n${shareUrl}`);
+  }
 }
+
+if ($("homeShareAppBtn")) $("homeShareAppBtn").onclick = () => shareAppAction($("homeShareAppBtn"));
+if ($("aboutShareAppBtn")) $("aboutShareAppBtn").onclick = () => shareAppAction($("aboutShareAppBtn"));
 
 /* =========================================================
    SAVED CONTACTS + RECENT CHATS WITH ACTIVE/INACTIVE BADGES
@@ -569,6 +713,7 @@ function toggleSavedContact(safeId, name = "") {
     ? list.filter((c) => c.safe_id !== cleanId)
     : [{ safe_id: cleanId, name }, ...list].slice(0, 25);
   localStorage.setItem(SAVED_CONTACTS_KEY, JSON.stringify(next));
+  syncCloudBackupFields();
   loadRecentActivity();
 }
 
@@ -582,6 +727,7 @@ function replaceLocalContactId(oldId, newId, newName = "") {
       .filter((c) => c.safe_id !== oldClean && c.safe_id !== newClean)
       .concat([{ safe_id: newClean, name: newName }]);
     localStorage.setItem(SAVED_CONTACTS_KEY, JSON.stringify(updated));
+    syncCloudBackupFields();
   }
 
   const recents = getRecentFriends().filter((c) => c.safe_id !== oldClean);
@@ -618,7 +764,9 @@ function summarizeMessagePreview(msg) {
   if (msg.message_type === "voice") return "🎙️ Voice message";
   if (msg.message_type === "file") return `📎 ${msg.content || "File"}`;
   if (msg.message_type === "location") return "📍 Shared location";
-  if (typeof msg.content === "string" && msg.content.startsWith("🚨 SOS ALERT")) return "🚨 SOS Alert";
+  if (typeof msg.content === "string" && (msg.content.startsWith("SOS ALERT") || msg.content.startsWith("🚨 SOS ALERT"))) {
+    return "🚨 SOS Alert";
+  }
   return String(msg.content || "");
 }
 
@@ -803,11 +951,24 @@ function renderRecentActivityUI(items) {
 async function resolveStatusesForIds(safeIds) {
   if (!supabaseClient || !safeIds.length) return;
   try {
-    const { data } = await supabaseClient.rpc("resolve_contact_statuses", {
-      p_safe_ids: safeIds
-    });
-    (data || []).forEach((row) => {
-      contactStatusMap.set(row.query_safe_id, row);
+    const { data } = await supabaseClient.rpc("resolve_contact_statuses", { p_safe_ids: safeIds });
+    (data || []).forEach((row) => contactStatusMap.set(row.query_safe_id, row));
+  } catch {}
+}
+
+let myLinkedUids = new Set();
+
+async function refreshMyUidChain() {
+  myLinkedUids = new Set(myUserId ? [myUserId] : []);
+  if (!supabaseClient || !myUserId) return;
+  try {
+    const { data } = await supabaseClient
+      .from("safe_account_links")
+      .select("current_uid,linked_uid")
+      .or(`current_uid.eq.${myUserId},linked_uid.eq.${myUserId}`);
+    (data || []).forEach((r) => {
+      if (r.current_uid) myLinkedUids.add(r.current_uid);
+      if (r.linked_uid) myLinkedUids.add(r.linked_uid);
     });
   } catch {}
 }
@@ -823,14 +984,23 @@ async function loadRecentActivity() {
   }
 
   try {
-    const { data: msgs, error } = await supabaseClient
-      .from("safe_messages")
-      .select("id,sender_id,receiver_id,message_type,content,created_at,delivered_at,seen_at")
-      .or(`sender_id.eq.${myUserId},receiver_id.eq.${myUserId}`)
-      .order("created_at", { ascending: false })
-      .limit(80);
+    await refreshMyUidChain();
+    let msgs = null;
 
-    if (error || !msgs) {
+    const rpcRes = await supabaseClient.rpc("fetch_my_recent_messages", { p_limit: 80 });
+    if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+      msgs = rpcRes.data;
+    } else {
+      const fbRes = await supabaseClient
+        .from("safe_messages")
+        .select("id,sender_id,receiver_id,message_type,content,created_at,delivered_at,seen_at")
+        .or(`sender_id.eq.${myUserId},receiver_id.eq.${myUserId}`)
+        .order("created_at", { ascending: false })
+        .limit(80);
+      msgs = fbRes.data;
+    }
+
+    if (!msgs) {
       renderHomeContactsUI(localRecents);
       renderRecentActivityUI(localRecents);
       return;
@@ -838,8 +1008,9 @@ async function loadRecentActivity() {
 
     const byPeer = new Map();
     for (const m of msgs) {
-      const peerId = m.sender_id === myUserId ? m.receiver_id : m.sender_id;
-      if (!peerId || byPeer.has(peerId)) continue;
+      const iSent = myLinkedUids.has(m.sender_id);
+      const peerId = iSent ? m.receiver_id : m.sender_id;
+      if (!peerId || myLinkedUids.has(peerId) || byPeer.has(peerId)) continue;
       byPeer.set(peerId, m);
     }
 
@@ -858,9 +1029,11 @@ async function loadRecentActivity() {
     for (const [peerId, lastMsg] of byPeer.entries()) {
       const p = peerCache.get(peerId);
       if (!p) continue;
-      seenSafeIds.add(p.safe_id);
+      const latestSafeId = p.replaced_by_safe_id || p.safe_id;
+      if (seenSafeIds.has(latestSafeId)) continue;
+      seenSafeIds.add(latestSafeId);
 
-      const isMine = lastMsg.sender_id === myUserId;
+      const isMine = myLinkedUids.has(lastMsg.sender_id);
       let ticks = "";
       let seen = false;
       if (isMine) {
@@ -887,12 +1060,8 @@ async function loadRecentActivity() {
     }
 
     const allIdsToResolve = [
-      ...new Set([
-        ...activityItems.map((x) => x.safe_id),
-        ...savedContacts.map((x) => x.safe_id)
-      ])
+      ...new Set([...activityItems.map((x) => x.safe_id), ...savedContacts.map((x) => x.safe_id)])
     ];
-
     await resolveStatusesForIds(allIdsToResolve);
 
     localStorage.setItem(RECENT_KEY, JSON.stringify(activityItems.slice(0, 10)));
@@ -905,7 +1074,7 @@ async function loadRecentActivity() {
 }
 
 /* =========================================================
-   CALL HISTORY LOG
+   CALL HISTORY LOG (LOCAL + CLOUD RESTORE)
 ========================================================= */
 
 function getCallLog() {
@@ -921,7 +1090,30 @@ function addCallLogEntry(peerObj, statusLabel, icon = "📞") {
     icon,
     at: new Date().toISOString()
   };
-  localStorage.setItem(CALL_LOG_KEY, JSON.stringify([entry, ...getCallLog()].slice(0, 20)));
+  localStorage.setItem(CALL_LOG_KEY, JSON.stringify([entry, ...getCallLog()].slice(0, 25)));
+  renderCallLog();
+}
+
+async function loadCallHistoryFromCloud() {
+  if (!supabaseClient || !myUserId) return renderCallLog();
+  try {
+    const rpc = await supabaseClient.rpc("fetch_my_call_logs", { p_limit: 30 });
+    const rows = !rpc.error && Array.isArray(rpc.data) ? rpc.data : [];
+    if (rows.length) {
+      const mapped = rows.map((c) => {
+        const iCalled = myLinkedUids.has(c.caller_id);
+        const peerSafeId = iCalled ? c.callee_safe_id : c.caller_safe_id;
+        return {
+          safe_id: peerSafeId || "",
+          label: peerSafeId || "Safe User",
+          status: `${iCalled ? "Outgoing" : "Incoming"} (${c.status})`,
+          icon: c.status === "missed" || c.status === "declined" ? "📵" : "📞",
+          at: c.started_at
+        };
+      });
+      localStorage.setItem(CALL_LOG_KEY, JSON.stringify(mapped.slice(0, 25)));
+    }
+  } catch {}
   renderCallLog();
 }
 
@@ -955,7 +1147,7 @@ function renderCallLog() {
 }
 
 /* =========================================================
-   4-TAB WORKSPACE NAVIGATION (HOME · MAP · COMMS · SOS)
+   4-TAB WORKSPACE NAVIGATION + TOPBAR THEME & REFRESH
 ========================================================= */
 
 let activeWorkspace = "home";
@@ -969,45 +1161,28 @@ function openWorkspace(mode) {
   activeWorkspace = mode;
   document.body.dataset.tab = mode;
 
-  document.querySelectorAll(".side-mode").forEach((b) => {
-    b.classList.toggle("active", b.dataset.mode === mode);
-  });
-  document.querySelectorAll(".mobile-nav-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.mobileTab === mode);
-  });
-
+  document.querySelectorAll(".side-mode").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+  document.querySelectorAll(".mobile-nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.mobileTab === mode));
   document.querySelectorAll(".mode-pane").forEach((pane) => {
     const active = pane.id === "mode-" + mode;
     pane.classList.toggle("active", active);
     pane.classList.toggle("hidden", !active);
   });
 
-  if (mode === "map") {
-    setTimeout(() => map.invalidateSize(), 80);
-  }
+  if (mode === "map") setTimeout(() => map.invalidateSize(), 80);
   if (mode === "comms" && activeCommsSubTab === "chat" && friend?.id) {
+    $("pairingForm")?.classList.add("hidden");
     markConversationSeen(friend.id);
+    setTimeout(() => scrollChatToBottom(false), 60);
   }
 }
 
-document.querySelectorAll(".side-mode").forEach((btn) => {
-  btn.onclick = () => openWorkspace(btn.dataset.mode);
-});
-document.querySelectorAll(".mobile-nav-btn").forEach((btn) => {
-  btn.onclick = () => openWorkspace(btn.dataset.mobileTab);
-});
-document.querySelectorAll(".ios-tile[data-jump]").forEach((tile) => {
-  tile.onclick = () => openWorkspace(tile.dataset.jump);
-});
+document.querySelectorAll(".side-mode").forEach((btn) => { btn.onclick = () => openWorkspace(btn.dataset.mode); });
+document.querySelectorAll(".mobile-nav-btn").forEach((btn) => { btn.onclick = () => openWorkspace(btn.dataset.mobileTab); });
+document.querySelectorAll(".ios-tile[data-jump]").forEach((tile) => { tile.onclick = () => openWorkspace(tile.dataset.jump); });
 
 if ($("sosQuickBtn")) $("sosQuickBtn").onclick = () => openWorkspace("sos");
 if ($("homeSettingsBtn")) $("homeSettingsBtn").onclick = () => openSettingsModal();
-if ($("homeMedicalCard")) {
-  $("homeMedicalCard").onclick = () => {
-    openSettingsModal();
-    document.querySelector('.settings-tab[data-settings-tab="privacy"]')?.click();
-  };
-}
 if ($("homeQuickConnectBtn")) {
   $("homeQuickConnectBtn").onclick = () => {
     openWorkspace("comms");
@@ -1015,12 +1190,43 @@ if ($("homeQuickConnectBtn")) {
     setTimeout(() => $("friendId")?.focus(), 80);
   };
 }
+if ($("toggleRouteDrawerBtn")) $("toggleRouteDrawerBtn").onclick = () => $("mapRouteDrawer")?.classList.toggle("open");
+if ($("closeRouteDrawerBtn")) $("closeRouteDrawerBtn").onclick = () => $("mapRouteDrawer")?.classList.remove("open");
 
-if ($("toggleRouteDrawerBtn")) {
-  $("toggleRouteDrawerBtn").onclick = () => $("mapRouteDrawer")?.classList.toggle("open");
+if ($("themeToggleBtn")) {
+  $("themeToggleBtn").onclick = () => {
+    const currentlyLight = document.body.classList.contains("light-mode");
+    applyPreferences({ ...prefs, theme: currentlyLight ? "dark" : "light" });
+    syncCloudBackupFields();
+  };
 }
-if ($("closeRouteDrawerBtn")) {
-  $("closeRouteDrawerBtn").onclick = () => $("mapRouteDrawer")?.classList.remove("open");
+
+if ($("topRefreshBtn")) {
+  $("topRefreshBtn").onclick = async () => {
+    const btn = $("topRefreshBtn");
+    btn.classList.add("spin-anim");
+    try {
+      await Promise.allSettled([
+        checkNetworkStatus(),
+        touchMyLastSeen(),
+        loadRecentActivity(),
+        loadCallHistoryFromCloud(),
+        friend?.id ? refreshFriendPresence() : Promise.resolve(),
+        friend?.id ? loadMessages(false) : Promise.resolve()
+      ]);
+    } finally {
+      setTimeout(() => btn.classList.remove("spin-anim"), 500);
+    }
+  };
+}
+
+// Keep chat scrolled & input visible when mobile soft keyboard opens
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", () => {
+    if (isChatTabActive()) {
+      requestAnimationFrame(() => scrollChatToBottom(false));
+    }
+  });
 }
 
 /* =========================================================
@@ -1114,22 +1320,14 @@ async function setupPushSubscription(interactive = false) {
     refreshPushUI();
     return false;
   }
-  if (!supabaseClient || !myUserId) {
-    refreshPushUI();
-    return false;
-  }
+  if (!supabaseClient || !myUserId) { refreshPushUI(); return false; }
   const vapidPublic = (CONFIG.VAPID_PUBLIC_KEY || "").trim();
-  if (!vapidPublic || vapidPublic.includes("YOUR_")) {
-    refreshPushUI();
-    return false;
-  }
+  if (!vapidPublic || vapidPublic.includes("YOUR_")) { refreshPushUI(); return false; }
 
   let perm = Notification.permission;
   if (perm === "default" && interactive) perm = await Notification.requestPermission();
   if (perm !== "granted") {
-    if (interactive && perm === "denied") {
-      alert("Notifications are blocked. Please enable Notifications in your browser Site Settings.");
-    }
+    if (interactive && perm === "denied") alert("Please allow Notifications in browser Site Settings.");
     refreshPushUI();
     return false;
   }
@@ -1147,16 +1345,10 @@ async function setupPushSubscription(interactive = false) {
     const { error } = await supabaseClient
       .from("safe_push_subscriptions")
       .upsert(
-        {
-          user_id: myUserId,
-          endpoint: sub.endpoint,
-          subscription: sub.toJSON(),
-          updated_at: new Date().toISOString()
-        },
+        { user_id: myUserId, endpoint: sub.endpoint, subscription: sub.toJSON(), updated_at: new Date().toISOString() },
         { onConflict: "endpoint" }
       );
     if (error) { refreshPushUI(); return false; }
-
     pushSubscribed = true;
     refreshPushUI();
     return true;
@@ -1208,12 +1400,10 @@ const map = L.map("map").setView([17.385, 78.4867], 12);
 function applyMapTiles(style, isLight) {
   const useDarkTiles = style === "dark" || (style === "auto" && !isLight);
   $("map")?.classList.toggle("dark-tiles", useDarkTiles);
-
   if (!baseTileLayer) {
     baseTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
-      attribution:
-        '&copy; OpenStreetMap contributors &middot; <a href="https://tastyandcomfort.github.io/T-C/" target="_blank" rel="noopener">T&amp;C</a>'
+      attribution: '&copy; OpenStreetMap contributors &middot; <a href="https://tastyandcomfort.github.io/T-C/" target="_blank" rel="noopener">T&amp;C</a>'
     }).addTo(map);
   }
 }
@@ -1233,6 +1423,10 @@ function applyPreferences(nextPrefs) {
 
   const isLight = prefs.theme === "light" || (prefs.theme === "system" && systemLightQuery.matches);
   document.body.classList.toggle("light-mode", isLight);
+
+  if ($("themeToggleBtn")) {
+    $("themeToggleBtn").textContent = isLight ? "☀️" : "🌙";
+  }
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute("content", isLight ? "#f2f2f7" : "#07111f");
@@ -1286,7 +1480,7 @@ window.addEventListener("online", checkNetworkStatus);
 window.addEventListener("offline", checkNetworkStatus);
 
 /* =========================================================
-   PWA AUTO-UPDATE ENGINE (SAFE DURING CALLS/RECORDING)
+   PWA AUTO-UPDATE ENGINE
 ========================================================= */
 
 let lastKnownVersionToken = null;
@@ -1296,10 +1490,9 @@ function isBusyInLiveSession() {
 
 async function checkForAppUpdate(manual = false) {
   if (!navigator.onLine) {
-    if (manual && $("swCacheStatus")) $("swCacheStatus").textContent = "Offline — cannot check updates right now.";
+    if (manual && $("swCacheStatus")) $("swCacheStatus").textContent = "Offline — cannot check updates.";
     return;
   }
-
   try {
     const res = await fetch("./index.html?vcheck=" + Date.now(), { method: "HEAD", cache: "no-store" });
     const token = res.headers.get("etag") || res.headers.get("last-modified");
@@ -1313,7 +1506,7 @@ async function checkForAppUpdate(manual = false) {
 
     if (token !== lastKnownVersionToken) {
       if (isBusyInLiveSession()) {
-        if ($("swCacheStatus")) $("swCacheStatus").textContent = "Update ready (will apply after call/recording).";
+        if ($("swCacheStatus")) $("swCacheStatus").textContent = "Update ready after call/recording.";
         return;
       }
       if (manual || prefs.autoUpdate) {
@@ -1373,16 +1566,11 @@ function openSettingsModal() {
   $("settingsModal")?.classList.remove("hidden");
 }
 
-function closeSettingsModal() {
-  $("settingsModal")?.classList.add("hidden");
-}
+function closeSettingsModal() { $("settingsModal")?.classList.add("hidden"); }
 
-if ($("settingsBtn")) $("settingsBtn").onclick = openSettingsModal;
 if ($("closeSettingsBtn")) $("closeSettingsBtn").onclick = closeSettingsModal;
 if ($("settingsModal")) {
-  $("settingsModal").addEventListener("click", (e) => {
-    if (e.target === $("settingsModal")) closeSettingsModal();
-  });
+  $("settingsModal").addEventListener("click", (e) => { if (e.target === $("settingsModal")) closeSettingsModal(); });
 }
 
 document.querySelectorAll(".settings-tab").forEach((btn) => {
@@ -1406,18 +1594,20 @@ if ($("savePrefsBtn")) {
       autoUpdate: $("prefAutoUpdate").checked
     };
 
+    myDisplayName = ($("prefDisplayName")?.value || "").trim().slice(0, 32);
+    localStorage.setItem(NAME_KEY, myDisplayName);
+
     medical = {
-      name: $("medName").value.trim(),
+      name: $("medName").value.trim() || myDisplayName,
       blood: $("medBlood").value,
       icePhone: $("medIcePhone").value.trim(),
       notes: $("medNotes").value.trim()
     };
     localStorage.setItem(MED_KEY, JSON.stringify(medical));
 
-    if ($("prefDisplayName")) await saveUserDisplayName($("prefDisplayName").value);
-
     applyPreferences(updatedPrefs);
     syncIdentityUI();
+    await syncCloudBackupFields();
     if ($("settingsSaveStatus")) $("settingsSaveStatus").textContent = "✓ Preferences saved";
     setTimeout(closeSettingsModal, 450);
   };
@@ -1436,8 +1626,7 @@ if ($("regenIdBtn")) {
 
     mySafeId = data.new_safe_id;
     localStorage.setItem("safe_route_id", mySafeId);
-    hasRecoveryPin = false;
-    localStorage.removeItem(RECOVERY_PIN_SET_KEY);
+    saveIdToHistory(mySafeId);
     syncIdentityUI();
     if ($("settingsSaveStatus")) $("settingsSaveStatus").textContent = "✓ New Safe ID: " + mySafeId;
   };
@@ -1452,7 +1641,7 @@ if ($("clearRecentBtn")) {
     renderHomeContactsUI([]);
     renderRecentActivityUI([]);
     renderCallLog();
-    if ($("settingsSaveStatus")) $("settingsSaveStatus").textContent = "✓ Recent history cleared";
+    if ($("settingsSaveStatus")) $("settingsSaveStatus").textContent = "✓ Local history cleared";
   };
 }
 
@@ -1487,19 +1676,11 @@ function updateMyMapPosition(lat, lon, accuracy = 30, panTo = false) {
 }
 
 function locate() {
-  if (!navigator.geolocation) {
-    setStatus("GPS is not supported.");
-    return;
-  }
+  if (!navigator.geolocation) { setStatus("GPS is not supported."); return; }
   setStatus("Requesting location...");
   navigator.geolocation.getCurrentPosition(
     (position) => {
-      updateMyMapPosition(
-        position.coords.latitude,
-        position.coords.longitude,
-        position.coords.accuracy || 30,
-        true
-      );
+      updateMyMapPosition(position.coords.latitude, position.coords.longitude, position.coords.accuracy || 30, true);
       setStatus("Location found");
     },
     () => setStatus("Location permission denied or unavailable."),
@@ -1562,11 +1743,7 @@ async function logComplianceSession(sessionJwt) {
           "Authorization": `Bearer ${sessionJwt}`,
           "apikey": CONFIG.SUPABASE_ANON_KEY
         },
-        body: JSON.stringify({
-          action: "ping_session",
-          safeId: mySafeId,
-          platform: navigator.platform || ""
-        })
+        body: JSON.stringify({ action: "ping_session", safeId: mySafeId, platform: navigator.platform || "" })
       }).catch(() => null);
       if (res && res.ok) return;
     }
@@ -1643,9 +1820,7 @@ async function startAnonymousSession() {
   }
 
   try {
-    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-    if (sessionError) console.error("SESSION ERROR:", sessionError);
-
+    const { data: sessionData } = await supabaseClient.auth.getSession();
     if (sessionData?.session?.user) {
       myUserId = sessionData.session.user.id;
       localStorage.setItem("safe_route_user_id", myUserId);
@@ -1679,16 +1854,24 @@ async function registerSafeId() {
 
   const { data: existingUser } = await supabaseClient
     .from("safe_users")
-    .select("id,safe_id,display_name,recovery_hash")
+    .select("id,safe_id,display_name,recovery_hash,medical_data,saved_contacts,prefs_data")
     .eq("id", myUserId)
     .maybeSingle();
 
   if (existingUser) {
     mySafeId = existingUser.safe_id;
     localStorage.setItem("safe_route_id", mySafeId);
+    saveIdToHistory(mySafeId);
     if (!myDisplayName && existingUser.display_name) {
       myDisplayName = existingUser.display_name.trim();
       localStorage.setItem(NAME_KEY, myDisplayName);
+    }
+    if (existingUser.medical_data && !medical.blood && !medical.icePhone) {
+      medical = { ...DEFAULT_MEDICAL, ...existingUser.medical_data };
+      localStorage.setItem(MED_KEY, JSON.stringify(medical));
+    }
+    if (Array.isArray(existingUser.saved_contacts) && !getSavedContacts().length) {
+      localStorage.setItem(SAVED_CONTACTS_KEY, JSON.stringify(existingUser.saved_contacts));
     }
     if (existingUser.recovery_hash) {
       hasRecoveryPin = true;
@@ -1702,10 +1885,10 @@ async function registerSafeId() {
       display_name: myDisplayName || null,
       last_seen: new Date().toISOString()
     });
-
     if (insertError?.code === "23505") {
       mySafeId = generateSafeId();
       localStorage.setItem("safe_route_id", mySafeId);
+      saveIdToHistory(mySafeId);
       syncIdentityUI();
       await supabaseClient.from("safe_users").insert({
         id: myUserId,
@@ -1716,20 +1899,16 @@ async function registerSafeId() {
     }
   }
 
-  await supabaseClient
-    .from("safe_users")
-    .update({ display_name: myDisplayName || null, last_seen: new Date().toISOString() })
-    .eq("id", myUserId);
-
+  await syncCloudBackupFields();
   logComplianceSession(sess.token);
   startPresenceHeartbeat();
   subscribeMessages();
   subscribeCalls();
   setupPushSubscription(false);
-  loadRecentActivity();
+  await Promise.all([loadRecentActivity(), loadCallHistoryFromCloud()]);
 
-  if (!myDisplayName && !localStorage.getItem(NAME_PROMPTED_KEY)) {
-    openNamePromptModal();
+  if (!myDisplayName && !localStorage.getItem(PROFILE_PROMPTED_KEY)) {
+    openUnifiedProfileModal("setup");
   }
 
   const params = new URLSearchParams(location.search);
@@ -1858,11 +2037,10 @@ function getReceiptInfo(msg) {
 }
 
 function updateBubbleReceiptDOM(msg) {
-  if (!msg?.id || msg.sender_id !== myUserId) return;
+  if (!msg?.id || !myLinkedUids.has(msg.sender_id)) return;
   const bubble = $("messages")?.querySelector(`[data-message-id="${CSS.escape(msg.id)}"]`);
   const ticksEl = bubble?.querySelector(".msg-ticks");
   if (!ticksEl) return;
-
   const info = getReceiptInfo(msg);
   ticksEl.textContent = info.text;
   ticksEl.title = info.title;
@@ -1939,22 +2117,28 @@ async function loadMessages(forceBottom = false) {
   messageLoadRunning = true;
 
   try {
-    const { data, error } = await supabaseClient
-      .from("safe_messages")
-      .select("*")
-      .or(`and(sender_id.eq.${myUserId},receiver_id.eq.${friend.id}),and(sender_id.eq.${friend.id},receiver_id.eq.${myUserId})`)
-      .order("created_at", { ascending: false })
-      .limit(60);
-
-    if (error) {
-      if ($("connectStatus")) $("connectStatus").textContent = "Message error: " + error.message;
-      return;
+    let rows = null;
+    const rpcRes = await supabaseClient.rpc("fetch_conversation_messages", { p_peer_uid: friend.id, p_limit: 60 });
+    if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+      rows = rpcRes.data;
+    } else {
+      const fbRes = await supabaseClient
+        .from("safe_messages")
+        .select("*")
+        .or(`and(sender_id.eq.${myUserId},receiver_id.eq.${friend.id}),and(sender_id.eq.${friend.id},receiver_id.eq.${myUserId})`)
+        .order("created_at", { ascending: false })
+        .limit(60);
+      if (fbRes.error) {
+        if ($("connectStatus")) $("connectStatus").textContent = "Message error: " + fbRes.error.message;
+        return;
+      }
+      rows = fbRes.data;
     }
 
     const messagesBox = $("messages");
     if (!messagesBox) return;
 
-    const ordered = (data || []).reverse();
+    const ordered = (rows || []).reverse();
     if (!ordered.length) {
       messagesBox.innerHTML = `<div class="muted">No messages yet.</div>`;
       return;
@@ -2003,7 +2187,7 @@ async function appendSingleMessage(message, forceScroll = false) {
 
 async function buildMessageElement(message) {
   const div = document.createElement("div");
-  const isMine = message.sender_id === myUserId;
+  const isMine = myLinkedUids.has(message.sender_id) || message.sender_id === myUserId;
   const isSosText = message.message_type === "text" && typeof message.content === "string" &&
     (message.content.startsWith("SOS ALERT") || message.content.startsWith("🚨 SOS ALERT"));
 
@@ -2164,11 +2348,8 @@ if ($("shareLocation")) {
     const { data, error } = await supabaseClient
       .from("safe_messages")
       .insert({
-        sender_id: myUserId,
-        receiver_id: friend.id,
-        message_type: "location",
-        latitude: myPosition.lat,
-        longitude: myPosition.lon
+        sender_id: myUserId, receiver_id: friend.id, message_type: "location",
+        latitude: myPosition.lat, longitude: myPosition.lon
       })
       .select().single();
 
@@ -2289,14 +2470,10 @@ if ($("sosSendBtn")) {
         latitude: myPosition.lat, longitude: myPosition.lon
       }),
       supabaseClient.from("safe_sos_logs").insert({
-        sender_id: myUserId,
-        sender_safe_id: mySafeId,
-        receiver_id: friend.id,
-        receiver_safe_id: friend.safe_id,
-        latitude: myPosition.lat,
-        longitude: myPosition.lon,
-        battery_pct: batteryPct,
-        medical_snapshot: medicalBlock || null
+        sender_id: myUserId, sender_safe_id: mySafeId,
+        receiver_id: friend.id, receiver_safe_id: friend.safe_id,
+        latitude: myPosition.lat, longitude: myPosition.lon,
+        battery_pct: batteryPct, medical_snapshot: medicalBlock || null
       })
     ]);
 
@@ -2306,7 +2483,7 @@ if ($("sosSendBtn")) {
 }
 
 /* =========================================================
-   VOICE RECORDING + LIVE TIMER
+   VOICE RECORDING & FILE SHARING
 ========================================================= */
 
 function stopRecordTimer() { if (recordTimerId) { clearInterval(recordTimerId); recordTimerId = null; } }
@@ -2383,10 +2560,6 @@ if ($("sendVoice")) {
   };
 }
 
-/* =========================================================
-   FILE SELECTION + UPLOAD
-========================================================= */
-
 let selectedFile = null;
 if ($("fileInput")) {
   $("fileInput").addEventListener("change", () => {
@@ -2454,14 +2627,10 @@ async function recordServerCallLog(status, callerId, callerSafeId, calleeId, cal
       const { data } = await supabaseClient
         .from("safe_call_logs")
         .insert({
-          caller_id: callerId,
-          caller_safe_id: callerSafeId || null,
-          callee_id: calleeId || null,
-          callee_safe_id: calleeSafeId || null,
-          status
+          caller_id: callerId, caller_safe_id: callerSafeId || null,
+          callee_id: calleeId || null, callee_safe_id: calleeSafeId || null, status
         })
-        .select("id")
-        .single();
+        .select("id").single();
       if (data?.id) currentCallLogId = data.id;
     } else if (currentCallLogId) {
       const patch = { status };
@@ -2732,7 +2901,11 @@ function activateCommsTab(tabName) {
   activeCommsSubTab = tabName;
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
   document.querySelectorAll(".panel").forEach((panel) => panel.classList.toggle("hidden", panel.id !== tabName + "Panel"));
-  if (tabName === "chat" && friend?.id && document.visibilityState === "visible") markConversationSeen(friend.id);
+  if (tabName === "chat" && friend?.id) {
+    $("pairingForm")?.classList.add("hidden");
+    if (document.visibilityState === "visible") markConversationSeen(friend.id);
+    setTimeout(() => scrollChatToBottom(false), 60);
+  }
   if (tabName === "call") renderCallLog();
 }
 
@@ -2862,9 +3035,7 @@ function renderSuggestions(list, query) {
 
   list.forEach((place, idx) => {
     const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "suggest-item";
-    btn.setAttribute("role", "option");
+    btn.type = "button"; btn.className = "suggest-item"; btn.setAttribute("role", "option");
 
     const left = document.createElement("div"); left.className = "suggest-left";
     const icon = document.createElement("span"); icon.className = "suggest-icon"; icon.textContent = place.icon;
