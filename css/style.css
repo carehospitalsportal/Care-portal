@@ -86,6 +86,21 @@ button {
   min-height: 15px;
 }
 
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@keyframes spinOnce {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin-anim {
+  animation: spinOnce 0.65s linear infinite;
+}
+
 /* =========================================================
    TOP BAR & T&C STACKED LOGO
 ========================================================= */
@@ -438,7 +453,8 @@ body.light-mode .net-badge.net-normal {
   -webkit-overflow-scrolling: touch;
 }
 
-.map-pane {
+.map-pane,
+.comms-pane {
   overflow: hidden;
 }
 
@@ -458,7 +474,10 @@ body.light-mode .net-badge.net-normal {
 
 .comms-container {
   height: 100%;
-  padding-bottom: 14px;
+  min-height: 0;
+  padding: 10px 12px 10px;
+  gap: 8px;
+  overflow: hidden;
 }
 
 .ios-card {
@@ -648,6 +667,10 @@ body.light-mode .ios-tile {
   gap: 10px;
 }
 
+.share-strip {
+  border-color: rgba(0, 113, 227, 0.32);
+}
+
 .ios-strip-left {
   display: flex;
   align-items: center;
@@ -740,7 +763,7 @@ body.light-mode .ios-tile {
   flex-shrink: 0;
 }
 
-/* Contact Lifecycle Badges (Active / Idle / Inactive / Replaced -> New ID) */
+/* Contact Lifecycle Badges */
 .lifecycle-pill {
   font-size: 10.5px;
   font-weight: 800;
@@ -1101,7 +1124,7 @@ body.light-mode .suggest-dist {
 }
 
 /* =========================================================
-   COMMS PANEL (TAB 3)
+   COMMS PANEL (TAB 3) — FLEX HEIGHT FIX FOR MESSAGE INPUT
 ========================================================= */
 
 .push-bar {
@@ -1127,7 +1150,7 @@ body.light-mode .suggest-dist {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 10px;
+  padding: 9px 10px;
   flex-shrink: 0;
 }
 
@@ -1157,15 +1180,15 @@ body.light-mode .suggest-dist {
   font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--muted);
-  margin-top: 10px;
-  margin-bottom: 5px;
+  margin-top: 8px;
+  margin-bottom: 4px;
 }
 
 .recent-list {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  max-height: 170px;
+  max-height: 125px;
   overflow-y: auto;
 }
 
@@ -1255,13 +1278,17 @@ body.light-mode .suggest-dist {
 
 .panel {
   margin-top: 0;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .chat-panel {
   flex: 1;
-  min-height: 280px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .chat-peer-bar {
@@ -1278,7 +1305,7 @@ body.light-mode .chat-peer-bar {
 
 .messages {
   flex: 1;
-  min-height: 180px;
+  min-height: 60px;
   overflow-y: auto;
   background: var(--input-bg);
   border: 1px solid var(--line);
@@ -1304,7 +1331,26 @@ body.light-mode .chat-peer-bar {
 
 .chat-input-row {
   margin-top: 8px;
+  padding-bottom: 2px;
   flex-shrink: 0;
+}
+
+@media (max-height: 460px) {
+  .comms-pane {
+    overflow-y: auto;
+  }
+  .comms-container {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+  .chat-panel {
+    overflow: visible;
+  }
+  .messages {
+    min-height: 110px;
+    max-height: 180px;
+  }
 }
 
 .bubble {
@@ -1757,18 +1803,6 @@ body.light-mode .side-footer a {
   overflow: hidden;
 }
 
-.name-modal-box {
-  width: min(400px, 100%);
-  max-height: 88dvh;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
-  overflow: hidden;
-}
-
 .modal-header {
   display: flex;
   align-items: center;
@@ -1801,7 +1835,8 @@ body.light-mode .side-footer a {
   border-bottom: 1px solid var(--line);
 }
 
-.settings-tab {
+.settings-tab,
+.profile-tab {
   background: transparent;
   border: 1px solid transparent;
   color: var(--muted);
@@ -1811,7 +1846,8 @@ body.light-mode .side-footer a {
   font-weight: 700;
 }
 
-.settings-tab.active {
+.settings-tab.active,
+.profile-tab.active {
   background: var(--blue);
   color: #fff;
 }
@@ -1967,8 +2003,8 @@ body.light-mode .about-links a {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding-bottom: 8px;
-    margin-bottom: 8px;
+    padding-bottom: 7px;
+    margin-bottom: 7px;
     border-bottom: 1px solid var(--line);
     font-size: 12px;
     color: var(--muted);
