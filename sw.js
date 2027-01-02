@@ -1,6 +1,6 @@
-const CACHE_NAME = "tc-lifeline-shell-v20";
+const CACHE_NAME = "tc-lifeline-shell-v21";
 const TILE_CACHE = "tc-lifeline-tiles-v2";
-const MAX_TILES = 150;
+const MAX_TILES = 100;
 
 const APP_SHELL = [
   "./",
@@ -23,6 +23,12 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -36,10 +42,6 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-/* =========================================================
-   WEB PUSH NOTIFICATIONS (CALL ACTIONS + HIGH URGENCY)
-========================================================= */
-
 self.addEventListener("push", (event) => {
   let payload = {
     title: "T&C Life Line",
@@ -50,11 +52,8 @@ self.addEventListener("push", (event) => {
   };
 
   if (event.data) {
-    try {
-      payload = { ...payload, ...event.data.json() };
-    } catch {
-      payload.body = event.data.text() || payload.body;
-    }
+    try { payload = { ...payload, ...event.data.json() }; }
+    catch { payload.body = event.data.text() || payload.body; }
   }
 
   const baseTag = String(payload.tag || "tc-lifeline-msg");
@@ -68,7 +67,7 @@ self.addEventListener("push", (event) => {
     : rawTitle
       ? `T&C Life Line • ${rawTitle}`
       : "T&C Life Line";
-  
+
   const options = {
     body: payload.body,
     icon: "./android-chrome-192x192.png",
@@ -100,11 +99,8 @@ self.addEventListener("notificationclick", (event) => {
   const baseScope = self.registration.scope;
   let rawUrl = event.notification.data?.url || "./";
 
-  if (event.action === "answer") {
-    rawUrl += (rawUrl.includes("?") ? "&" : "?") + "action=answer";
-  } else if (event.action === "decline") {
-    rawUrl += (rawUrl.includes("?") ? "&" : "?") + "action=decline";
-  }
+  if (event.action === "answer") rawUrl += (rawUrl.includes("?") ? "&" : "?") + "action=answer";
+  else if (event.action === "decline") rawUrl += (rawUrl.includes("?") ? "&" : "?") + "action=decline";
 
   const targetUrl = new URL(rawUrl, baseScope).href;
 
@@ -113,28 +109,19 @@ self.addEventListener("notificationclick", (event) => {
       for (const client of windowClients) {
         if (client.url.startsWith(baseScope) && "focus" in client) {
           return client.focus().then((focused) => {
-            if (focused && "navigate" in focused) {
-              return focused.navigate(targetUrl);
-            }
+            if (focused && "navigate" in focused) return focused.navigate(targetUrl);
             return focused;
           });
         }
       }
-      if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
-      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
     })
   );
 });
 
-/* =========================================================
-   FETCH HANDLER (EXCLUDES REPORT CENTER & LIVE APIS)
-========================================================= */
-
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-
   const url = new URL(req.url);
 
   if (
