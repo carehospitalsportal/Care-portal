@@ -2,16 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Privacy &amp; Compliance Policy — T&amp;C Life Line</title>
+  <title>Privacy Policy, Terms &amp; Lawful Compliance — T&amp;C Life Line</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <style>
     :root {
       --bg: #07111f;
-      --card: rgba(17, 28, 46, 0.92);
+      --card: rgba(17, 28, 46, 0.94);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --border: rgba(255, 255, 255, 0.12);
       --accent: #0a84ff;
+      --warn: #ff453a;
     }
     @media (prefers-color-scheme: light) {
       :root {
@@ -21,6 +22,7 @@
         --muted: #6e6e73;
         --border: rgba(0, 0, 0, 0.1);
         --accent: #007aff;
+        --warn: #ff3b30;
       }
     }
     * { box-sizing: border-box; }
@@ -33,7 +35,7 @@
       line-height: 1.65;
     }
     .wrap {
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
@@ -52,6 +54,14 @@
       font-weight: 700;
       font-size: 0.88rem;
     }
+    .notice-box {
+      margin: 14px 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 69, 58, 0.4);
+      background: rgba(255, 69, 58, 0.1);
+      font-size: 0.88rem;
+    }
     ul { padding-left: 18px; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -65,59 +75,78 @@
 <body>
   <main class="wrap">
     <a class="back" href="./">← Back to T&amp;C Life Line</a>
-    <h1>Privacy &amp; Safety Compliance Policy</h1>
-    <p class="muted">Last updated: January 2027 • T&amp;C Life Line (Safe Route)</p>
+    <h1>Privacy Policy, Terms of Use &amp; Lawful Compliance</h1>
+    <p class="muted">Policy Version: <strong>2027.01</strong> • Effective: January 2, 2027 • T&amp;C Life Line (Safe Route)</p>
 
+    <div class="notice-box">
+      <strong>MANDATORY NOTICE (18+ ONLY &amp; LAWFUL TRACEABILITY):</strong>
+      T&amp;C Life Line is strictly for adults aged <strong>18 years and older</strong> for emergency assistance, safe navigation, and lawful communication.
+      By answering the onboarding verification questions and tapping <em>Agree</em>, you enter a binding legal agreement.
+      <strong>No anonymity or immunity is promised against lawful investigations.</strong> All session, IP, communication, call, SOS, and consent records may be disclosed to Law Enforcement or Courts upon valid legal request.
+    </div>
+
+    <h2>1. Adult Eligibility (18+) &amp; Consent Verification</h2>
+    <ul>
+      <li>You must be at least <strong>18 years of age</strong> and legally capable of entering a binding agreement under applicable law to use this application.</li>
+      <li>Access is granted only after you read this policy, truthfully answer the mandatory lawful-use verification questions, and explicitly select <strong>Agree</strong>.</li>
+      <li>Your acceptance timestamp, policy version (<code>2027.01</code>), the exact questions presented, your selected answers, device user-agent, and IP address are logged as verifiable proof of consent.</li>
+    </ul>
+
+    <h2>2. Platform Role, Intermediary Safe Harbour &amp; Sole User Liability</h2>
+    <ul>
+      <li><strong>Neutral Technical Platform:</strong> T&amp;C Life Line is an automated software utility operated by <strong>Tasty &amp; Comfort (T&amp;C)</strong>. T&amp;C acts strictly as an online intermediary under Section 79 of the Information Technology Act, 2000 (India) and equivalent international intermediary safe-harbour principles. T&amp;C does not initiate transmissions, select receivers, or edit user-generated content.</li>
+      <li><strong>Sole User Responsibility:</strong> Every user bears <strong>sole and complete legal, civil, and criminal responsibility</strong> for all text messages, voice notes, files, voice calls, GPS coordinates, and SOS alerts they send or share.</li>
+      <li><strong>Indemnity:</strong> You agree to indemnify and hold harmless Tasty &amp; Comfort (T&amp;C), its founder, and contributors from any claims, penalties, legal actions, damages, or liabilities arising out of your misuse of the platform, violation of these terms, or violation of any national or local law.</li>
+    </ul>
+
+    <h2>3. Strictly Prohibited &amp; Unlawful Conduct (Zero Tolerance)</h2>
+    <p>You strictly agree <strong>NOT</strong> to use T&amp;C Life Line for any of the following:</p>
+    <ul>
+      <li>Harassment, criminal intimidation, extortion, stalking, hate speech, defamation, or threats of violence;</li>
+      <li>Spam, unsolicited bulk messaging, phishing, financial fraud, impersonation, or deceptive schemes;</li>
+      <li>False, prank, or malicious SOS emergency triggers;</li>
+      <li>Sharing obscene, non-consensual, child sexual abuse material (CSAM), terrorist content, or any content illegal under the laws of India or your jurisdiction;</li>
+      <li>Using the SIM-less Safe ID architecture to evade lawful surveillance, commit cybercrimes, or circumvent statutory directives.</li>
+    </ul>
+    <p>Violation results in immediate access termination, record preservation, and reporting to law enforcement authorities.</p>
+
+    <h2>4. Operational Data Collected &amp; Lawful Law-Enforcement Disclosure</h2>
+    <ul>
+      <li><strong>Safe Route Identity &amp; Continuity:</strong> Each device receives a Safe ID (<code>SR-XXXXX</code>), optional Display Name, and lifecycle status (Active, Idle, Inactive, or Replaced $\rightarrow$ New ID).</li>
+      <li><strong>Communications &amp; Media:</strong> Text messages, GPS location pins, voice notes, shared files (up to 25 MB in private storage buckets), delivery/read timestamps, and WebRTC voice call metadata (caller, callee, status, timestamps) are logged on secure Supabase infrastructure.</li>
+      <li><strong>SOS &amp; Medical ICE Data:</strong> Medical ICE info is stored locally in <code>localStorage</code> and backed up only if you explicitly enable Unified Profile Backup. On SOS trigger, GPS coordinates, battery level, and attached Medical ID are sent to your peer and recorded in immutable SOS logs.</li>
+      <li><strong>Security &amp; Session Metadata:</strong> Session timestamps, IP addresses, platform, and browser user-agent strings are logged for abuse prevention and legal accountability.</li>
+      <li><strong>Mandatory Compliance Cooperation:</strong> T&amp;C will preserve and disclose any user records, IP logs, consent logs, SOS coordinates, call metadata, and stored communications/media upon receipt of a valid court order, warrant, subpoena, or lawful directive from police, cybercrime cells, or government regulators in any applicable jurisdiction. Every admin lookup is logged in an immutable Chain-of-Custody Audit Log.</li>
+    </ul>
+
+    <h2>5. Full Account Recovery &amp; Security Lockout</h2>
+    <ul>
+      <li>If you enable Unified Profile &amp; Full Backup using a Phone Number or Secret Recovery Word and a 4–6 digit PIN, only salted <strong>SHA-256 hashes</strong> of your lookup key and PIN are stored.</li>
+      <li>To prevent unauthorized account takeover, entering an incorrect PIN <strong>3 consecutive times</strong> automatically locks recovery on that account for <strong>15 minutes</strong>.</li>
+    </ul>
+
+    <h2>6. Emergency, Navigation &amp; Availability Disclaimer</h2>
+    <ul>
+      <li>T&amp;C Life Line is provided strictly on an <strong>"AS IS" and "AS AVAILABLE"</strong> basis without warranties of uninterrupted connectivity, GPS accuracy, or call delivery.</li>
+      <li><strong>Not a Replacement for Official Emergency Services:</strong> Always dial <strong>112</strong>, <strong>108</strong> (Ambulance), <strong>100</strong> (Police), or your local emergency number directly in life-threatening situations. T&amp;C is not liable for network outages, delayed push notifications, map inaccuracies, or hardware/battery failure.</li>
+    </ul>
+
+    <h2>7. Background Updates &amp; Cache Maintenance</h2>
     <p>
-      <strong>T&amp;C Life Line</strong> is an emergency communication, location-sharing, and navigation utility operated by
-      <strong>Tasty &amp; Comfort (T&amp;C)</strong>. This policy explains what data is processed, how your Safe ID works, and how records are maintained for emergency safety and lawful compliance.
+      The app checks quietly for updates in the background and periodically removes stale temporary caches and excess map tiles without deleting your Safe ID, contacts, or Medical card.
     </p>
 
-    <h2>1. Safe Route Identity &amp; ID Continuity</h2>
-    <ul>
-      <li>You do not need a phone number or SIM card to use T&amp;C Life Line. Each device receives an anonymous session and a Safe Route ID (<code>SR-XXXXX</code>), plus an optional Display Name you enter.</li>
-      <li>To prevent contacts from getting stuck messaging an old ID after an app reinstall or data reset, you may optionally set a <strong>Recovery PIN</strong>. Only an irreversible cryptographic SHA-256 hash of your PIN is stored; the PIN itself is never stored in plain text.</li>
-      <li>Contacts who previously saved or messaged your ID can view its lifecycle status (Active, Idle, Inactive, or Moved to a New ID) so emergency communication is never lost.</li>
-    </ul>
-
-    <h2>2. Location &amp; Medical ICE Card</h2>
-    <ul>
-      <li><strong>GPS Location:</strong> Accessed only when you request navigation, tap Locate, share a location pin, stream live location to a connected peer, or trigger an SOS alert.</li>
-      <li><strong>Medical ICE Card:</strong> Stored locally on your device (<code>localStorage</code>) and transmitted only when you explicitly trigger an SOS alert with Medical ID attachment enabled.</li>
-    </ul>
-
-    <h2>3. Communications, Media &amp; Operational Logging</h2>
-    <ul>
-      <li>Messages, voice notes, shared files, call history metadata (caller, callee, timestamps, call status), and SOS emergency coordinates are stored securely on our Supabase backend to deliver real-time communication and background push notifications.</li>
-      <li>Uploaded voice notes and shared files are stored in private storage buckets accessible only via short-lived signed URLs to the sender and intended recipient (or authorized compliance review).</li>
-      <li>For platform security, abuse prevention, and emergency accountability, session timestamps, device/browser user-agent metadata, and network IP metadata may be logged upon session start.</li>
-    </ul>
-
-    <h2>4. Lawful Compliance, Police &amp; Court Requests</h2>
+    <h2>8. Grievance Officer, Lawful Notices &amp; Governing Law</h2>
     <p>
-      Because T&amp;C Life Line handles emergency alerts and real-time communications, relevant account continuity records, SOS triggers, communication logs, call logs, and session/IP audit metadata are retained securely and may be accessed by strictly authorized administrators solely to:
-    </p>
-    <ul>
-      <li>Investigate platform abuse, fraud, or critical safety threats; and</li>
-      <li>Comply with valid legal processes, court orders, subpoenas, or lawful requests from police and government authorities.</li>
-    </ul>
-    <p>
-      Every administrative access or export inside the Compliance Report Center requires multi-step administrator verification, mandatory administrator GPS capture, and writes an immutable entry to our internal Chain-of-Custody Audit Log.
-    </p>
-
-    <h2>5. Third-Party Services</h2>
-    <ul>
-      <li><strong>Supabase:</strong> Authentication, database, real-time messaging, private media storage, and Web Push delivery.</li>
-      <li><strong>OpenStreetMap / Photon / Nominatim / OSRM / Overpass:</strong> Map tiles, place search, driving routes, and nearby emergency services.</li>
-    </ul>
-
-    <h2>6. Your Controls &amp; Contact</h2>
-    <p>
-      You can update your Display Name, rotate your Safe ID, manage your Medical ICE Card, or clear local history anytime from <strong>Home &rarr; Settings</strong>. For privacy inquiries or lawful compliance requests, contact:
+      In accordance with the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, grievances, abuse reports, or lawful law-enforcement requests may be directed to:
     </p>
     <p>
-      <strong>Developer / Compliance Contact:</strong> Murali Manohar<br>
-      <strong>Email:</strong> <a href="mailto:muralimanohar.in@gmail.com" style="color:var(--accent);">muralimanohar.in@gmail.com</a>
+      <strong>Grievance &amp; Compliance Officer:</strong> Murali Manohar<br>
+      <strong>Email:</strong> <a href="mailto:muralimanohar.in@gmail.com" style="color:var(--accent);">muralimanohar.in@gmail.com</a><br>
+      <strong>Response Timeline:</strong> Complaints are acknowledged within 24 hours and acted upon within 15 days (or faster for urgent emergency/CSAM/legal notices).
+    </p>
+    <p class="muted">
+      These terms are governed by the laws of India, with exclusive jurisdiction of courts in Hyderabad, Telangana, without limiting mandatory statutory rights or regulatory compliance obligations in any other applicable jurisdiction.
     </p>
   </main>
 </body>
