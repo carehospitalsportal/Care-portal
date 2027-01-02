@@ -1,4 +1,4 @@
-const CACHE_NAME = "tc-lifeline-shell-v18";
+const CACHE_NAME = "tc-lifeline-shell-v19";
 const TILE_CACHE = "tc-lifeline-tiles-v2";
 const MAX_TILES = 150;
 
@@ -6,9 +6,9 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./privacy.html",
-  "./css/style.css?v=16",
-  "./js/config.js?v=16",
-  "./js/app.js?v=16",
+  "./css/style.css?v=19",
+  "./js/config.js?v=19",
+  "./js/app.js?v=19",
   "./manifest.json",
   "./android-chrome-192x192.png"
 ];
@@ -121,7 +121,7 @@ self.addEventListener("notificationclick", (event) => {
 });
 
 /* =========================================================
-   FETCH HANDLER
+   FETCH HANDLER (EXCLUDES REPORT CENTER & LIVE APIS)
 ========================================================= */
 
 self.addEventListener("fetch", (event) => {
@@ -132,6 +132,7 @@ self.addEventListener("fetch", (event) => {
 
   if (
     req.cache === "no-store" ||
+    url.pathname.endsWith("/report.html") ||
     url.hostname.includes("supabase.co") ||
     url.hostname.includes("photon.komoot.io") ||
     url.hostname.includes("nominatim.openstreetmap.org") ||
