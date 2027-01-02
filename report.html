@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>T&amp;C LIFE LINE — Compliance &amp; Audit Report Center</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    :root {
+      --bg-main: #f5f5f7;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-sub: #ebebef;
+      --text-main: #1d1d1f;
+      --text-sub: #6e6e73;
+      --border-color: rgba(0, 0, 0, 0.1);
+    }
+    .dark {
+      --bg-main: #000000;
+      --bg-card: rgba(28, 28, 30, 0.9);
+      --bg-sub: #1c1c1e;
+      --text-main: #f5f5f7;
+      --text-sub: #a1a1a6;
+      --border-color: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+    .apple-card {
+      background-color: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+    }
+    .field-input {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 11px;
+      font-size: 12px;
+      background-color: var(--bg-sub);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      outline: none;
+    }
+    .field-input:focus { border-color: #0071e3; }
+    .hdr-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-sub);
+      color: var(--text-sub);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .filter-pill.active {
+      background-color: #0071e3;
+      border-color: #0071e3;
+      color: #ffffff;
+    }
+    .report-sheet {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    .report-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 640px) {
+      .report-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+      body > *:not(#compliance-export-modal) { display: none !important; }
+      #compliance-export-modal {
+        position: static !important; display: block !important;
+        background: #ffffff !important; padding: 0 !important; overflow: visible !important;
+      }
+      #compliance-export-card {
+        max-width: 100% !important; width: 100% !important; max-height: none !important;
+        overflow: visible !important; background: #ffffff !important;
+        border: none !important; box-shadow: none !important; padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+      .report-sheet { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      .report-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    }
+  </style>
+</head>
+<body class="p-2.5 sm:p-5 lg:p-6">
+
+  <!-- TWO-STEP LOCK GATE (NAME + MANDATORY GPS + SERVER PASSWORD) -->
+  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: var(--bg-main);">
+    <div class="apple-card max-w-sm w-full p-5 sm:p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-blue-600/15 text-blue-500 border border-blue-500/30 flex items-center justify-center text-xl mx-auto">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div>
+        <h1 class="text-base font-extrabold">T&amp;C Life Line Compliance Center</h1>
+        <p class="text-xs mt-1" style="color: var(--text-sub);">Authorized Admin Access • Location Permission Required</p>
+      </div>
+
+      <div id="session-notice" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/35 text-[11px] font-semibold text-amber-600 dark:text-amber-400"></div>
+
+      <div id="force-login-alert" class="hidden p-3 rounded-xl bg-red-500/12 border border-red-500/40 text-left text-[11px] space-y-1 text-red-600 dark:text-red-400">
+        <div class="font-extrabold flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span>Security Alert Dispatched</span>
+        </div>
+        <p class="leading-relaxed">Detected force login or wrong key entries. Security alert was dispatched to admin.</p>
+        <p id="lockout-countdown-label" class="font-mono font-bold text-[10.5px]"></p>
+      </div>
+
+      <form id="pin-form" autocomplete="off" class="space-y-3 text-left">
+        <div id="step-name-wrap" class="space-y-2.5">
+          <div>
+            <label for="admin-name-input" class="block text-[10.5px] font-bold mb-1" style="color: var(--text-sub);">Step 1 • Enter Your Name</label>
+            <input
+              type="text"
+              id="admin-name-input"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              readonly
+              onfocus="this.removeAttribute('readonly')"
+              placeholder="Enter admin name"
+              class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+              style="background-color: var(--bg-sub); color: var(--text-main); border: 1px solid var(--border-color);"
+              required
+            >
+          </div>
+          <button id="continue-name-btn" type="button" onclick="proceedToPasswordStep()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md transition-all disabled:opacity-50">
+            <span>Allow Location &amp; Continue</span> <i class="fa-solid fa-location-dot ml-1.5 text-[11px]"></i>
+          </button>
+        </div>
+
+        <div id="step-pass-wrap" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between px-3 py-1.5 rounded-xl border text-[11px]" style="background-color: var(--bg-sub); border-color: var(--border-color);">
+            <span class="font-semibold truncate" style="color: var(--text-sub);">
+              <i class="fa-regular fa-user text-blue-500 mr-1.5"></i>Admin: <b id="entered-name-badge" style="color: var(--text-main);">—</b>
+              <span class="ml-1.5 text-[10px] text-emerald-500 font-bold"><i class="fa-solid fa-location-dot"></i> Verified</span>
+            </span>
+            <button type="button" onclick="backToNameStep()" class="text-[10.5px] font-bold text-blue-500 hover:underline ml-2">Change</button>
+          </div>
+
+          <div class="relative">
+            <input
+              type="password"
+              id="pin-input"
+              autocomplete="new-password"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              readonly
+              onfocus="this.removeAttribute('readonly')"
+              placeholder="Enter Strong Password"
+              class="w-full pl-4 pr-10 py-2.5 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+              style="background-color: var(--bg-sub); color: var(--text-main); border: 1px solid var(--border-color);"
+              required
+            >
+            <button type="button" onclick="togglePassVisibility('pin-input', 'pin-eye-icon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs" style="color: var(--text-sub);">
+              <i id="pin-eye-icon" class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+
+          <button id="unlock-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md transition-all disabled:opacity-50">
+            <i class="fa-solid fa-unlock mr-1.5 text-[11px]"></i> Unlock Compliance Portal
+          </button>
+        </div>
+
+        <p id="pin-error" class="hidden text-xs font-bold text-red-500 text-center leading-relaxed"></p>
+      </form>
+
+      <div class="pt-2 border-t space-y-2.5" style="border-color: var(--border-color);">
+        <button type="button" onclick="launchDemoMode()" class="w-full py-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 hover:border-blue-500/40" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);">
+          <i class="fa-solid fa-display text-blue-500"></i>
+          <span>Launch Demo Preview (Sample Dossier)</span>
+        </button>
+        <a href="./index.html" class="inline-block text-[11px] font-semibold text-blue-500 hover:underline">← Back to T&amp;C Life Line</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN COMPLIANCE DASHBOARD -->
+  <div id="dashboard-root" class="hidden max-w-6xl mx-auto space-y-3.5 sm:space-y-4">
+
+    <div id="demo-banner" class="hidden apple-card p-3 sm:p-3.5 border border-blue-500/45 bg-blue-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 text-xs">
+        <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase">DEMO PREVIEW</span>
+        <span class="font-semibold">Showing sample Life Line user, SOS, call &amp; session records. Live records are isolated.</span>
+      </div>
+      <button type="button" onclick="exitToLockScreen()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">
+        <i class="fa-solid fa-right-from-bracket mr-1"></i> Exit Demo
+      </button>
+    </div>
+
+    <!-- Header -->
+    <header class="apple-card p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex items-center justify-between gap-3 min-w-0">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm sm:text-base font-black shadow-sm flex-shrink-0">
+            <i class="fa-solid fa-scale-balanced"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-extrabold truncate">T&amp;C Life Line — Compliance &amp; Audit Center</h1>
+              <span id="header-demo-pill" class="hidden px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 border border-blue-500/30 text-[10px] font-black uppercase">Sample</span>
+              <span id="header-admin-pill" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-[10px] font-black truncate"></span>
+            </div>
+            <p id="last-updated-label" class="text-[10.5px] sm:text-[11px] truncate" style="color: var(--text-sub);">Ready</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-start lg:justify-end">
+        <span id="session-timer-pill" class="hdr-btn border font-mono" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-sub);" title="Auto-logout idle timer">
+          <i class="fa-regular fa-clock text-blue-500 text-[10px]"></i>
+          <span id="session-timer-text">05:00</span>
+        </span>
+        <button id="btn-security-modal" type="button" onclick="openSecurityModal()" class="hdr-btn border" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);">
+          <i class="fa-solid fa-key text-blue-500 text-[10px]"></i> <span>Security</span>
+        </button>
+        <a href="./index.html" class="hdr-btn border" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);">
+          <i class="fa-solid fa-house text-blue-500 text-[10px]"></i> <span>Life Line</span>
+        </a>
+        <button id="btn-refresh-data" type="button" onclick="loadOverview()" class="hdr-btn bg-blue-600 hover:bg-blue-500 text-white shadow-sm">
+          <i id="sync-icon" class="fa-solid fa-arrows-rotate text-[10px]"></i> <span>Refresh</span>
+        </button>
+        <button type="button" onclick="toggleTheme()" class="w-8 h-8 rounded-xl border flex items-center justify-center text-xs" style="background-color: var(--bg-sub); border-color: var(--border-color);" title="Theme">
+          <i class="theme-icon-el fa-solid fa-moon text-blue-500"></i>
+        </button>
+        <button type="button" onclick="exitToLockScreen('Logged out safely.')" class="hdr-btn border text-red-500" style="background-color: var(--bg-sub); border-color: var(--border-color);">
+          <i class="fa-solid fa-lock text-[10px]"></i> <span id="lock-btn-label">Lock</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+      <div class="apple-card p-3.5 sm:p-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-sub);">Registered Safe IDs</p>
+        <p id="kpi-users" class="text-xl sm:text-2xl font-black text-blue-500 mt-1">-</p>
+        <p id="kpi-users-active" class="text-[10.5px] mt-0.5" style="color: var(--text-sub);">0 active</p>
+      </div>
+      <div class="apple-card p-3.5 sm:p-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-sub);">Messages &amp; Media</p>
+        <p id="kpi-msgs" class="text-xl sm:text-2xl font-black text-emerald-500 mt-1">-</p>
+        <p class="text-[10.5px] mt-0.5" style="color: var(--text-sub);">Text, Voice, Pins, Files</p>
+      </div>
+      <div class="apple-card p-3.5 sm:p-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-sub);">SOS Alerts Logged</p>
+        <p id="kpi-sos" class="text-xl sm:text-2xl font-black text-red-500 mt-1">-</p>
+        <p class="text-[10.5px] mt-0.5" style="color: var(--text-sub);">GPS + Medical Events</p>
+      </div>
+      <div class="apple-card p-3.5 sm:p-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-sub);">Voice Calls Logged</p>
+        <p id="kpi-calls" class="text-xl sm:text-2xl font-black text-amber-500 mt-1">-</p>
+        <p class="text-[10.5px] mt-0.5" style="color: var(--text-sub);">Answered, Missed &amp; Declined</p>
+      </div>
+    </section>
+
+    <!-- Case Lookup & Filter Bar -->
+    <section class="apple-card p-3.5 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="switchView('registry', this)" class="filter-pill active">User Registry &amp; SOS</button>
+          <button type="button" onclick="switchView('dossier', this)" id="tab-dossier-btn" class="filter-pill">Active Dossier</button>
+          <button type="button" onclick="switchView('audit', this)" class="filter-pill">Chain-of-Custody Audit</button>
+        </div>
+
+        <form id="case-search-form" class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <input id="lookup-query" type="text" placeholder="Search SR-XXXXX or Name..." class="field-input sm:w-52">
+          <input id="lookup-from" type="date" class="field-input w-32" title="From date">
+          <input id="lookup-to" type="date" class="field-input w-32" title="To date">
+          <button type="submit" class="hdr-btn bg-blue-600 hover:bg-blue-500 text-white px-4">
+            <i class="fa-solid fa-magnifying-glass text-[10px]"></i> Lookup
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 1: REGISTRY & RECENT SOS -->
+    <section id="view-registry" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+      <div class="apple-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-500">Registered Safe IDs</h2>
+          <span id="users-count-label" class="text-[10.5px]" style="color: var(--text-sub);">—</span>
+        </div>
+        <div id="registry-users-list" class="space-y-2 max-h-[460px] overflow-y-auto text-xs"></div>
+      </div>
+
+      <div class="apple-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-red-500">Recent SOS Emergency Logs</h2>
+          <span class="text-[10.5px]" style="color: var(--text-sub);">Immutable GPS History</span>
+        </div>
+        <div id="registry-sos-list" class="space-y-2 max-h-[460px] overflow-y-auto text-xs"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: USER LEGAL DOSSIER -->
+    <section id="view-dossier" class="hidden space-y-3.5">
+      <div id="dossier-content" class="apple-card p-6 text-center text-xs" style="color: var(--text-sub);">
+        Select any user from the Registry or search a <code>SR-XXXXX</code> ID above to view their full compliance dossier.
+      </div>
+    </section>
+
+    <!-- VIEW 3: ADMIN CHAIN-OF-CUSTODY AUDIT LOG -->
+    <section id="view-audit" class="hidden apple-card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-500">Chain-of-Custody &amp; Admin Audit Log</h2>
+        <span class="text-[10.5px]" style="color: var(--text-sub);">Every login, lookup &amp; report export</span>
+      </div>
+      <div id="audit-log-list" class="space-y-2 max-h-[520px] overflow-y-auto text-xs"></div>
+    </section>
+
+  </div>
+
+  <!-- OFFICIAL POLICE / COURT COMPLIANCE EXPORT MODAL -->
+  <div id="compliance-export-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-2.5 sm:p-5 bg-black/65 backdrop-blur-md overflow-y-auto" onclick="if(event.target===this) closeExportModal()">
+    <div id="compliance-export-card" class="apple-card max-w-3xl w-full p-3.5 sm:p-5 shadow-2xl my-auto max-h-[94dvh] overflow-y-auto space-y-3.5">
+      <div class="no-print space-y-2.5 pb-3 border-b" style="border-color: var(--border-color);">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold">Law Enforcement &amp; Court Compliance Export</h2>
+            <p class="text-[10.5px]" style="color: var(--text-sub);">Enter Case / Officer reference before saving PDF or PNG</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="downloadCompliancePng(this)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold"><i class="fa-solid fa-image mr-1"></i> PNG</button>
+            <button type="button" onclick="printCompliancePdf()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold"><i class="fa-solid fa-file-pdf mr-1"></i> PDF</button>
+            <button type="button" onclick="copyComplianceText(this)" class="px-3 py-1.5 rounded-xl border text-[11px] font-bold" style="background-color: var(--bg-sub); border-color: var(--border-color);"><i class="fa-regular fa-copy text-blue-500 mr-1"></i> Copy</button>
+            <button type="button" onclick="closeExportModal()" class="w-7 h-7 rounded-full flex items-center justify-center text-xs" style="background-color: var(--bg-sub);"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="export-case-ref" type="text" oninput="refreshExportSheet()" placeholder="Case / FIR / Warrant Ref (e.g., Cr.No 142/2027)" class="field-input">
+          <input id="export-officer-note" type="text" oninput="refreshExportSheet()" placeholder="Requesting Officer / Court Name" class="field-input">
+        </div>
+      </div>
+
+      <div id="compliance-report-sheet" class="report-sheet"></div>
+    </div>
+  </div>
+
+  <!-- SECURITY & ADMIN MANAGEMENT MODAL -->
+  <div id="security-modal" class="hidden fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-md overflow-y-auto" onclick="if(event.target===this) closeSecurityModal()">
+    <div class="apple-card max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-4 my-auto max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: var(--border-color);">
+        <div>
+          <h2 class="text-sm font-extrabold">Admin Security &amp; Access Setup</h2>
+          <p class="text-[10.5px]" style="color: var(--text-sub);">Generate SQL to Reset Password or Add Admin</p>
+        </div>
+        <button type="button" onclick="closeSecurityModal()" class="w-7 h-7 rounded-full flex items-center justify-center text-xs" style="background-color: var(--bg-sub);"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="sec-verify-form" autocomplete="off" class="space-y-2.5 text-xs">
+        <label class="block text-[11px] font-bold" style="color: var(--text-sub);">Enter Current Lock-Screen Password</label>
+        <div class="relative">
+          <input id="sec-current-pass" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Current password" class="field-input pr-9" required>
+          <button type="button" onclick="togglePassVisibility('sec-current-pass', 'sec-cur-eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs" style="color: var(--text-sub);">
+            <i id="sec-cur-eye" class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+        <p id="sec-verify-err" class="hidden text-[11px] font-bold text-red-500"></p>
+        <button id="sec-verify-btn" type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Verify Current Password</button>
+      </form>
+
+      <div id="sec-unlocked-tools" class="hidden space-y-3 text-xs">
+        <div class="p-3 rounded-xl border space-y-2" style="background-color: var(--bg-sub); border-color: var(--border-color);">
+          <b class="text-emerald-500">Add / Update Admin SQL Generator (Run in Supabase SQL Editor)</b>
+          <input id="sec-new-name" type="text" placeholder="Admin Name (e.g., Murali)" class="field-input">
+          <input id="sec-new-admin-pass" type="text" placeholder="Strong Password (10+ chars)" class="field-input">
+          <textarea id="sec-sql-out" rows="3" readonly class="field-input font-mono text-[10.5px]" placeholder="Generated SQL for Supabase admin_users table..."></textarea>
+          <button type="button" onclick="generateAdminSql(this)" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold">Generate &amp; Copy SQL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/config.js"></script>
+  <script>
+    const CONFIG = window.SAFE_ROUTE_CONFIG || {};
+    const ADMIN_FN_URL = CONFIG.SUPABASE_URL ? `${CONFIG.SUPABASE_URL}/functions/v1/admin-report` : "";
+
+    // Fallback admin credentials for Demo / Email alert verification (Server verifies against admin_users table)
+    const AUTHORIZED_ADMINS = [
+      { label: 'Murali', nameHash: '3bbed2548efb20dd33dd492ae84fb72544025ed71c961ef3d614db9ea08f477f', passHash: '0b628832bf674f8994a7ab744628fe48d29c0eb0dfb5885113d8a2a164e7f108' }
+    ];
+    const ADMIN_ALERT_EMAIL = 'muralimanohar.in@gmail.com';
+    const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${encodeURIComponent(ADMIN_ALERT_EMAIL)}`;
+
+    const MAX_FAILED_ATTEMPTS = 2;
+    const LOCKOUT_MS = 5 * 60 * 1000;
+    const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000;
+    const MAX_SESSION_MS = 20 * 60 * 1000;
+
+    const FAIL_COUNT_KEY = 'tc_ll_fail_count';
+    const ATTEMPT_LOG_KEY = 'tc_ll_attempt_log';
+    const LOCK_UNTIL_KEY = 'tc_ll_lock_until';
+    const SESS_TOKEN_KEY = 'tc_ll_admin_token';
+    const SESS_NAME_KEY = 'tc_ll_admin_name';
+    const SESS_PH_KEY = 'tc_ll_admin_ph';
+    const SESS_LOC_KEY = 'tc_ll_admin_loc';
+    const SESS_DEMO_KEY = 'tc_ll_demo';
+    const SESS_LAST_ACT_KEY = 'tc_ll_last_act';
+    const SESS_MAX_EXP_KEY = 'tc_ll_max_exp';
+
+    let isDemoMode = false;
+    let adminToken = '';
+    let activeAdminName = '';
+    let activeAdminPassHash = '';
+    let activeAdminLocation = null;
+    let pendingLoginName = '';
+    let pendingUserLocation = null;
+    let activeDossier = null;
+    let sessionTickInterval = null;
+    let lockoutTickInterval = null;
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function fmtIST(iso) {
+      if (!iso) return 'Never';
+      try {
+        return new Date(iso).toLocaleString('en-IN', {
+          timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        }) + ' IST';
+      } catch { return String(iso); }
+    }
+
+    function fmtUTC(iso) {
+      if (!iso) return 'Never';
+      try { return new Date(iso).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'; }
+      catch { return String(iso); }
+    }
+
+    async function sha256Hex(text) {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function togglePassVisibility(inputId, iconId) {
+      const inp = document.getElementById(inputId);
+      const ico = document.getElementById(iconId);
+      if (!inp || !ico) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      ico.className = show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+    }
+
+    function syncThemeIcons(isDark) {
+      document.querySelectorAll('.theme-icon-el').forEach((el) => {
+        el.className = `theme-icon-el ${isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon text-blue-500'}`;
+      });
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('tc_ll_report_theme', isDark ? 'dark' : 'light');
+      syncThemeIcons(isDark);
+    }
+
+    /* Mandatory GPS Location */
+    function getPos(opts) {
+      return new Promise((res, rej) => {
+        if (!('geolocation' in navigator)) rej({ code: 0 });
+        else navigator.geolocation.getCurrentPosition(res, rej, opts);
+      });
+    }
+    async function requestMandatoryLocation(enteredName) {
+      let pos;
+      try { pos = await getPos({ enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }); }
+      catch (e) { if (e?.code === 1) throw e; pos = await getPos({ enableHighAccuracy: false, timeout: 9000, maximumAge: 120000 }); }
+      const lat = Number(pos.coords.latitude.toFixed(6));
+      const lng = Number(pos.coords.longitude.toFixed(6));
+      const accuracy = Math.round(pos.coords.accuracy || 0);
+      let area = 'Coordinates Verified';
+      try {
+        const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);
+        if (r.ok) {
+          const d = await r.json();
+          area = [d.locality || d.city, d.principalSubdivision, d.countryName].filter(Boolean).join(', ') || area;
+        }
+      } catch {}
+      return {
+        nameKey: enteredName.trim().toLowerCase(),
+        lat, lng, accuracy, area,
+        gpsText: `${area} (${lat}, ${lng} ±${accuracy}m)`,
+        mapsUrl: `https://maps.google.com/?q=${lat},${lng}`
+      };
+    }
+
+    async function callAdminApi(payload) {
+      if (!ADMIN_FN_URL) throw new Error('Configure SUPABASE_URL in js/config.js');
+      const res = await fetch(ADMIN_FN_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': CONFIG.SUPABASE_ANON_KEY || '',
+          ...(adminToken ? { 'x-admin-token': adminToken } : {})
+        },
+        body: JSON.stringify({
+          ...payload,
+          gpsText: activeAdminLocation?.gpsText || pendingUserLocation?.gpsText || '',
+          mapsUrl: activeAdminLocation?.mapsUrl || pendingUserLocation?.mapsUrl || ''
+        })
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.status === 401 && adminToken) {
+        exitToLockScreen('Admin session expired.');
+        throw new Error('Session expired');
+      }
+      if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      return json;
+    }
+
+    async function sendEmailAlert(eventType, details = {}) {
+      try {
+        await fetch(FORMSUBMIT_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            _subject: `[T&C Life Line Compliance] ${eventType}`,
+            _template: 'table',
+            _captcha: 'false',
+            Event: eventType,
+            Actor: details.actor || activeAdminName || 'Lock Screen',
+            Time_IST: fmtIST(new Date().toISOString()),
+            GPS: details.gpsText || activeAdminLocation?.gpsText || pendingUserLocation?.gpsText || 'N/A',
+            Map: details.mapsUrl || activeAdminLocation?.mapsUrl || pendingUserLocation?.mapsUrl || 'N/A',
+            Summary: details.summary || ''
+          })
+        });
+      } catch {}
+    }
+
+    /* 2-Strike Lockout */
+    function isLockoutActive() {
+      const until = Number(localStorage.getItem(LOCK_UNTIL_KEY) || 0);
+      if (until > Date.now()) return until;
+      if (until > 0) {
+        localStorage.removeItem(LOCK_UNTIL_KEY);
+        localStorage.removeItem(ATTEMPT_LOG_KEY);
+        localStorage.setItem(FAIL_COUNT_KEY, '0');
+      }
+      return 0;
+    }
+
+    function updateLockoutUI() {
+      clearInterval(lockoutTickInterval);
+      const alertBox = document.getElementById('force-login-alert');
+      const tick = () => {
+        const until = isLockoutActive();
+        const disabled = Boolean(until);
+        ['admin-name-input','continue-name-btn','pin-input','unlock-submit-btn'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = disabled;
+        });
+        if (!until) { alertBox.classList.add('hidden'); clearInterval(lockoutTickInterval); return; }
+        const rem = Math.ceil((until - Date.now()) / 1000);
+        alertBox.classList.remove('hidden');
+        document.getElementById('lockout-countdown-label').textContent =
+          `Login locked • Retry in ${String(Math.floor(rem / 60)).padStart(2,'0')}:${String(rem % 60).padStart(2,'0')}`;
+      };
+      tick();
+      if (isLockoutActive()) lockoutTickInterval = setInterval(tick, 1000);
+    }
+
+    async function recordFailedAttempt(name, reason, loc) {
+      let log = [];
+      try { log = JSON.parse(localStorage.getItem(ATTEMPT_LOG_KEY) || '[]'); } catch {}
+      log.push({ name, reason, at: new Date().toISOString() });
+      localStorage.setItem(ATTEMPT_LOG_KEY, JSON.stringify(log));
+      const errEl = document.getElementById('pin-error');
+      if (log.length >= MAX_FAILED_ATTEMPTS) {
+        localStorage.setItem(LOCK_UNTIL_KEY, String(Date.now() + LOCKOUT_MS));
+        errEl.classList.add('hidden');
+        backToNameStep();
+        await sendEmailAlert('LIFELINE_2_STRIKE_LOCKOUT', {
+          actor: name,
+          gpsText: loc?.gpsText,
+          mapsUrl: loc?.mapsUrl,
+          summary: `2 failed attempts: ${log.map(a => `${a.name} (${a.reason})`).join(', ')}`
+        });
+        updateLockoutUI();
+      } else {
+        errEl.textContent = `${reason}. (1 attempt left before 5-min lockout & alert.)`;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    /* Step 1 -> Step 2 */
+    window.proceedToPasswordStep = async function () {
+      if (isLockoutActive()) return updateLockoutUI();
+      const rawName = document.getElementById('admin-name-input').value.trim();
+      const btn = document.getElementById('continue-name-btn');
+      const errEl = document.getElementById('pin-error');
+      if (rawName.length < 2) { errEl.textContent = 'Enter your name.'; errEl.classList.remove('hidden'); return; }
+
+      errEl.classList.add('hidden');
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Checking GPS &amp; Admin...';
+
+      let loc;
+      try { loc = await requestMandatoryLocation(rawName); }
+      catch {
+        errEl.textContent = 'Location access is mandatory for compliance login. Please allow location and retry.';
+        errEl.classList.remove('hidden');
+        btn.disabled = false; btn.innerHTML = oldHtml;
+        return;
+      }
+
+      try {
+        let authorizedLabel = '';
+        if (ADMIN_FN_URL) {
+          const check = await callAdminApi({ action: 'verify_name', adminName: rawName });
+          if (check.authorized) authorizedLabel = check.label || rawName;
+        } else {
+          const h = await sha256Hex(rawName.toLowerCase());
+          const m = AUTHORIZED_ADMINS.find((a) => a.nameHash === h);
+          if (m) authorizedLabel = m.label;
+        }
+
+        if (!authorizedLabel) {
+          await recordFailedAttempt(rawName, 'Unauthorized user', loc);
+          btn.disabled = false; btn.innerHTML = oldHtml;
+          return;
+        }
+
+        pendingLoginName = rawName;
+        pendingUserLocation = loc;
+        document.getElementById('entered-name-badge').textContent = authorizedLabel;
+        document.getElementById('step-name-wrap').classList.add('hidden');
+        document.getElementById('step-pass-wrap').classList.remove('hidden');
+        document.getElementById('pin-input').focus();
+      } catch (err) {
+        errEl.textContent = err.message || 'Verification failed.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.innerHTML = oldHtml;
+      }
+    };
+
+    window.backToNameStep = function () {
+      pendingLoginName = ''; pendingUserLocation = null;
+      document.getElementById('pin-error').classList.add('hidden');
+      document.getElementById('step-pass-wrap').classList.add('hidden');
+      document.getElementById('step-name-wrap').classList.remove('hidden');
+      document.getElementById('admin-name-input').value = '';
+      document.getElementById('pin-input').value = '';
+    };
+
+    document.getElementById('admin-name-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); proceedToPasswordStep(); }
+    });
+
+    document.getElementById('pin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isLockoutActive()) return updateLockoutUI();
+      const pass = document.getElementById('pin-input').value.trim();
+      if (!pass || !pendingLoginName || !pendingUserLocation) return;
+
+      try {
+        const res = await callAdminApi({ action: 'login', adminName: pendingLoginName, password: pass });
+        unlockDashboard(false, res.label, res.token, res.passHash, pendingUserLocation);
+      } catch {
+        document.getElementById('pin-input').value = '';
+        await recordFailedAttempt(pendingLoginName, 'Incorrect password', pendingUserLocation);
+      }
+    });
+
+    /* Session Watchdog */
+    function touchActivity() {
+      if (!document.getElementById('dashboard-root').classList.contains('hidden')) {
+        sessionStorage.setItem(SESS_LAST_ACT_KEY, String(Date.now()));
+      }
+    }
+    ['pointerdown','keydown','scroll','touchstart'].forEach((ev) => window.addEventListener(ev, touchActivity, { passive: true }));
+
+    function startSessionWatchdog() {
+      clearInterval(sessionTickInterval);
+      const tick = () => {
+        if (document.getElementById('dashboard-root').classList.contains('hidden')) return clearInterval(sessionTickInterval);
+        const now = Date.now();
+        const idleRem = INACTIVITY_TIMEOUT_MS - (now - Number(sessionStorage.getItem(SESS_LAST_ACT_KEY) || now));
+        const maxRem = Number(sessionStorage.getItem(SESS_MAX_EXP_KEY) || now + MAX_SESSION_MS) - now;
+        const rem = Math.min(idleRem, maxRem);
+        if (rem <= 0) return exitToLockScreen('Session ended automatically due to inactivity or timeout.');
+        const sec = Math.ceil(rem / 1000);
+        document.getElementById('session-timer-text').textContent =
+          `${String(Math.floor(sec / 60)).padStart(2,'0')}:${String(sec % 60).padStart(2,'0')}`;
+      };
+      tick();
+      sessionTickInterval = setInterval(tick, 1000);
+    }
+
+    function unlockDashboard(isResume, label, token, passHash, loc) {
+      isDemoMode = false;
+      adminToken = token || sessionStorage.getItem(SESS_TOKEN_KEY) || '';
+      activeAdminName = label || sessionStorage.getItem(SESS_NAME_KEY) || 'Admin';
+      activeAdminPassHash = passHash || sessionStorage.getItem(SESS_PH_KEY) || '';
+      if (loc) {
+        activeAdminLocation = loc;
+      } else {
+        try { activeAdminLocation = JSON.parse(sessionStorage.getItem(SESS_LOC_KEY) || 'null'); }
+        catch { activeAdminLocation = null; }
+      }
+
+      localStorage.removeItem(ATTEMPT_LOG_KEY);
+      localStorage.removeItem(LOCK_UNTIL_KEY);
+      sessionStorage.removeItem(SESS_DEMO_KEY);
+      sessionStorage.setItem(SESS_TOKEN_KEY, adminToken);
+      sessionStorage.setItem(SESS_NAME_KEY, activeAdminName);
+      sessionStorage.setItem(SESS_PH_KEY, activeAdminPassHash);
+      sessionStorage.setItem(SESS_LOC_KEY, JSON.stringify(activeAdminLocation));
+
+      if (!isResume) {
+        const now = Date.now();
+        sessionStorage.setItem(SESS_LAST_ACT_KEY, String(now));
+        sessionStorage.setItem(SESS_MAX_EXP_KEY, String(now + MAX_SESSION_MS));
+        sendEmailAlert('ADMIN_LOGIN_SUCCESS', { actor: activeAdminName, summary: `${activeAdminName} unlocked Life Line Compliance Portal.` });
+      }
+
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('dashboard-root').classList.remove('hidden');
+      document.getElementById('demo-banner').classList.add('hidden');
+      document.getElementById('header-demo-pill').classList.add('hidden');
+      const pill = document.getElementById('header-admin-pill');
+      pill.textContent = `${activeAdminName} • ${activeAdminLocation?.area?.split(',')[0] || 'Verified'}`;
+      pill.classList.remove('hidden');
+      document.getElementById('btn-security-modal').classList.remove('hidden');
+      document.getElementById('btn-refresh-data').classList.remove('hidden');
+      document.getElementById('lock-btn-label').textContent = 'Lock';
+
+      startSessionWatchdog();
+      loadOverview();
+    }
+
+    window.launchDemoMode = function (isResume = false) {
+      isDemoMode = true;
+      adminToken = '';
+      sessionStorage.setItem(SESS_DEMO_KEY, '1');
+      if (!isResume) {
+        const now = Date.now();
+        sessionStorage.setItem(SESS_LAST_ACT_KEY, String(now));
+        sessionStorage.setItem(SESS_MAX_EXP_KEY, String(now + MAX_SESSION_MS));
+      }
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('dashboard-root').classList.remove('hidden');
+      document.getElementById('demo-banner').classList.remove('hidden');
+      document.getElementById('header-demo-pill').classList.remove('hidden');
+      document.getElementById('header-admin-pill').classList.add('hidden');
+      document.getElementById('btn-security-modal').classList.add('hidden');
+      document.getElementById('btn-refresh-data').classList.add('hidden');
+      document.getElementById('lock-btn-label').textContent = 'Exit Demo';
+      startSessionWatchdog();
+      renderDemoOverview();
+    };
+
+    function exitToLockScreen(msg = '') {
+      clearInterval(sessionTickInterval);
+      isDemoMode = false; adminToken = ''; activeDossier = null;
+      [SESS_TOKEN_KEY,SESS_NAME_KEY,SESS_PH_KEY,SESS_LOC_KEY,SESS_DEMO_KEY,SESS_LAST_ACT_KEY,SESS_MAX_EXP_KEY].forEach(k => sessionStorage.removeItem(k));
+      document.getElementById('dashboard-root').classList.add('hidden');
+      document.getElementById('lock-screen').classList.remove('hidden');
+      backToNameStep();
+      const notice = document.getElementById('session-notice');
+      if (msg) { notice.textContent = msg; notice.classList.remove('hidden'); }
+      else notice.classList.add('hidden');
+      updateLockoutUI();
+    }
+
+    /* Views & Data Rendering */
+    function switchView(name, btn) {
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      ['registry','dossier','audit'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name));
+    }
+
+    function renderOverviewData(data) {
+      document.getElementById('kpi-users').textContent = data.kpis.totalUsers;
+      document.getElementById('kpi-users-active').textContent = `${data.kpis.activeUsers} active IDs`;
+      document.getElementById('kpi-msgs').textContent = data.kpis.totalMessages;
+      document.getElementById('kpi-sos').textContent = data.kpis.totalSos;
+      document.getElementById('kpi-calls').textContent = data.kpis.totalCalls;
+      document.getElementById('last-updated-label').textContent = `Synced ${fmtIST(new Date().toISOString())}`;
+
+      renderUsersList(data.recentUsers || []);
+      renderSosList(data.recentSos || []);
+      renderAuditList(data.auditLogs || []);
+    }
+
+    function renderUsersList(users) {
+      document.getElementById('users-count-label').textContent = `${users.length} shown`;
+      const el = document.getElementById('registry-users-list');
+      if (!users.length) { el.innerHTML = `<div class="p-4 text-center" style="color:var(--text-sub)">No users found.</div>`; return; }
+
+      el.innerHTML = users.map(u => {
+        const badge = u.replaced_by_safe_id
+          ? `<span class="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 font-bold text-[10px]">Replaced → ${esc(u.replaced_by_safe_id)}</span>`
+          : (u.is_active !== false
+            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-bold text-[10px]">Active</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-red-500/15 text-red-500 font-bold text-[10px]">Inactive</span>`);
+
+        return `
+          <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2" style="background-color: var(--bg-sub); border-color: var(--border-color);">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <b class="font-mono">${esc(u.safe_id)}</b>
+                <span>${esc(u.display_name || 'No Name')}</span>
+                ${badge}
+              </div>
+              <div class="text-[10.5px]" style="color: var(--text-sub);">Last seen: ${esc(fmtIST(u.last_seen))}</div>
+            </div>
+            <button type="button" onclick="openUserDossier('${esc(u.id)}', '${esc(u.safe_id)}')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[10.5px] font-bold flex-shrink-0">Dossier</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSosList(sosList) {
+      const el = document.getElementById('registry-sos-list');
+      if (!sosList.length) { el.innerHTML = `<div class="p-4 text-center" style="color:var(--text-sub)">No SOS events logged.</div>`; return; }
+
+      el.innerHTML = sosList.map(s => `
+        <div class="p-2.5 rounded-xl border space-y-1" style="background-color: var(--bg-sub); border-color: var(--border-color);">
+          <div class="flex items-center justify-between gap-2">
+            <b>🚨 ${esc(s.sender_safe_id)} → ${esc(s.receiver_safe_id || 'Unknown')}</b>
+            <button type="button" onclick="openUserDossier('${esc(s.sender_id)}', '${esc(s.sender_safe_id)}')" class="text-blue-500 font-bold hover:underline">Open Dossier</button>
+          </div>
+          <div class="text-[10.5px]" style="color: var(--text-sub);">
+            ${esc(fmtIST(s.created_at))} • GPS: <a target="_blank" rel="noopener" class="text-blue-500 underline" href="https://maps.google.com/?q=${s.latitude},${s.longitude}">${s.latitude}, ${s.longitude}</a>
+            ${s.battery_pct !== null && s.battery_pct !== undefined ? ` • 🔋 ${s.battery_pct}%` : ''}
+          </div>
+          ${s.medical_snapshot ? `<div class="text-[10.5px] text-amber-500">Medical: ${esc(s.medical_snapshot)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderAuditList(logs) {
+      const el = document.getElementById('audit-log-list');
+      if (!logs.length) { el.innerHTML = `<div class="p-4 text-center" style="color:var(--text-sub)">No audit records yet.</div>`; return; }
+      el.innerHTML = logs.map(a => `
+        <div class="p-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-1.5" style="background-color: var(--bg-sub); border-color: var(--border-color);">
+          <div>
+            <b>${esc(a.event)}</b> • Actor: <b>${esc(a.actor)}</b> ${a.target_safe_id ? `• Target: <code>${esc(a.target_safe_id)}</code>` : ''} ${a.case_ref ? `• Case: <b>${esc(a.case_ref)}</b>` : ''}
+            <div class="text-[10.5px]" style="color: var(--text-sub);">${esc(a.summary || '')}</div>
+          </div>
+          <div class="text-right text-[10px] font-mono" style="color: var(--text-sub);">
+            <div>${esc(fmtIST(a.created_at))}</div>
+            <div>IP: ${esc(a.ip_address || 'N/A')}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadOverview() {
+      if (isDemoMode) return renderDemoOverview();
+      const icon = document.getElementById('sync-icon');
+      icon?.classList.add('fa-spin');
+      try {
+        const data = await callAdminApi({ action: 'overview' });
+        renderOverviewData(data);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        icon?.classList.remove('fa-spin');
+      }
+    }
+
+    document.getElementById('case-search-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = document.getElementById('lookup-query').value.trim();
+      if (isDemoMode) {
+        openUserDossier('demo-uid-1', 'SR-DEMO9');
+        return;
+      }
+      try {
+        const res = await callAdminApi({ action: 'search_users', query: q });
+        renderUsersList(res.users || []);
+        switchView('registry', document.querySelector('.filter-pill'));
+      } catch (err) { alert(err.message); }
+    });
+
+    window.openUserDossier = async function (userId, safeId) {
+      if (isDemoMode) {
+        activeDossier = buildDemoDossier();
+        renderDossierView(activeDossier);
+        switchView('dossier', document.getElementById('tab-dossier-btn'));
+        return;
+      }
+      try {
+        const fromDate = document.getElementById('lookup-from').value;
+        const toDate = document.getElementById('lookup-to').value;
+        const data = await callAdminApi({ action: 'get_dossier', userId, safeId, fromDate, toDate });
+        activeDossier = data;
+        renderDossierView(data);
+        switchView('dossier', document.getElementById('tab-dossier-btn'));
+      } catch (err) { alert(err.message); }
+    };
+
+    function renderDossierView(d) {
+      const u = d.user;
+      const box = document.getElementById('dossier-content');
+      box.className = 'space-y-3.5 text-left';
+
+      box.innerHTML = `
+        <div class="apple-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1 text-xs">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-base font-black font-mono">${esc(u.safe_id)}</span>
+              <span class="font-bold">${esc(u.display_name || 'No Display Name')}</span>
+              ${u.replaced_by_safe_id ? `<span class="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 font-bold text-[10px]">Replaced → ${esc(u.replaced_by_safe_id)}</span>` : ''}
+            </div>
+            <div style="color:var(--text-sub);">UUID: <code>${esc(u.id)}</code> • Created: ${esc(fmtIST(u.created_at))} • Last Seen: ${esc(fmtIST(u.last_seen))}</div>
+            <div style="color:var(--text-sub);">Recovery PIN Protected: <b>${u.recovery_hash ? 'Yes' : 'No'}</b> • Last Agent: ${esc(u.last_user_agent || 'N/A')}</div>
+          </div>
+          <button type="button" onclick="openExportModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex-shrink-0">
+            <i class="fa-solid fa-file-shield mr-1.5"></i> Generate Official Court / Police PDF
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+          <div class="apple-card p-4 space-y-2 text-xs">
+            <h3 class="font-extrabold uppercase text-[11px] text-blue-500">Session &amp; IP History (${d.sessions.length})</h3>
+            <div class="max-h-56 overflow-y-auto space-y-1.5">
+              ${d.sessions.length ? d.sessions.map(s => `
+                <div class="p-2 rounded-lg border" style="background:var(--bg-sub); border-color:var(--border-color);">
+                  <b>IP: ${esc(s.ip_address || 'Client-Logged')}</b> • ${esc(s.platform || '')}
+                  <div class="text-[10.5px]" style="color:var(--text-sub);">${esc(fmtIST(s.created_at))} (${esc(fmtUTC(s.created_at))})</div>
+                </div>
+              `).join('') : '<div style="color:var(--text-sub)">No session logs.</div>'}
+            </div>
+          </div>
+
+          <div class="apple-card p-4 space-y-2 text-xs">
+            <h3 class="font-extrabold uppercase text-[11px] text-red-500">SOS Emergency Logs (${d.sosLogs.length})</h3>
+            <div class="max-h-56 overflow-y-auto space-y-1.5">
+              ${d.sosLogs.length ? d.sosLogs.map(s => `
+                <div class="p-2 rounded-lg border" style="background:var(--bg-sub); border-color:var(--border-color);">
+                  <b>${esc(s.sender_safe_id)} → ${esc(s.receiver_safe_id || 'N/A')}</b> • ${esc(fmtIST(s.created_at))}
+                  <div>GPS: <a target="_blank" rel="noopener" class="text-blue-500 underline" href="https://maps.google.com/?q=${s.latitude},${s.longitude}">${s.latitude}, ${s.longitude}</a></div>
+                  ${s.medical_snapshot ? `<div class="text-[10.5px] text-amber-500">${esc(s.medical_snapshot)}</div>` : ''}
+                </div>
+              `).join('') : '<div style="color:var(--text-sub)">No SOS triggers recorded.</div>'}
+            </div>
+          </div>
+        </div>
+
+        <div class="apple-card p-4 space-y-2 text-xs">
+          <h3 class="font-extrabold uppercase text-[11px] text-emerald-500">Communications &amp; Evidence Log (${d.messages.length})</h3>
+          <div class="max-h-72 overflow-y-auto space-y-1.5">
+            ${d.messages.length ? d.messages.map(m => {
+              const isSent = m.sender_id === u.id;
+              const peerId = isSent ? m.receiver_id : m.sender_id;
+              const peerInfo = d.peerMap?.[peerId];
+              const peerLabel = peerInfo ? `${peerInfo.display_name || ''} (${peerInfo.safe_id})` : peerId;
+              return `
+                <div class="p-2.5 rounded-lg border space-y-1" style="background:var(--bg-sub); border-color:var(--border-color);">
+                  <div class="flex justify-between gap-2 flex-wrap">
+                    <span><b>${isSent ? 'OUTGOING →' : 'INCOMING ←'}</b> ${esc(peerLabel)} • <span class="uppercase font-bold">${esc(m.message_type)}</span></span>
+                    <span class="font-mono text-[10.5px]" style="color:var(--text-sub);">${esc(fmtIST(m.created_at))}</span>
+                  </div>
+                  <div class="break-words">${m.message_type === 'location' ? `GPS: ${m.latitude}, ${m.longitude}` : esc(m.content || '(Media)')}</div>
+                  <div class="text-[10px]" style="color:var(--text-sub);">
+                    Delivered: ${esc(fmtIST(m.delivered_at))} • Seen: ${esc(fmtIST(m.seen_at))}
+                    ${m.evidence_url ? ` • <a href="${esc(m.evidence_url)}" target="_blank" rel="noopener" class="text-blue-500 font-bold underline">Download Media Evidence (15m link)</a>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('') : '<div style="color:var(--text-sub)">No messages found.</div>'}
+          </div>
+        </div>
+
+        <div class="apple-card p-4 space-y-2 text-xs">
+          <h3 class="font-extrabold uppercase text-[11px] text-amber-500">Voice Call Records (${d.callLogs.length})</h3>
+          <div class="max-h-48 overflow-y-auto space-y-1.5">
+            ${d.callLogs.length ? d.callLogs.map(c => `
+              <div class="p-2 rounded-lg border flex justify-between gap-2" style="background:var(--bg-sub); border-color:var(--border-color);">
+                <span><b>${esc(c.caller_safe_id || c.caller_id)} → ${esc(c.callee_safe_id || c.callee_id)}</b> • Status: <b>${esc(c.status)}</b></span>
+                <span class="font-mono text-[10.5px]" style="color:var(--text-sub);">${esc(fmtIST(c.started_at))}</span>
+              </div>
+            `).join('') : '<div style="color:var(--text-sub)">No call logs recorded.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    /* Official Police / Court Export Sheet */
+    window.openExportModal = function () {
+      if (!activeDossier) return;
+      refreshExportSheet();
+      document.getElementById('compliance-export-modal').classList.remove('hidden');
+    };
+    window.closeExportModal = function () {
+      document.getElementById('compliance-export-modal').classList.add('hidden');
+    };
+
+    window.refreshExportSheet = function () {
+      const d = activeDossier;
+      if (!d) return;
+      const u = d.user;
+      const caseRef = document.getElementById('export-case-ref').value.trim() || 'Internal Compliance Verification';
+      const officer = document.getElementById('export-officer-note').value.trim() || 'Authorized Request';
+      const nowIST = fmtIST(new Date().toISOString());
+
+      document.getElementById('compliance-report-sheet').innerHTML = `
+        <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 65%,#0071e3 100%);color:#fff;padding:18px 20px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+            <div>
+              <span style="background:#fff;color:#005bb5;font-weight:900;font-size:11px;padding:3px 8px;border-radius:6px;">T&amp;C LIFE LINE • COMPLIANCE DOSSIER</span>
+              ${isDemoMode ? '<span style="margin-left:6px;background:#f59e0b;color:#0f172a;font-weight:900;font-size:10px;padding:3px 8px;border-radius:999px;">DEMO SAMPLE</span>' : ''}
+              <h3 style="font-size:18px;font-weight:900;margin:10px 0 2px;">Subject: ${esc(u.display_name || 'Unnamed User')} (${esc(u.safe_id)})</h3>
+              <p style="font-size:11.5px;margin:0;color:rgba(255,255,255,0.85);">Case Ref: ${esc(caseRef)} • Requested By: ${esc(officer)}</p>
+            </div>
+            <div style="font-size:11px;text-align:right;line-height:1.5;">
+              <div><b>Generated:</b> ${esc(nowIST)}</div>
+              <div><b>Admin:</b> ${esc(activeAdminName || 'Demo Admin')}</div>
+              <div><b>Admin GPS:</b> ${esc(activeAdminLocation?.area || 'Demo')}</div>
+            </div>
+          </div>
+        </div>
+        <div style="padding:16px 18px;font-size:11.5px;">
+          <div class="report-kpi-grid">
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;text-align:center;">
+              <div style="font-size:9.5px;font-weight:800;color:#64748b;">STATUS</div>
+              <div style="font-size:15px;font-weight:900;color:#0071e3;margin-top:3px;">${u.replaced_by_safe_id ? 'REPLACED' : (u.is_active !== false ? 'ACTIVE' : 'INACTIVE')}</div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;text-align:center;">
+              <div style="font-size:9.5px;font-weight:800;color:#64748b;">MESSAGES</div>
+              <div style="font-size:18px;font-weight:900;color:#059669;margin-top:3px;">${d.messages.length}</div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;text-align:center;">
+              <div style="font-size:9.5px;font-weight:800;color:#64748b;">SOS EVENTS</div>
+              <div style="font-size:18px;font-weight:900;color:#dc2626;margin-top:3px;">${d.sosLogs.length}</div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;text-align:center;">
+              <div style="font-size:9.5px;font-weight:800;color:#64748b;">VOICE CALLS</div>
+              <div style="font-size:18px;font-weight:900;color:#d97706;margin-top:3px;">${d.callLogs.length}</div>
+            </div>
+          </div>
+
+          <p style="margin:0 0 8px;"><b>User UUID:</b> <code>${esc(u.id)}</code> • <b>Created:</b> ${esc(fmtIST(u.created_at))} • <b>Last Seen:</b> ${esc(fmtIST(u.last_seen))}</p>
+          ${u.replaced_by_safe_id ? `<p style="margin:0 0 8px;color:#1d4ed8;"><b>ID Continuity Link:</b> ${esc(u.safe_id)} was replaced by <b>${esc(u.replaced_by_safe_id)}</b></p>` : ''}
+
+          <h4 style="margin:12px 0 6px;font-size:11px;text-transform:uppercase;color:#334155;">Recent Session / IP Audit (Latest 10)</h4>
+          <ul style="margin:0 0 10px;padding-left:18px;">
+            ${d.sessions.slice(0,10).map(s => `<li>${esc(fmtIST(s.created_at))} — IP: <b>${esc(s.ip_address || 'N/A')}</b> (${esc(s.platform || '')})</li>`).join('') || '<li>None</li>'}
+          </ul>
+
+          <h4 style="margin:12px 0 6px;font-size:11px;text-transform:uppercase;color:#991b1b;">SOS Triggers (Latest 10)</h4>
+          <ul style="margin:0 0 10px;padding-left:18px;">
+            ${d.sosLogs.slice(0,10).map(s => `<li>${esc(fmtIST(s.created_at))} — To: <b>${esc(s.receiver_safe_id || 'N/A')}</b> • GPS: ${s.latitude}, ${s.longitude}</li>`).join('') || '<li>None</li>'}
+          </ul>
+
+          <h4 style="margin:12px 0 6px;font-size:11px;text-transform:uppercase;color:#334155;">Communications Log (Latest 25)</h4>
+          <ul style="margin:0 0 10px;padding-left:18px;">
+            ${d.messages.slice(0,25).map(m => `<li>[${esc(fmtIST(m.created_at))}] <b>${m.sender_id === u.id ? 'SENT' : 'RECV'}</b> (${esc(m.message_type)}): ${esc(m.content || `${m.latitude},${m.longitude}`)}</li>`).join('') || '<li>None</li>'}
+          </ul>
+
+          <div style="padding-top:10px;border-top:1px dashed #cbd5e1;font-size:10px;color:#64748b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <span>Official Chain-of-Custody Export • T&amp;C Life Line Compliance Center</span>
+            <span>Contact: muralimanohar.in@gmail.com</span>
+          </div>
+        </div>
+      `;
+    };
+
+    async function recordExportCustody(format) {
+      if (isDemoMode || !activeDossier) return;
+      try {
+        await callAdminApi({
+          action: 'log_export',
+          targetSafeId: activeDossier.user.safe_id,
+          caseRef: document.getElementById('export-case-ref').value.trim(),
+          summary: `Exported ${format} compliance dossier for ${activeDossier.user.safe_id}`
+        });
+      } catch {}
+    }
+
+    window.printCompliancePdf = async function () {
+      await recordExportCustody('PDF');
+      window.print();
+    };
+
+    window.downloadCompliancePng = async function (btn) {
+      if (!activeDossier) return;
+      await recordExportCustody('PNG');
+      const u = activeDossier.user;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200; canvas.height = 760;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1200, 760);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 1200, 160);
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 28px Inter, Arial';
+      ctx.fillText(`T&C LIFE LINE COMPLIANCE DOSSIER — ${u.safe_id}`, 48, 70);
+      ctx.font = '500 16px Inter, Arial';
+      ctx.fillText(`Subject: ${u.display_name || 'Unnamed'} | Generated: ${fmtIST(new Date().toISOString())} | Admin: ${activeAdminName || 'Demo'}`, 48, 112);
+
+      ctx.fillStyle = '#0f172a'; ctx.font = '700 18px Inter, Arial';
+      const lines = [
+        `Case Ref: ${document.getElementById('export-case-ref').value.trim() || 'Internal Compliance'}`,
+        `UUID: ${u.id}`,
+        `Status: ${u.replaced_by_safe_id ? 'Replaced -> ' + u.replaced_by_safe_id : (u.is_active !== false ? 'Active' : 'Inactive')}`,
+        `Total Messages: ${activeDossier.messages.length}  |  SOS Alerts: ${activeDossier.sosLogs.length}  |  Calls: ${activeDossier.callLogs.length}`,
+        `Latest Session IP: ${activeDossier.sessions[0]?.ip_address || 'N/A'} (${fmtIST(activeDossier.sessions[0]?.created_at)})`,
+        `Latest SOS GPS: ${activeDossier.sosLogs[0] ? `${activeDossier.sosLogs[0].latitude}, ${activeDossier.sosLogs[0].longitude}` : 'None'}`
+      ];
+      lines.forEach((l, i) => ctx.fillText(l, 48, 230 + i * 52));
+
+      const link = document.createElement('a');
+      link.download = `${u.safe_id}-compliance-dossier.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      if (btn) { const old = btn.innerHTML; btn.innerHTML = 'Saved!'; setTimeout(() => btn.innerHTML = old, 1600); }
+    };
+
+    window.copyComplianceText = async function (btn) {
+      if (!activeDossier) return;
+      await recordExportCustody('TEXT');
+      const u = activeDossier.user;
+      const text = [
+        `T&C LIFE LINE — COMPLIANCE DOSSIER`,
+        `Case Ref: ${document.getElementById('export-case-ref').value.trim() || 'N/A'}`,
+        `Safe ID: ${u.safe_id} (${u.display_name || 'No Name'})`,
+        `UUID: ${u.id}`,
+        `Messages: ${activeDossier.messages.length} | SOS: ${activeDossier.sosLogs.length} | Calls: ${activeDossier.callLogs.length}`,
+        `Generated by ${activeAdminName || 'Demo'} at ${fmtIST(new Date().toISOString())}`
+      ].join('\n');
+      await navigator.clipboard.writeText(text).catch(() => {});
+      if (btn) { const old = btn.innerHTML; btn.innerHTML = 'Copied!'; setTimeout(() => btn.innerHTML = old, 1600); }
+    };
+
+    /* Security Modal */
+    window.openSecurityModal = function () {
+      document.getElementById('sec-verify-form').classList.remove('hidden');
+      document.getElementById('sec-unlocked-tools').classList.add('hidden');
+      document.getElementById('sec-verify-err').classList.add('hidden');
+      document.getElementById('sec-current-pass').value = '';
+      document.getElementById('security-modal').classList.remove('hidden');
+    };
+    window.closeSecurityModal = function () { document.getElementById('security-modal').classList.add('hidden'); };
+
+    document.getElementById('sec-verify-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val = document.getElementById('sec-current-pass').value.trim();
+      const h = await sha256Hex(val);
+      if (activeAdminPassHash && h === activeAdminPassHash) {
+        document.getElementById('sec-verify-form').classList.add('hidden');
+        document.getElementById('sec-unlocked-tools').classList.remove('hidden');
+      } else {
+        document.getElementById('sec-verify-err').textContent = 'Incorrect password.';
+        document.getElementById('sec-verify-err').classList.remove('hidden');
+      }
+    });
+
+    window.generateAdminSql = async function (btn) {
+      const name = document.getElementById('sec-new-name').value.trim();
+      const pass = document.getElementById('sec-new-admin-pass').value;
+      if (!name || !pass) return alert('Enter both Admin Name and Password.');
+      const nh = await sha256Hex(name.toLowerCase());
+      const ph = await sha256Hex(pass);
+      const sql = `insert into public.admin_users (label, name_hash, pass_hash) values ('${name.replace(/'/g,"''")}', '${nh}', '${ph}') on conflict (name_hash) do update set pass_hash = excluded.pass_hash, label = excluded.label;`;
+      document.getElementById('sec-sql-out').value = sql;
+      await navigator.clipboard.writeText(sql).catch(() => {});
+      btn.textContent = 'Copied SQL!';
+      setTimeout(() => btn.textContent = 'Generate & Copy SQL', 2000);
+    };
+
+    /* Demo Data */
+    function buildDemoDossier() {
+      const now = new Date().toISOString();
+      return {
+        user: {
+          id: 'demo-uuid-8841-4a9b',
+          safe_id: 'SR-DEMO9',
+          display_name: 'Ravi Kumar (Demo)',
+          is_active: true,
+          replaced_by_safe_id: null,
+          recovery_hash: 'demo-protected',
+          created_at: new Date(Date.now() - 86400000 * 14).toISOString(),
+          last_seen: now,
+          last_user_agent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'
+        },
+        peerMap: { 'demo-peer-2': { safe_id: 'SR-FAM22', display_name: 'Family Contact' } },
+        sessions: [{ ip_address: '49.205.120.14 (Demo)', platform: 'iOS PWA', created_at: now }],
+        sosLogs: [{ sender_safe_id: 'SR-DEMO9', receiver_safe_id: 'SR-FAM22', latitude: 17.3850, longitude: 78.4867, battery_pct: 42, medical_snapshot: 'Blood: O+ | ICE: +919000012345', created_at: now }],
+        callLogs: [{ caller_safe_id: 'SR-DEMO9', callee_safe_id: 'SR-FAM22', status: 'answered', started_at: now }],
+        messages: [{ sender_id: 'demo-uuid-8841-4a9b', receiver_id: 'demo-peer-2', message_type: 'text', content: 'Sample SOS check-in message', created_at: now, delivered_at: now, seen_at: now }]
+      };
+    }
+
+    function renderDemoOverview() {
+      renderOverviewData({
+        kpis: { totalUsers: 148, activeUsers: 112, totalMessages: 3490, totalSos: 19, totalCalls: 420 },
+        recentUsers: [
+          buildDemoDossier().user,
+          { id: 'demo-old-1', safe_id: 'SR-OLD77', display_name: 'Ravi Kumar (Old Device)', is_active: false, replaced_by_safe_id: 'SR-DEMO9', last_seen: new Date(Date.now() - 86400000 * 20).toISOString() }
+        ],
+        recentSos: buildDemoDossier().sosLogs,
+        auditLogs: [{ event: 'DEMO_PREVIEW', actor: 'Guest', target_safe_id: 'SR-DEMO9', summary: 'Demo mode active', ip_address: '127.0.0.1', created_at: new Date().toISOString() }]
+      });
+    }
+
+    (function init() {
+      if (localStorage.getItem('tc_ll_report_theme') === 'dark') {
+        document.documentElement.classList.add('dark'); syncThemeIcons(true);
+      }
+      updateLockoutUI();
+      const now = Date.now();
+      const alive = Number(sessionStorage.getItem(SESS_LAST_ACT_KEY) || 0) > 0 &&
+                    Number(sessionStorage.getItem(SESS_MAX_EXP_KEY) || 0) > now &&
+                    (now - Number(sessionStorage.getItem(SESS_LAST_ACT_KEY) || 0)) < INACTIVITY_TIMEOUT_MS;
+      if (sessionStorage.getItem(SESS_TOKEN_KEY) && alive) unlockDashboard(true);
+      else if (sessionStorage.getItem(SESS_DEMO_KEY) === '1' && alive) launchDemoMode(true);
+    })();
+  </script>
+</body>
+</html>
