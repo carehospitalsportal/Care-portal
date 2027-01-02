@@ -1536,7 +1536,7 @@ async function checkForAppUpdate(manual = false) {
         if (reg) await reg.update().catch(() => {});
       }
       if (statusEl) {
-        statusEl.textContent = "✨ Update cached silently — applies automatically on next launch.";
+        statusEl.textContent = "Update applies automatically on next launch.";
       }
     } else if (manual && statusEl) {
       statusEl.textContent = "✓ Already up to date.";
