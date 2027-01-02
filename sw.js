@@ -62,6 +62,13 @@ self.addEventListener("push", (event) => {
   const isSos = baseTag.startsWith("sos-");
   const uniqueTag = `${baseTag}-${Date.now()}`;
 
+  const rawTitle = String(payload.title || "").trim();
+  const finalTitle = /t&c|life\s*line/i.test(rawTitle)
+    ? rawTitle
+    : rawTitle
+      ? `T&C Life Line • ${rawTitle}`
+      : "T&C Life Line";
+  
   const options = {
     body: payload.body,
     icon: "./android-chrome-192x192.png",
@@ -85,7 +92,7 @@ self.addEventListener("push", (event) => {
     ];
   }
 
-  event.waitUntil(self.registration.showNotification(payload.title, options));
+  event.waitUntil(self.registration.showNotification(finalTitle, options));
 });
 
 self.addEventListener("notificationclick", (event) => {
